@@ -11,9 +11,9 @@ window.TM_CONFIG = {
   // Datos para transferencia (los que pongas en la app los reemplazan)
   datosPago: 'CLABE: 170180019435675074\nBanco: REVOLUT\nA nombre: Esteban Cancino',
   // Días: 0 = domingo, 1 = lunes, 2 = martes … 6 = sábado
-  diasCerrado: [],
+  diasCerrado: [1], // lunes cerrado
   abre: '17:00',
-  cierra: '22:45',
+  cierra: '22:30',
   // Último pedido para HOY: hasta esta hora; después solo se puede pedir para otro día
   ultimoPedidoHoy: '22:30',
   // Minutos que necesitas para tener listo un pedido de hoy

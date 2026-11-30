@@ -209,6 +209,7 @@ const $ = s => document.querySelector(s);
   }
   function usarHorario(h) {
     if (!h || !Array.isArray(h.dias) || h.dias.length !== 7) return;
+    try { localStorage.setItem('tm-horario', JSON.stringify(h)); } catch (e) {} // 28/11/2026: se recuerda para mostrarlo correcto desde el primer instante al volver a entrar
     H = { dias: h.dias.map(x => ({ a: !!(x && x.a), t: tramosDe(x || {}) })), ultimoMin: Number(h.ultimoMin ?? 60), prepMin: Number(h.prepMin ?? 45), domMin: h.domMin != null ? Number(h.domMin) : undefined };
   }
 
@@ -903,6 +904,7 @@ const $ = s => document.querySelector(s);
 
   // ---------- Inicio ----------
   // (la sección "Contacto" del pie se quitó: las dudas van por el botón flotante de WhatsApp)
+  try { const hc = JSON.parse(localStorage.getItem('tm-horario') || 'null'); if (hc) usarHorario(hc); } catch (e) {} // horario de la última visita mientras llega el de la app
   leerCarrito(); aplicarCliente(); pintarHorario(); pintarProgramar(); cargarMenu(); pintarCuando(); evento('visita');
   setInterval(() => { pintarProgramar(); pintarCuando(); }, 60000);
   setInterval(refrescarMenu, 60000);
