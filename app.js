@@ -24,6 +24,7 @@ const ico = n => { const s = document.createElementNS('http://www.w3.org/2000/sv
 const $ = s => document.querySelector(s);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const money = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-MX');
+  const moneyC = v => { const n = Math.round((Number(v) || 0) * 100) / 100; return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
   const MAXQ = 99;
   let ORDEN_SEC = ['Rellenas', 'Tradicionales', 'Especiales'];
   let SEC_INFO = {}; // 21/11/2026: secciones que configuras en la app (nombre, orden, frase de arriba y texto)
@@ -33,6 +34,7 @@ const $ = s => document.querySelector(s);
   let pausa = false, avisoPausa = '', conEnvio = true, menuEnVivo = false, datosPago = C.datosPago || '';
   let STK = {}, stockFecha = ''; // stock de HOY que publica la app (piezas por concha base)
   let capDia = 0, capLibre = {}; // capacidad por día para pedidos agendados (0 = sin límite) y piezas que aún caben por día
+  let hayCupones = false, cupon = null; // 10/12/2026: cupón aplicado { codigo, tipo: 'pct' | 'monto', valor, minimo }
   let stockModo = 'stock'; // 'capacidad' = hoy aún no hay producción registrada: lo de hoy se vende contra la capacidad, no contra el stock
   const cart = new Map();      // id -> cantidad
   const leerCarrito = () => { try { const o = JSON.parse(localStorage.getItem('tm-carrito') || '{}'); for (const [k, v] of Object.entries(o)) if (v > 0) cart.set(k, Math.min(MAXQ, v | 0)); } catch (e) {} };
@@ -432,7 +434,7 @@ const $ = s => document.querySelector(s);
     if (!C.api || document.hidden) return;
     try {
       const d = await (await fetch(C.api + '?accion=menu', { cache: 'no-store' })).json(); if (!d.ok) return;
-      const f = JSON.stringify([d.pausa, d.avisoPausa, d.envio, d.horario, d.stock, d.stockFecha, d.stockModo, d.capDia, d.capLibre, d.productos]);
+      const f = JSON.stringify([d.pausa, d.avisoPausa, d.envio, d.horario, d.stock, d.stockFecha, d.stockModo, d.capDia, d.capLibre, d.cupones, d.productos]);
       if (f !== firmaMenu) { firmaMenu = f; aplicarMenu(d); }
     } catch (e) {}
   }
@@ -464,7 +466,7 @@ const $ = s => document.querySelector(s);
       const d = await r.json();
       if (!d.ok) throw 0;
       clearTimeout(respaldo); $('#menu-secciones').removeAttribute('aria-busy');
-      firmaMenu = JSON.stringify([d.pausa, d.avisoPausa, d.envio, d.horario, d.stock, d.stockFecha, d.stockModo, d.capDia, d.capLibre, d.productos]);
+      firmaMenu = JSON.stringify([d.pausa, d.avisoPausa, d.envio, d.horario, d.stock, d.stockFecha, d.stockModo, d.capDia, d.capLibre, d.cupones, d.productos]);
       aplicarMenu(d);
     } catch (e) { clearTimeout(respaldo); if (!mostrado && !menuEnVivo) { $('#menu-secciones').removeAttribute('aria-busy'); pintarMenu(); pintarCarrito(); } /* sin conexión al buzón: se queda el menú de respaldo */ }
   }
@@ -479,6 +481,7 @@ const $ = s => document.querySelector(s);
         SEC_INFO = Object.fromEntries(d.secciones.filter(x => x && x.nombre).map(x => [String(x.nombre), { eyebrow: String(x.eyebrow || ''), titulo: String(x.titulo || x.nombre), texto: String(x.texto || ''), corto: String(x.nombre) }])); }
       STK = d.stock && typeof d.stock === 'object' ? d.stock : {}; stockFecha = d.stockFecha || '';
       stockModo = d.stockModo === 'capacidad' ? 'capacidad' : 'stock';
+      hayCupones = !!d.cupones; if (!hayCupones) cupon = null;
       capDia = Math.max(0, Math.floor(Number(d.capDia) || 0)); capLibre = d.capLibre && typeof d.capLibre === 'object' ? d.capLibre : {};
       pintarMenu(); pintarCarrito(); aplicarCliente(); pintarProgramar(); pintarCuando(); if (drawer.open) llenarFechas();
       cargarFotos();
@@ -487,6 +490,36 @@ const $ = s => document.querySelector(s);
 
   // ---------- Carrito ----------
   const totales = () => { let pz = 0, t = 0; for (const [id, q] of cart) { const p = prod(id); if (!p) continue; pz += q; t += q * p.precio; } return { pz, t }; };
+  // ---------- Cupón (10/12/2026) ----------
+  // El descuento se calcula aquí para mostrarlo; el buzón lo vuelve a revisar al recibir el pedido.
+  const cuponAlcanza = t => !!cupon && !(cupon.minimo > 0 && t < cupon.minimo);
+  const descCupon = t => !cuponAlcanza(t) ? 0 : Math.round((cupon.tipo === 'monto' ? Math.min(t, cupon.valor) : t * cupon.valor / 100) * 100) / 100;
+  const totalFinal = t => Math.max(0, Math.round((t - descCupon(t)) * 100) / 100);
+  function pintarCupon(t) {
+    const box = $('#cupon-box'); if (!box) return;
+    box.hidden = !hayCupones || !C.api;
+    $('#cupon-abre').hidden = !!cupon || !$('#cupon-form').hidden;
+    const ap = $('#cupon-ap'); ap.hidden = !cupon;
+    if (cupon) { const ok = cuponAlcanza(t); ap.classList.toggle('off', !ok); $('#cupon-cod').textContent = cupon.codigo; $('#cupon-desc').textContent = ok ? '−' + moneyC(descCupon(t)) : 'Desde ' + money(cupon.minimo); }
+  }
+  function cuponMsg(m) { const p = $('#cupon-msg'); p.textContent = m || ''; p.hidden = !m; }
+  async function aplicarCupon() {
+    const inp = $('#cupon-in'), cod = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), btn = $('#cupon-ok');
+    if (!cod) { inp.focus(); return; }
+    btn.disabled = true; cuponMsg('');
+    try {
+      const r = await (await fetch(C.api + '?accion=cupon&codigo=' + encodeURIComponent(cod) + '&sub=' + totales().t, { cache: 'no-store' })).json();
+      if (r.ok && r.codigo) { cupon = { codigo: r.codigo, tipo: r.tipo === 'monto' ? 'monto' : 'pct', valor: Number(r.valor) || 0, minimo: Number(r.minimo) || 0 }; inp.value = ''; $('#cupon-form').hidden = true; pintarCarrito(); }
+      else cuponMsg(r.error || 'Cupón no válido');
+    } catch (e) { cuponMsg('No se pudo revisar el cupón. Inténtalo de nuevo.'); }
+    btn.disabled = false;
+  }
+  $('#cupon-abre').onclick = () => { $('#cupon-form').hidden = false; $('#cupon-abre').hidden = true; $('#cupon-in').focus(); };
+  $('#cupon-ok').onclick = aplicarCupon;
+  $('#cupon-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupon(); } });
+  $('#cupon-in').addEventListener('input', () => cuponMsg(''));
+  $('#cupon-x').onclick = () => { cupon = null; cuponMsg(''); pintarCarrito(); };
+
   function pintarCarrito() {
     for (const id of [...cart.keys()]) if (!prod(id)) cart.delete(id);
     const ul = $('#cart-items'); ul.replaceChildren();
@@ -523,13 +556,13 @@ const $ = s => document.querySelector(s);
     $('#cart-count').textContent = pz;
     $('#cart-open').setAttribute('aria-label', `Ver tu pedido, ${pz} ${pz === 1 ? 'pieza' : 'piezas'}`);
     { const n = $('#drawer-n'); if (n && n.textContent !== String(pz)) { n.textContent = pz; const ch = $('#drawer-count'); ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop'); } $('#drawer-pz').textContent = pz === 1 ? 'pieza' : 'piezas'; }
-    $('#cart-total').textContent = money(t);
+    $('#cart-total').textContent = moneyC(totalFinal(t)); pintarCupon(t);
     $('#cart-empty').hidden = cart.size > 0;
     $('#form-pedido').hidden = cart.size === 0;
     const bp = $('#barra-pedido');
     { const fp = fechaPedido(); pintarCuando(); const sf = $('#sel-fecha'); if (drawer.open && sf && sf.value !== fp) llenarFechas(); } // con "sobre pedido" el día se recorre solo
     pintarStockTags(); if (typeof revisarBoton === 'function' && $('#sel-fecha')) try { revisarBoton(); } catch (e) {}
-    if (bp) { bp.hidden = !pz; $('#bp-num').textContent = pz; $('#bp-txt').textContent = `${pz} ${pz === 1 ? 'pieza' : 'piezas'} · ${money(t)}`; document.body.classList.toggle('con-barra', !!pz); }
+    if (bp) { bp.hidden = !pz; $('#bp-num').textContent = pz; $('#bp-txt').textContent = `${pz} ${pz === 1 ? 'pieza' : 'piezas'} · ${moneyC(totalFinal(t))}`; document.body.classList.toggle('con-barra', !!pz); }
   }
 
   // ---------- Panel ----------
@@ -783,7 +816,8 @@ const $ = s => document.querySelector(s);
       nombre: f.nombre.value.replace(/\s+/g, ' ').trim(), tel: f.tel.value.replace(/\D/g, '').slice(-10),
       entregaTipo: f.entregaTipo.value, ...dirForm(),
       fecha: f.fecha.value, hora: f.hora.value, horaFin: f.entregaTipo.value === 'domicilio' && HHMM.test(f.hora.value) ? minTxt(hm(f.hora.value) + 60) : '', pago: f.pago.value, notas: f.notas.value.replace(/\s+/g, ' ').trim(), web: f.web.value,
-      items: [...cart].map(([id, cant]) => ({ id, cant, nombre: prod(id).nombre, precio: prod(id).precio }))
+      items: [...cart].map(([id, cant]) => ({ id, cant, nombre: prod(id).nombre, precio: prod(id).precio })),
+      cupon: cuponAlcanza(totales().t) ? cupon.codigo : ''
     };
   }
   function dirForm() {
@@ -822,7 +856,8 @@ const $ = s => document.querySelector(s);
     const lineas = [];
     [...grupos].forEach(([c, its], n) => { if (n) lineas.push(''); lineas.push(`*${c}*`, ...its.map(i => `• ${i.cant}  ${i.nombre} - ${m2(i.cant * i.precio)}`)); });
     const tot = d.items.reduce((a, i) => a + i.cant * i.precio, 0), dom = d.entregaTipo === 'domicilio';
-    const L = [`Hola, soy *${d.nombre}* y quiero hacer este pedido:`, '', ...lineas, dom ? `*Subtotal: ${m2(tot)}*` : `*Total: ${m2(tot)}*`, ''];
+    const dc = d.cupon ? descCupon(tot) : 0, fin = Math.round((tot - dc) * 100) / 100;
+    const L = [`Hola, soy *${d.nombre}* y quiero hacer este pedido:`, '', ...lineas, ...(dc ? [`Productos: ${m2(tot)}`, `Cupón ${d.cupon}: −${m2(dc)}`] : []), dom ? `*Subtotal: ${m2(fin)}*` : `*Total: ${m2(fin)}*`, ''];
     if (dom) { L.push('• *Entrega:* a domicilio', `• *Dirección:* ${d.direccion}`); if (d.referencias) L.push(`• *Referencias:* ${d.referencias}`); L.push('• *Envío:* por cotizar'); }
     else L.push('• *Entrega:* paso a recoger en la tienda');
     L.push(`• *Día:* ${fechaTexto(d.fecha)}, ${d.horaFin ? 'de ' + bloqueTxt(hm(d.hora)) : hora12(hm(d.hora))}`, `• *Pago:* ${String(d.pago).toLowerCase()}`);
@@ -851,7 +886,7 @@ const $ = s => document.querySelector(s);
       try {
         const r = await fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'pedido', pedido: d }) });
         const res = await r.json();
-        if (!res.ok) { err.textContent = res.error || 'No se pudo enviar tu pedido. Inténtalo de nuevo.'; err.hidden = false; btn.classList.remove('enviando'); $('#btn-enviar-t').textContent = 'Realiza tu pedido'; revisarBoton(); if (res.stock || res.cap || /disponible|agot|quedan|lleno/i.test(res.error || '')) cargarMenu(); return; }
+        if (!res.ok) { err.textContent = res.error || 'No se pudo enviar tu pedido. Inténtalo de nuevo.'; err.hidden = false; btn.classList.remove('enviando'); $('#btn-enviar-t').textContent = 'Realiza tu pedido'; revisarBoton(); if (res.cupon) { cupon = null; pintarCarrito(); } if (res.stock || res.cap || /disponible|agot|quedan|lleno/i.test(res.error || '')) cargarMenu(); return; }
         folio = res.folio; registrado = true; porConfirmar = !!res.porConfirmar && d.fecha === hoyYmd();
       } catch (x) { registrado = false; }
     }
@@ -862,7 +897,7 @@ const $ = s => document.querySelector(s);
     // Falló el registro: NO se vacía el carrito; puede reintentar o mandarlo por WhatsApp
     if (!registrado && !d.web) { $('#falla-wa').href = link; falla.hidden = false; revisarBoton(); falla.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     // Registrado: pantalla de confirmación dentro de la página (no hace falta tener WhatsApp)
-    const tot = d.items.reduce((a, i) => a + i.cant * i.precio, 0), dom = d.entregaTipo === 'domicilio';
+    const tot = d.cupon ? totalFinal(d.items.reduce((a, i) => a + i.cant * i.precio, 0)) : d.items.reduce((a, i) => a + i.cant * i.precio, 0), dom = d.entregaTipo === 'domicilio';
     const diaTxt = ($('#sel-fecha option:checked') || {}).textContent || '', horaTxt = ($('#sel-hora option:checked') || {}).textContent || '';
     $('#ok-folio').textContent = folio ? `Folio ${folio}` : ''; $('#ok-folio').hidden = !folio;
     const telTxt = d.tel.replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1\u00a0$2\u00a0$3');
@@ -873,11 +908,11 @@ const $ = s => document.querySelector(s);
     $('#ok-txt').replaceChildren(`Te escribiremos por WhatsApp al ${telTxt}${porConfirmar ? ' en unos minutos' : ''} `, ...(dom ? ['con el ', el('b', null, 'costo de envío'), ' para tu aprobación.'] : ['para ', el('b', null, 'confirmar tu pedido'), '.']));
     const ex = $('#ok-extra'); ex.replaceChildren(); ex.hidden = true;
     const ul = $('#ok-resumen'); ul.replaceChildren();
-    [['calendar', `${diaTxt.split(' · ')[0]}${diaTxt.includes('·') ? ' ' + diaTxt.split(' · ')[1] : ''} · ${horaTxt}`], [dom ? 'moto' : 'store', dom ? 'A domicilio' : 'Paso a recoger'], ['receipt', `${d.items.reduce((a, i) => a + i.cant, 0)} ${d.items.reduce((a, i) => a + i.cant, 0) === 1 ? 'pieza' : 'piezas'} · ${money(tot)}${dom ? ' + envío por confirmar' : ''}`], [d.pago === 'Transferencia' ? 'bank' : 'cash', d.pago]]
+    [['calendar', `${diaTxt.split(' · ')[0]}${diaTxt.includes('·') ? ' ' + diaTxt.split(' · ')[1] : ''} · ${horaTxt}`], [dom ? 'moto' : 'store', dom ? 'A domicilio' : 'Paso a recoger'], ['receipt', `${d.items.reduce((a, i) => a + i.cant, 0)} ${d.items.reduce((a, i) => a + i.cant, 0) === 1 ? 'pieza' : 'piezas'} · ${moneyC(tot)}${d.cupon ? ' · cupón ' + d.cupon : ''}${dom ? ' + envío por confirmar' : ''}`], [d.pago === 'Transferencia' ? 'bank' : 'cash', d.pago]]
       .forEach(([ic, tx]) => { const li = el('li'); li.append(ico(ic), el('span', null, tx)); ul.append(li); });
     // Recoger: la dirección de la tienda como un renglón más del resumen, con su liga a Maps
     if (!dom && TIENDA.direccion) { const li = el('li'), t = el('span', null, TIENDA.direccion + ' '); if (TIENDA.mapa) { const a = el('a', 'link-flecha', 'Cómo llegar ↗'); a.href = TIENDA.mapa; a.target = '_blank'; a.rel = 'noopener'; t.append(a); } li.append(ico('pin'), t); ul.append(li); }
-    cart.clear(); guardarCarrito(); pintarCarrito(); form.notas.value = ''; aplicarCliente(); revisarBoton();
+    cupon = null; cart.clear(); guardarCarrito(); pintarCarrito(); form.notas.value = ''; aplicarCliente(); revisarBoton();
     cerrar(); setTimeout(() => { const ok = $('#confirmado'); if (!ok.open) ok.showModal(); }, 200);
   });
 

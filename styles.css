@@ -994,3 +994,16 @@ button, a, label { -webkit-tap-highlight-color: transparent; }
 .confirmado .ok-resumen { font-size: var(--fs-base); gap: 10px; padding: 14px 16px; }
 .confirmado .ok-resumen li { gap: 12px; }
 .confirmado .ok-resumen .ico { width: 24px; height: 24px; }
+
+/* 10/12/2026: cupón en el pedido */
+.cupon { margin: 0 0 10px; font-size: var(--fs-sm); }
+.cupon-abre { background: none; border: 0; padding: 2px 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cupon-form { display: flex; gap: 8px; margin-top: 6px; }
+.cupon-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: var(--fs-base); text-transform: uppercase; letter-spacing: .04em; }
+.cupon-form input:focus { border-color: var(--ink); outline: none; }
+.cupon-msg { margin: 6px 0 0; color: var(--err); font-weight: 600; }
+.cupon-ap { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border: 1.5px dashed var(--ok); border-radius: 10px; color: var(--ok); background: #f3faf5; }
+.cupon-ap .cupon-tag { display: inline-flex; align-items: center; gap: 6px; flex: 1; letter-spacing: .04em; }
+.cupon-ap .cupon-desc { font-weight: 700; }
+.cupon-ap.off { border-color: var(--line); color: var(--muted); background: transparent; }
+.cupon-x { background: none; border: 0; font-size: 22px; line-height: 1; padding: 0 4px; cursor: pointer; color: inherit; }
