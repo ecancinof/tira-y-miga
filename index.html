@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=139">
+<link rel="stylesheet" href="styles.css?v=140">
 </head>
 <body>
 <!-- Íconos de línea (un solo color, toman el color del texto o el café de la marca) -->
@@ -41,6 +41,7 @@
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol>
   <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></symbol>
+  <symbol id="i-cupon" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><path d="M8 12l5-5"/><circle cx="8" cy="7.5" r=".9"/><circle cx="12.5" cy="11.5" r=".9"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6.3 8h11.4l-1 12H7.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
@@ -158,12 +159,6 @@
 
       <form id="form-pedido" class="form" novalidate hidden>
         <div class="total-row"><span>Total de productos</span><strong id="cart-total">$0</strong></div>
-        <div class="cupon" id="cupon-box" hidden>
-          <div class="cupon-ap" id="cupon-ap" hidden><span class="cupon-tag"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b id="cupon-cod"></b></span><span class="cupon-desc" id="cupon-desc"></span><button type="button" class="cupon-x" id="cupon-x" aria-label="Quitar cupón">×</button></div>
-          <button type="button" class="cupon-abre" id="cupon-abre">¿Tienes un cupón?</button>
-          <div class="cupon-form" id="cupon-form" hidden><input id="cupon-in" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código del cupón"><button type="button" class="tab" id="cupon-ok">Aplicar</button></div>
-          <p class="cupon-msg" id="cupon-msg" role="status" hidden></p>
-        </div>
 
         <section class="paso" aria-labelledby="paso1-t">
           <h3 class="paso-t" id="paso1-t"><span class="paso-n">1</span>¿Cómo lo recibes?</h3>
@@ -230,11 +225,17 @@
           <div class="campos">
             <fieldset class="full">
               <legend class="sr-only">Forma de pago</legend>
-              <div class="seg" role="radiogroup">
+              <div class="seg pago-seg" role="radiogroup">
                 <label><input type="radio" name="pago" value="Efectivo"><span><svg class="ico" aria-hidden="true"><use href="#i-cash"/></svg> Efectivo</span></label>
                 <label><input type="radio" name="pago" value="Transferencia"><span><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg> Transferencia</span></label>
+                <button type="button" class="seg-cupon" id="cupon-abre" hidden><svg class="ico" aria-hidden="true"><use href="#i-cupon"/></svg> <b id="cupon-abre-t">¿Tienes un cupón?</b></button>
               </div>
             </fieldset>
+            <div class="cupon full" id="cupon-box" hidden>
+              <div class="cupon-ap" id="cupon-ap" hidden><span class="cupon-tag"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b id="cupon-cod"></b></span><span class="cupon-desc" id="cupon-desc"></span><button type="button" class="cupon-x" id="cupon-x" aria-label="Quitar cupón">×</button></div>
+              <div class="cupon-form" id="cupon-form" hidden><input id="cupon-in" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código del cupón"><button type="button" class="tab" id="cupon-ok">Aplicar</button></div>
+              <p class="cupon-msg" id="cupon-msg" role="status" hidden></p>
+            </div>
             <div class="full aviso-transf" id="aviso-transf" role="status" hidden></div>
             <label class="f full"><span>Notas <span class="muted">(opcional)</span></span><textarea name="notas" rows="1" maxlength="300"></textarea></label>
             <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
@@ -331,6 +332,6 @@
 
 <script src="config.js?v=96"></script>
 <script src="catalogo.js?v=94"></script>
-<script src="app.js?v=142"></script>
+<script src="app.js?v=143"></script>
 </body>
 </html>

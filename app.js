@@ -497,10 +497,11 @@ const $ = s => document.querySelector(s);
   const totalFinal = t => Math.max(0, Math.round((t - descCupon(t)) * 100) / 100);
   function pintarCupon(t) {
     const box = $('#cupon-box'); if (!box) return;
-    box.hidden = !hayCupones || !C.api;
-    $('#cupon-abre').hidden = !!cupon || !$('#cupon-form').hidden;
+    const ab = $('#cupon-abre'), hay = hayCupones && !!C.api;
+    box.hidden = !hay; ab.hidden = !hay; ab.closest('.seg').classList.toggle('con-cupon', hay);
+    ab.classList.toggle('on', !!cupon); ab.setAttribute('aria-expanded', String(!!cupon || !$('#cupon-form').hidden)); $('#cupon-abre-t').textContent = cupon ? cupon.codigo : '¿Tienes un cupón?';
     const ap = $('#cupon-ap'); ap.hidden = !cupon;
-    if (cupon) { const ok = cuponAlcanza(t); ap.classList.toggle('off', !ok); $('#cupon-cod').textContent = cupon.codigo; $('#cupon-desc').textContent = ok ? '−' + moneyC(descCupon(t)) : 'Desde ' + money(cupon.minimo); }
+    if (cupon) { const ok = cuponAlcanza(t); ap.classList.toggle('off', !ok); $('#cupon-cod').textContent = 'Descuento'; $('#cupon-desc').textContent = ok ? '−' + moneyC(descCupon(t)) : 'Desde ' + money(cupon.minimo); }
   }
   function cuponMsg(m) { const p = $('#cupon-msg'); p.textContent = m || ''; p.hidden = !m; }
   async function aplicarCupon() {
@@ -514,7 +515,7 @@ const $ = s => document.querySelector(s);
     } catch (e) { cuponMsg('No se pudo revisar el cupón. Inténtalo de nuevo.'); }
     btn.disabled = false;
   }
-  $('#cupon-abre').onclick = () => { $('#cupon-form').hidden = false; $('#cupon-abre').hidden = true; $('#cupon-in').focus(); };
+  $('#cupon-abre').onclick = () => { if (cupon) return; const f = $('#cupon-form'); f.hidden = !f.hidden; cuponMsg(''); pintarCarrito(); if (!f.hidden) $('#cupon-in').focus(); };
   $('#cupon-ok').onclick = aplicarCupon;
   $('#cupon-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupon(); } });
   $('#cupon-in').addEventListener('input', () => cuponMsg(''));

@@ -996,8 +996,18 @@ button, a, label { -webkit-tap-highlight-color: transparent; }
 .confirmado .ok-resumen .ico { width: 24px; height: 24px; }
 
 /* 10/12/2026: cupón en el pedido */
-.cupon { margin: 0 0 10px; font-size: var(--fs-sm); }
-.cupon-abre { background: none; border: 0; padding: 2px 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cupon { font-size: var(--fs-sm); }
+.cupon:not(:has(> :not([hidden]))) { display: none; }
+.pago-seg.con-cupon { grid-template-columns: 1fr 1fr 1fr; }
+.pago-seg.con-cupon label { display: flex; }
+.pago-seg.con-cupon label span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pago-seg.con-cupon .seg-cupon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.seg-cupon { display: block; width: 100%; text-align: center; padding: 12px 8px; border: 1.5px solid var(--b-add-borde, var(--line)); border-radius: 12px; cursor: pointer; font: inherit; font-weight: 600; font-size: var(--fs-base); line-height: 1.3; background: var(--b-add, var(--cream)); color: var(--b-texto, var(--ink)); transition: border-color .2s, background .2s, transform .12s; }
+.seg-cupon b { font-weight: 600; }
+@media (hover: hover) { .seg-cupon:not(.on):hover { background: var(--b-add-h, var(--cream)); border-color: var(--b-oro, var(--ink)); } }
+.seg-cupon:active { transform: scale(.97); }
+.seg-cupon.on { border-color: var(--ok); background: #f3faf5; color: var(--ok); cursor: default; letter-spacing: .04em; }
+@media (max-width: 520px) { .pago-seg.con-cupon span, .seg-cupon { padding: 10px 4px; font-size: var(--fs-sm); } }
 .cupon-form { display: flex; gap: 8px; margin-top: 6px; }
 .cupon-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: var(--fs-base); text-transform: uppercase; letter-spacing: .04em; }
 .cupon-form input:focus { border-color: var(--ink); outline: none; }
