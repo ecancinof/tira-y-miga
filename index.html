@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=140">
+<link rel="stylesheet" href="styles.css?v=141">
 </head>
 <body>
 <!-- Íconos de línea (un solo color, toman el color del texto o el café de la marca) -->
@@ -159,6 +159,11 @@
 
       <form id="form-pedido" class="form" novalidate hidden>
         <div class="total-row"><span>Total de productos</span><strong id="cart-total">$0</strong></div>
+        <div class="cupon" id="cupon-box" hidden>
+          <div class="cupon-fila"><button type="button" class="seg-cupon" id="cupon-abre"><svg class="ico" aria-hidden="true"><use href="#i-cupon"/></svg><b id="cupon-abre-t">¿Tienes un cupón?</b></button><span class="cupon-ap" id="cupon-ap" hidden><b id="cupon-desc"></b><button type="button" class="cupon-x" id="cupon-x" aria-label="Quitar cupón">×</button></span></div>
+          <div class="cupon-form" id="cupon-form" hidden><input id="cupon-in" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código del cupón"><button type="button" class="tab" id="cupon-ok">Aplicar</button></div>
+          <p class="cupon-msg" id="cupon-msg" role="status" hidden></p>
+        </div>
 
         <section class="paso" aria-labelledby="paso1-t">
           <h3 class="paso-t" id="paso1-t"><span class="paso-n">1</span>¿Cómo lo recibes?</h3>
@@ -225,17 +230,11 @@
           <div class="campos">
             <fieldset class="full">
               <legend class="sr-only">Forma de pago</legend>
-              <div class="seg pago-seg" role="radiogroup">
+              <div class="seg" role="radiogroup">
                 <label><input type="radio" name="pago" value="Efectivo"><span><svg class="ico" aria-hidden="true"><use href="#i-cash"/></svg> Efectivo</span></label>
                 <label><input type="radio" name="pago" value="Transferencia"><span><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg> Transferencia</span></label>
-                <button type="button" class="seg-cupon" id="cupon-abre" hidden><svg class="ico" aria-hidden="true"><use href="#i-cupon"/></svg> <b id="cupon-abre-t">¿Tienes un cupón?</b></button>
               </div>
             </fieldset>
-            <div class="cupon full" id="cupon-box" hidden>
-              <div class="cupon-ap" id="cupon-ap" hidden><span class="cupon-tag"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b id="cupon-cod"></b></span><span class="cupon-desc" id="cupon-desc"></span><button type="button" class="cupon-x" id="cupon-x" aria-label="Quitar cupón">×</button></div>
-              <div class="cupon-form" id="cupon-form" hidden><input id="cupon-in" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código del cupón"><button type="button" class="tab" id="cupon-ok">Aplicar</button></div>
-              <p class="cupon-msg" id="cupon-msg" role="status" hidden></p>
-            </div>
             <div class="full aviso-transf" id="aviso-transf" role="status" hidden></div>
             <label class="f full"><span>Notas <span class="muted">(opcional)</span></span><textarea name="notas" rows="1" maxlength="300"></textarea></label>
             <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
@@ -332,6 +331,6 @@
 
 <script src="config.js?v=96"></script>
 <script src="catalogo.js?v=94"></script>
-<script src="app.js?v=143"></script>
+<script src="app.js?v=144"></script>
 </body>
 </html>

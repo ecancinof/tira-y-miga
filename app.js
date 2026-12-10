@@ -497,11 +497,11 @@ const $ = s => document.querySelector(s);
   const totalFinal = t => Math.max(0, Math.round((t - descCupon(t)) * 100) / 100);
   function pintarCupon(t) {
     const box = $('#cupon-box'); if (!box) return;
-    const ab = $('#cupon-abre'), hay = hayCupones && !!C.api;
-    box.hidden = !hay; ab.hidden = !hay; ab.closest('.seg').classList.toggle('con-cupon', hay);
+    box.hidden = !hayCupones || !C.api;
+    const ab = $('#cupon-abre'), ap = $('#cupon-ap'), ok = cuponAlcanza(t);
     ab.classList.toggle('on', !!cupon); ab.setAttribute('aria-expanded', String(!!cupon || !$('#cupon-form').hidden)); $('#cupon-abre-t').textContent = cupon ? cupon.codigo : '¿Tienes un cupón?';
-    const ap = $('#cupon-ap'); ap.hidden = !cupon;
-    if (cupon) { const ok = cuponAlcanza(t); ap.classList.toggle('off', !ok); $('#cupon-cod').textContent = 'Descuento'; $('#cupon-desc').textContent = ok ? '−' + moneyC(descCupon(t)) : 'Desde ' + money(cupon.minimo); }
+    ap.hidden = !cupon; ap.classList.toggle('off', !!cupon && !ok);
+    if (cupon) $('#cupon-desc').textContent = ok ? '−' + moneyC(descCupon(t)) : 'Desde ' + money(cupon.minimo);
   }
   function cuponMsg(m) { const p = $('#cupon-msg'); p.textContent = m || ''; p.hidden = !m; }
   async function aplicarCupon() {
