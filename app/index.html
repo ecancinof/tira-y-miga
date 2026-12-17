@@ -84,7 +84,8 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .card .dat{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;margin:2px 0 6px}.card .dat a{color:var(--ink);text-decoration:none}.card .dat .hr{font-weight:700;color:var(--ac)}
 .card .dom{font-size:14px;color:var(--ink);background:var(--s2);border-radius:8px;padding:6px 9px;margin-bottom:6px;display:block;text-decoration:none}
 .card .lis{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:6px}.card .lis div{min-width:0;line-height:1.25;display:grid;grid-template-columns:24px 1fr}.card .lis b{color:var(--ac)}
-.card .pie{color:var(--mu);font-size:14px;margin-bottom:8px}.card .pie b{color:var(--ink)}
+.card .pie{color:var(--mu);font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}.card .pie .pz{flex:none}
+.hr2{display:flex;align-items:center;gap:8px}.wac{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-5px 0 -6px;border-radius:16px;background:#25D366;flex:none}.wac svg{width:19px;height:19px;fill:#fff}.card .pie b{color:var(--ink)}
 .card .nota{font-size:12px;color:var(--mu);margin-top:4px}
 .seg{display:flex;margin-top:9px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{flex:1;padding:9px 0;font-size:13px;font-weight:600;background:var(--s);border:0;border-left:1px solid var(--line)}
@@ -261,7 +262,7 @@ function pedidos() { // los de la compu + lo que marcaste aquí y la compu aún 
   movsVivos().filter(m => m.tipo === 'pedidoEdit').forEach(m => { const i = L.findIndex(x => x.id === m.encId || x.id === 'cel:' + m.encCel); if (i < 0) return; const p = L[i];
     if (m.cancelar) { L.splice(i, 1); return; } Object.assign(p, { cliente: m.cliente || p.cliente, tel: m.tel, entrega: m.entrega, hora: m.hora, tipo: m.entregaTipo, dir: m.direccion, envio: m.envio, pago: m.pago, espera: true });
     if (m.items && m.items.length) { p.items = m.items.map(x => [N2(x.productoId), x.cant]); p.its = m.items.map(x => [x.productoId, x.cant]); } });
-  return L.filter(p => !(p.entr && p.pag));
+  return L.filter(p => !(p.entr && p.pag)).sort((a, b) => String(a.entrega || '').localeCompare(String(b.entrega || '')) || (a.hora ? 0 : 1) - (b.hora ? 0 : 1) || String(a.hora || '').localeCompare(String(b.hora || '')));
 }
 
 // ---------- pantallas ----------
@@ -316,7 +317,7 @@ function venCuando() { const pe = PE(), h = hoyMx(), otro = ST.peOtro;
     ${otro ? `<label>Fecha<input class="txt" id="pe-fecha" type="date" min="${h}" value="${esc(pe.fecha > h ? pe.fecha : masDias(h, 1))}"></label>` : ''}
     <label>Hora<input class="txt" id="pe-hora" type="time" value="${esc(pe.hora)}"></label>
     <button class="btn" data-a="pelisto">Listo, tomar la orden</button></div></div>`; }
-const limitaStock = () => ST.modo !== 'pedido' || !ST.pe || !ST.pe.fecha || ST.pe.fecha <= hoyMx();
+const limitaStock = () => ST.modo !== 'pedido';
 const PE = () => ST.pe || (ST.pe = { nom: '', tel: '', fecha: hoyMx(), hora: '', tipo: 'recoge', dir: '', envio: '', cotiz: false });
 const cliNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 function peSugs(q) { q = cliNorm(q); if (q.length < 2) return []; const pal = q.split(' ');
@@ -371,11 +372,11 @@ function vPedidos() {
     const cuando = `${p.tipo === 'domicilio' ? '🛵 Envío' : '🕒 Recoge'}${!tag && p.entrega && p.entrega !== h ? ' ' + fechaTxt(p.entrega) : ''}${p.hora ? ' · ' + horaTxt(p.hora) + (p.horaFin ? '–' + horaTxt(p.horaFin) : '') : ''}`;
     const info = [p.pag ? `Pagado${typeof p.pag === 'string' ? ' · ' + p.pag : ''}` : p.pago, resta ? (N(p.anticipo) ? `resta ${money(resta)}` : money(resta)) : ''].filter(Boolean).join(' · ');
     const paso = (k, t, on) => `<button class="${on ? 'on' : 'pend'}" data-a="marca" data-id="${esc(p.id)}" data-k="${k}">${on ? '✓ ' : ''}${t}</button>`;
-    return `<div class="card"><div class="h"><span>${esc(p.cliente || 'Cliente')}${p.web ? ' 🌐' : ''}</span>${tag}</div>
+    return `<div class="card"><div class="h"><span>${esc(p.cliente || 'Cliente')}${p.web ? ' 🌐' : ''}</span><span class="hr2">${tag}${wa ? `<a class="wac" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA}</a>` : ''}</span></div>
       <div class="dat">${tel ? `<a href="tel:${tel.slice(-10)}">📞 ${esc(p.tel)}</a>` : ''}<span class="hr">${esc(cuando)}</span></div>
       ${p.tipo === 'domicilio' && (p.dir || p.ubic) ? (mapa ? `<a class="dom" href="${esc(mapa)}" target="_blank" rel="noopener">📍 ${esc(p.dir || 'Ubicación')}</a>` : `<div class="dom">📍 ${esc(p.dir)}</div>`) : ''}
       <div class="lis">${p.items.map(([n, q]) => `<div><b>${q}</b><span>${esc(n)}</span></div>`).join('')}</div>
-      ${info ? `<div class="pie">${esc(info).replace(/(\$[\d,.]+)/, '<b>$1</b>')}</div>` : ''}
+      <div class="pie"><span>${esc(info).replace(/(\$[\d,.]+)/, '<b>$1</b>')}</span><b class="pz">${p.items.reduce((a, [, q]) => a + N(q), 0)} pz</b></div>
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
       ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
       <div class="acts"><button class="tk ${p.conf ? 'ok' : p.tk && !p.sinEnv ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${p.tk ? '' : 'disabled'}>${WA}${p.tk ? (p.conf ? 'Ticket ✓' : 'Ticket') : 'Ticket ⏳'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
