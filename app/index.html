@@ -109,6 +109,15 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .tb.rc .tr,.rc-li{grid-template-columns:minmax(0,1fr) auto}.tb.rc{border-top:1px solid var(--line)}
 .tr small{font-size:13px;color:var(--mu);font-weight:600;margin-left:4px}.rc-li small{font-size:14px;margin:0}
 .rc-sub .nm{color:var(--cru)}.rc-sub .nm i{width:auto;height:auto;background:none;border-radius:0}.tr .nm i,.tr b i{font-style:normal;color:var(--mu);font-size:20px;margin-left:6px;font-weight:400}.rc-li b{display:flex;align-items:center}
+[hidden]{display:none!important}
+.rc-bus{display:flex;align-items:center;gap:8px;background:var(--s);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px}.rc-bus svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round}
+.rc-bus input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:12px 0;outline:0}
+.rc-g{margin-top:16px}.rc-g h3{display:flex;align-items:center;gap:9px;font-size:16px;margin:0;padding:0 2px 8px;color:var(--cc);border-bottom:2px solid var(--cc)}.rc-g h3 small{margin-left:auto;font-size:13px;color:var(--mu)}
+.rc-g h3 i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--cc) 18%,transparent)}
+.rc-g h3 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rc-c{display:flex;align-items:center;gap:10px;padding:13px 2px 13px 12px;border-bottom:1px solid var(--line);position:relative;font-size:16px;font-weight:600}
+.rc-c:before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--cc)}
+.rc-c span{flex:1;min-width:0}.rc-c small{font-size:13px;color:var(--mu);font-weight:600}.rc-c i{font-style:normal;color:var(--mu);font-size:20px}
 .tsep{font-size:12px;color:var(--mu);font-weight:700;padding:14px 2px 4px;border-bottom:1px solid var(--line)}
 .st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.st3 div{background:var(--s2);border-radius:10px;padding:6px 4px;text-align:center}.st3 small{display:block;font-size:12px;color:var(--mu);font-weight:600}.st3 b{font-size:24px;line-height:1.2}
 .st3 .q b{color:var(--good)}.st3 .q.low b{color:var(--warn)}.st3 .q.z b{color:var(--bad)}.st3 .ap b{color:var(--ac)}.st3 .pd b{color:var(--cru)}
@@ -279,6 +288,10 @@ const ICO = {
   cancelar: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   luna: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/>',
+  buscar: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  masa: '<path d="M4 13c0-3.9 3.6-7 8-7s8 3.1 8 7v1H4z"/><path d="M3 18h18M9 9.5l1 2M14 9.5l-1 2"/>',
+  gota: '<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  archivo: '<rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
   fecha: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>' };
 const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
@@ -409,11 +422,20 @@ function vCatalogo() {
       : `<div class="tr"><span class="nm">${esc(n)}</span><b>${cant(c * x)}<small>${esc(u)}</small></b></div>`).join('')}</div>
   </div>`; }
   if (!rs.length) return `${top('Catálogo')}<div class="body"><div class="vacio">Abre la app de la compu para cargar las recetas.</div></div>`;
-  const orden = ['Bases', 'Rellenos'], grupos = {};
-  rs.slice().sort((a, b) => (b.act - a.act) || N(a.o) - N(b.o) || a.n.localeCompare(b.n)).forEach(z => { const g = z.act || orden.includes(z.g) ? z.g : z.g + ' (sin vender)'; (grupos[g] = grupos[g] || []).push(z); });
-  const ks = Object.keys(grupos).sort((a, b) => { const k = g => /sin vender/.test(g) ? 3 : g === 'Bases' ? 1 : g === 'Rellenos' ? 2 : 0; return k(a) - k(b); });
-  return `${top('Catálogo')}<div class="body">${ks.map(g => `<div class="tsep">${esc(g)}</div>${grupos[g].map(z => `<div class="tr rc-li${z.act ? '' : ' z0'}" data-a="recVer" data-v="${esc(z.id)}"><span class="nm">${esc(z.n)}</span><b>${z.r === 1 && z.u === 'pz' ? '' : `<small>${cant(z.r)} ${esc(z.u)}</small>`}<i>›</i></b></div>`).join('')}`).join('')}</div>`;
+  const grupos = {};
+  rs.slice().sort((a, b) => (b.act - a.act) || N(a.o) - N(b.o) || a.n.localeCompare(b.n)).forEach(z => { const g = z.act || ['Bases', 'Rellenos'].includes(z.g) ? z.g : 'Sin vender'; (grupos[g] = grupos[g] || []).push(z); });
+  const ks = Object.keys(grupos).sort((a, b) => { const k = g => g === 'Sin vender' ? 9 : g === 'Bases' ? 5 : g === 'Rellenos' ? 6 : 0; return k(a) - k(b); });
+  const q = ST.recQ || '';
+  return `${top('Catálogo')}<div class="body">
+    <label class="rc-bus">${svg('buscar')}<input id="rec-q" type="search" placeholder="Buscar receta o ingrediente" value="${esc(q)}" autocomplete="off"></label>
+    ${ks.map(g => `<section class="rc-g" style="--cc:${recCol(g)}"><h3><i>${svg(recIco(g))}</i>${esc(g)}<small>${grupos[g].length}</small></h3>${grupos[g].map(z => `<div class="rc-c" data-a="recVer" data-v="${esc(z.id)}" data-q="${esc((z.n + ' ' + z.ing.map(x => x[0]).join(' ')).toLowerCase())}"><span>${esc(z.n)}</span><small>${z.r === 1 && z.u === 'pz' ? '' : `${cant(z.r)} ${esc(z.u)}`}</small><i>›</i></div>`).join('')}</section>`).join('')}
+    <div class="vacio rc-nada" hidden>Sin resultados</div></div>`;
 }
+const recCol = g => g === '' ? 'var(--cru)' : g === 'Conchas' ? 'var(--ac)' : g === 'Bases' ? 'var(--vai)' : g === 'Rellenos' ? 'var(--lil)' : g === 'Sin vender' ? 'var(--mu)' : 'var(--cru)';
+const recIco = g => g === 'Bases' ? 'masa' : g === 'Rellenos' ? 'gota' : g === 'Sin vender' ? 'archivo' : 'prod';
+function recFiltra() { const q = (ST.recQ || '').trim().toLowerCase(); let hay = 0;
+  document.querySelectorAll('.rc-g').forEach(sec => { let n = 0; sec.querySelectorAll('.rc-c').forEach(c => { const ok = !q || c.dataset.q.includes(q); c.hidden = !ok; if (ok) n++; }); sec.hidden = !n; hay += n; const k = sec.querySelector('h3 small'); if (k) k.textContent = n; });
+  const nd = document.querySelector('.rc-nada'); if (nd) nd.hidden = !!hay; }
 // ---------- Ventas (como el Panel de la compu) ----------
 const CAN = [['Directo', 'var(--c-dir)'], ['Uber', 'var(--c-uber)'], ['DiDi', 'var(--c-didi)']];
 const canCol = c => (CAN.find(([k]) => k === c) || [0, 'var(--sol)'])[1];
@@ -503,7 +525,7 @@ function vSetup() {
 function pinta() {
   const foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
   $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : vVender()) + nav();
-  const bd = $('.body'); if (bd && pinta.vista === ST.vista) bd.scrollTop = sc; pinta.vista = ST.vista; navAnim();
+  const bd = $('.body'); if (bd && pinta.vista === ST.vista) bd.scrollTop = sc; pinta.vista = ST.vista; navAnim(); if (ST.vista === 'catalogo' && ST.recQ) recFiltra();
   if (foco && document.getElementById(foco)) { const i = document.getElementById(foco); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
 }
 
@@ -578,7 +600,7 @@ const A = {
   clave: () => { const v = ($('#clave') || {}).value || ''; if (!v.trim()) return; LS.set('k', v.trim()); pinta(); sync(true); }
 };
 document.addEventListener('click', ev => { if (ev.target.closest('input,textarea,select,label')) return; const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { ev.preventDefault(); ev.stopPropagation(); f(el, ev); } });
-document.addEventListener('input', ev => { if (ev.target.id === 'cli') ST.cliente = ev.target.value;
+document.addEventListener('input', ev => { if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; }
   const pk = { 'pe-nom': 'nom', 'pe-tel': 'tel', 'pe-fecha': 'fecha', 'pe-hora': 'hora', 'pe-dir': 'dir', 'pe-env': 'envio' }[ev.target.id];
   if (pk) { PE()[pk] = ev.target.value; if (pk === 'dir') { PE().ubic = ''; PE().cotiz = false; } if (pk === 'nom') pePintaSug(); } if (/^aq-/.test(ev.target.id || '')) { ST.almQ[ev.target.dataset.id] = ev.target.value.replace(/[^\d.]/g, ''); pinta(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
