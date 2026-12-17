@@ -71,7 +71,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border-bottom:0}
 .muted{color:var(--mu);font-size:13px}
 .vacio{text-align:center;color:var(--mu);padding:40px 10px}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .kg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
 .k{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 .k .l{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}.k .v{font-size:24px;font-weight:800;margin:2px 0}.k .d{font-size:12px;color:var(--mu)}
@@ -82,6 +82,15 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .hb{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}.hb .tr{height:12px;background:var(--s2);border-radius:6px;overflow:hidden}.hb .fi{display:block;height:100%;border-radius:6px}.hb b{font-size:14px;white-space:nowrap}
 .pes{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}.pes span{display:block;height:100%}
 .vl{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.vl:last-child{border-bottom:0}.vl .a{min-width:0}.vl .a div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vl small{color:var(--mu);font-size:12px}.vl .b{text-align:right;white-space:nowrap}
+.ab{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.ab button{padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--s);font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}.ab i{font-style:normal;font-size:22px}
+.atit{display:flex;align-items:center;gap:10px;margin-bottom:10px}.atit b{font-size:19px}.atit button{border:1px solid var(--line);background:var(--s);border-radius:10px;padding:7px 12px;font-size:15px;font-weight:600}
+.ar{display:flex;align-items:center;gap:10px;background:var(--s);border:1px solid var(--line);border-left:7px solid var(--gc,var(--line));border-radius:10px;padding:9px 10px;margin-bottom:7px}
+.ar .nm{flex:1;min-width:0}.ar .nm b{display:block;font-size:16px}.ar .nm small{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.ar .st{display:flex;align-items:center;gap:6px}.ar .st button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-size:22px;font-weight:700;padding:0}
+.ar input{width:58px;height:42px;text-align:center;font-size:20px;font-weight:800;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.ar.on{border-color:var(--ac);border-left-color:var(--gc,var(--ac))}.dif{font-weight:700}.dif.f{color:var(--bad)}.dif.s{color:var(--good)}
+.mot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.mot button{padding:8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--s);font-size:14px}.mot button.on{background:var(--ac);color:var(--aci);border-color:var(--ac);font-weight:700}
 .setup{padding:40px 22px;text-align:center}.setup img{width:120px;height:120px;border-radius:24px;margin-bottom:16px}
 .setup .txt{margin:14px 0 10px;text-align:center}
 </style>
@@ -113,7 +122,7 @@ const ST = {
   foto: LS.get('foto', null), pend: LS.get('pend', []), appVista: LS.get('appVista', 0), leido: LS.get('leido', 0),
   cola: LS.get('cola', []),       // movimientos que todavía no llegan al buzón (sin señal)
   enviados: LS.get('enviados', []), // ya están en el buzón, esperando a que la compu los recoja
-  carrito: {}, canal: LS.get('canal', ''), per: LS.get('per', 'dia'), pago: '', cliente: '', filtro: 'hoy', pagando: '', err: '', red: false, ocupado: false
+  carrito: {}, canal: LS.get('canal', ''), per: LS.get('per', 'dia'), alm: '', almQ: {}, motivo: '', pago: '', cliente: '', filtro: 'hoy', pagando: '', err: '', red: false, ocupado: false
 };
 const guardar = () => { LS.set('cola', ST.cola); LS.set('enviados', ST.enviados); };
 const toast = t => { let d = $('.toast'); if (!d) { d = document.createElement('div'); d.className = 'toast'; document.body.appendChild(d); } d.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => d.remove(), 2600); };
@@ -156,6 +165,9 @@ function quedan() { // piezas por base, descontando lo vendido en el celular que
   const b = {}; Object.entries((ST.foto && ST.foto.bases) || {}).forEach(([id, x]) => { b[id] = N(x.hay); });
   const resta = (pid, q) => { const p = prodDe(pid); if (p) p.usa.forEach(([id, por]) => { if (id in b) b[id] -= por * q; }); };
   movsVivos().filter(m => m.tipo === 'venta' && m.fecha === hoyMx()).forEach(m => m.items.forEach(i => resta(i.productoId, N(i.cant))));
+  const bs = (ST.foto && ST.foto.bases) || {};
+  movsVivos().filter(m => m.tipo === 'almacen' && m.fecha === hoyMx()).forEach(m => m.lineas.forEach(l => { if (!(l.recetaId in b)) return; const q = N(l.cantidad);
+    if (m.accion === 'prod') b[l.recetaId] += q; else if (m.accion === 'merma') b[l.recetaId] -= q; else if (m.accion === 'conteo') b[l.recetaId] = q - N((bs[l.recetaId] || {}).apart); }));
   return { b, resta };
 }
 function costras() { // bases que comparten varios productos (costra vainilla, costra chocolate…)
@@ -238,7 +250,9 @@ function vQuedan() {
   if (!ST.foto || ST.foto.hoy === h) Object.values(vd).forEach(c => { n += N(c.n); pz += N(c.pz); monto += N(c.monto); });
   movsVivos().filter(m => m.tipo === 'venta' && m.fecha === h).forEach(m => { n++; m.items.forEach(i => { pz += N(i.cant); monto += N(i.cant) * N(i.precio); }); });
   const act = ST.foto && ST.foto.ts ? Math.round((Date.now() - ST.foto.ts) / 60e3) : null;
+  if (ST.alm) return vAlmacen();
   return `${top('Quedan hoy')}<div class="body">
+    <div class="ab"><button data-a="alm" data-v="prod"><i>➕</i>Producción</button><button data-a="alm" data-v="merma"><i>🗑️</i>Merma</button><button data-a="alm" data-v="conteo"><i>🔢</i>Conteo</button></div>
     ${comp.map(g).join('')}
     ${solas.length ? `<div class="g gso"><div class="gh2">Sin costra compartida</div>${solas.map(id => `<div class="row"><span>${esc(grupos[id][0].nombre)}</span><b class="${col(b[id])}">${fl(b[id])}</b></div>`).join('')}</div>` : ''}
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
@@ -299,21 +313,49 @@ function vVentas() {
     <div class="cc"><h3>${per === 'dia' ? 'Ventas de hoy' : 'Por día'}</h3>${vlista || '<div class="muted">Sin ventas</div>'}</div>
   </div>`;
 }
+// ---------- Almacén: producción, merma y conteo físico ----------
+function basesOrden() {
+  const C = costras(), bs = C.bases, sol = Object.keys(bs).filter(id => !C.comp.includes(id) && (C.g[id] || []).length);
+  return [...C.comp.map(id => ({ id, nombre: nomCostra(bs[id].nombre), cls: claseCostra(bs[id].nombre), x: bs[id], sub: C.g[id].map(p => p.nombre).join(', ') })),
+    ...sol.map(id => ({ id, nombre: C.g[id][0].nombre, cls: 'gso', x: bs[id], sub: '' }))];
+}
+function vAlmacen() {
+  const a = ST.alm, T = { prod: ['➕', 'Producción de hoy'], merma: ['🗑️', 'Merma'], conteo: ['🔢', 'Conteo físico'] }[a], { b } = quedan(), Q = ST.almQ;
+  const mots = (((ST.foto && ST.foto.motivos) || ['Quemado o mal horneado', 'Se echó a perder', 'Roto o deforme', 'Sobrante no vendido', 'Degustación o regalo', 'Otro'])).filter(m => !/conteo/i.test(m));
+  if (a === 'merma' && !mots.includes(ST.motivo)) ST.motivo = mots[0];
+  const fl = n => Math.max(0, Math.floor(N(n) + 1e-9)), pend = movsVivos().some(m => m.tipo === 'almacen' && m.fecha === hoyMx());
+  const filas = basesOrden().map(r => {
+    const v = Q[r.id], tiene = v !== undefined && v !== '', q = N(v), hay = fl(b[r.id]), ap = N(r.x.apart), esp = r.x.fis == null ? null : Math.round((b[r.id] + ap) * 10) / 10;
+    let info = a === 'conteo' ? (esp == null ? 'sin conteo previo' : `la app calcula <b>${fl(esp)}</b>${ap ? ` (con ${fl(ap)} apartadas)` : ''}`) : `quedan ${hay}`;
+    if (a === 'conteo' && tiene && esp != null) { const d = esp - q; info += Math.abs(d) < 0.01 ? ' · <span class="dif s">✓ cuadra</span>' : d > 0 ? ` · <span class="dif f">faltan ${fmtN(d)} → merma</span>` : ` · <span class="dif s">sobran ${fmtN(-d)}</span>`; }
+    return `<div class="ar ${r.cls} ${tiene && (a === 'conteo' || q > 0) ? 'on' : ''}"><div class="nm"><b>${esc(r.nombre)}</b><small>${info}</small></div>
+      <div class="st"><button data-a="aq" data-id="${esc(r.id)}" data-d="-1" aria-label="Menos">−</button><input id="aq-${esc(r.id)}" inputmode="numeric" data-id="${esc(r.id)}" value="${tiene ? esc(v) : ''}" placeholder="${a === 'conteo' && esp != null ? fl(esp) : '0'}"><button data-a="aq" data-id="${esc(r.id)}" data-d="1" aria-label="Más">+</button></div></div>`; }).join('');
+  const sel = Object.entries(Q).filter(([, v]) => v !== '' && v != null && (a === 'conteo' || N(v) > 0)), pz = sel.reduce((s, [, v]) => s + N(v), 0);
+  const txt = a === 'prod' ? `Guardar producción${pz ? ` · ${pz} pz` : ''}` : a === 'merma' ? `Guardar merma${pz ? ` · ${pz} pz` : ''}` : `Guardar conteo${sel.length ? ` · ${sel.length} ${sel.length === 1 ? 'producto' : 'productos'}` : ''}`;
+  return `${top(T[0] + ' ' + T[1])}<div class="body">
+    <div class="atit"><button data-a="alm" data-v="">← Quedan</button>${pend ? '<span class="muted">⏳ hay registros pasando a la compu</span>' : ''}</div>
+    ${a === 'merma' ? `<div class="mot">${mots.map(m => `<button class="${m === ST.motivo ? 'on' : ''}" data-a="mot" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}
+    ${a === 'conteo' ? '<div class="muted" style="margin:0 2px 8px">Escribe lo que contaste, incluidas las apartadas para pedidos. Deja vacío lo que no contaste.</div>' : ''}
+    ${filas || '<div class="vacio">Abre la app de la compu para cargar tus productos.</div>'}
+  </div>
+  <div class="bar"><button class="btn" data-a="almGuardar" ${sel.length ? '' : 'disabled'}>${txt}</button></div>`;
+}
+const fmtN = v => (Math.round(N(v) * 10) / 10).toLocaleString('es-MX');
 function vSetup() {
   return `<div class="body"><div class="setup"><img src="icono-192.png" alt=""><h2 style="margin:0 0 6px">Tira &amp; Miga</h2>
     <div class="muted">Abre el enlace que te manda la app de la compu (Página web → App del celular), o pega aquí tu clave.</div>
     <input class="txt" id="clave" placeholder="Clave" autocomplete="off"><button class="btn" data-a="clave">Entrar</button></div></div>`;
 }
 function pinta() {
-  const foco = document.activeElement && document.activeElement.id, pos = foco === 'cli' ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
+  const foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
   $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : vVender()) + nav();
   const bd = $('.body'); if (bd && pinta.vista === ST.vista) bd.scrollTop = sc; pinta.vista = ST.vista;
-  if (foco === 'cli' && $('#cli')) { const i = $('#cli'); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
+  if (foco && document.getElementById(foco)) { const i = document.getElementById(foco); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
 }
 
 // ---------- acciones ----------
 const A = {
-  vista: el => { ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  vista: el => { ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   canal: el => { ST.canal = el.dataset.id; LS.set('canal', ST.canal); pinta(); },
   mas: el => { const id = el.dataset.id; ST.carrito[id] = (ST.carrito[id] || 0) + 1; if (navigator.vibrate) navigator.vibrate(8); pinta(); },
@@ -325,6 +367,14 @@ const A = {
     mandar({ tipo: 'venta', canalId: c.id, lista: c.lista, cliente: ST.cliente.trim(), pago: c.app ? 'Plataforma' : ST.pago, items, total: tot });
     ST.carrito = {}; ST.cliente = ''; pinta(); toast(`Venta registrada · ${money(tot)}`); },
   filtro: el => { ST.filtro = el.dataset.v; pinta(); },
+  alm: el => { ST.alm = el.dataset.v; ST.almQ = {}; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  mot: el => { ST.motivo = el.dataset.v; pinta(); },
+  aq: el => { const id = el.dataset.id, d = N(el.dataset.d), Q = ST.almQ, ph = ($('#aq-' + CSS.escape(id)) || {}).placeholder; let v = Q[id] === undefined || Q[id] === '' ? (ST.alm === 'conteo' ? N(ph) : 0) : N(Q[id]); v = Math.max(0, v + d); Q[id] = String(v); pinta(); },
+  almGuardar: () => { const a = ST.alm, Q = ST.almQ, bs = (ST.foto && ST.foto.bases) || {};
+    const lineas = Object.entries(Q).filter(([, v]) => v !== '' && v != null && (a === 'conteo' || N(v) > 0)).map(([id, v]) => ({ recetaId: id, nombre: (bs[id] || {}).nombre || id, cantidad: N(v) }));
+    if (!lineas.length) return; mandar({ tipo: 'almacen', accion: a, motivo: a === 'merma' ? ST.motivo : '', lineas });
+    const pz = lineas.reduce((s, l) => s + l.cantidad, 0); ST.alm = ''; ST.almQ = {}; pinta();
+    toast(a === 'prod' ? `Producción guardada · ${pz} pz` : a === 'merma' ? `Merma guardada · ${pz} pz` : `Conteo guardado · ${lineas.length} ${lineas.length === 1 ? 'producto' : 'productos'}`); },
   per: el => { ST.per = el.dataset.v; LS.set('per', ST.per); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   marca: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; const k = el.dataset.k;
     if (k === 'pagado') { if (p.pag) { mandar({ tipo: 'marca', encId: p.id, campo: 'pagado', valor: false }); ST.pagando = ''; return; } ST.pagando = ST.pagando === p.id ? '' : p.id; return pinta(); }
@@ -334,7 +384,7 @@ const A = {
   clave: () => { const v = ($('#clave') || {}).value || ''; if (!v.trim()) return; LS.set('k', v.trim()); pinta(); sync(true); }
 };
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { ev.preventDefault(); ev.stopPropagation(); f(el); } });
-document.addEventListener('input', ev => { if (ev.target.id === 'cli') ST.cliente = ev.target.value; });
+document.addEventListener('input', ev => { if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (/^aq-/.test(ev.target.id || '')) { ST.almQ[ev.target.dataset.id] = ev.target.value.replace(/[^\d.]/g, ''); pinta(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 addEventListener('online', () => sync());
 setInterval(() => { if (!document.hidden) sync(); }, 20000);
