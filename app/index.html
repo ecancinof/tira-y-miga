@@ -60,6 +60,8 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .pfrm{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;display:grid;gap:8px}.pfrm h3{margin:0;font-size:16px}.pfrm .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pfrm label{font-size:12px;color:var(--mu);display:grid;gap:3px}.pfrm .txt{margin:0;font:inherit;font-size:16px}.pfrm .rel{position:relative}
 .sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--s);border:1px solid var(--ac);border-radius:10px;margin-top:4px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}.sug button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink)}.sug button small{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfrm .cot{font:inherit;font-weight:700;font-size:15px;min-height:46px;border-radius:10px;border:2px solid var(--c-util);background:transparent;color:var(--ink)}.pfrm .env{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center}
+.tot .pzs{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}.tot .pzs b{font-size:22px}
+.borr{display:flex;align-items:center;gap:5px;font:inherit;font-size:15px;font-weight:700;padding:6px 12px;border-radius:10px;border:1.5px solid var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.borr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tot{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:8px}.tot b{font-size:20px}
 .tot a{color:var(--mu);font-size:13px;text-decoration:underline}
 .btn{background:var(--ac);color:var(--aci);border:0;border-radius:10px;padding:13px;width:100%;font-size:16px;font-weight:700}
@@ -87,7 +89,8 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .seg button:first-child{border-left:0}
 .seg button.pend{background:var(--amb-bg);color:var(--amb-tx)}
 .seg button.on{background:var(--good);color:#fff}
-.acts{display:flex;gap:6px;margin-top:6px}.acts button{display:flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-size:13px;font-weight:600}.acts svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.acts .cn{color:var(--bad)}
+.acts{display:flex;gap:6px;margin-top:6px}.acts button{display:flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-size:13px;font-weight:600}.acts svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.acts .cn{color:var(--bad)}.acts svg.wa{fill:currentColor;stroke:none;width:16px;height:16px}
+.acts .tk.pend{background:var(--amb-bg);border:1.5px solid var(--amb-bd);color:var(--amb-tx);font-weight:700}.acts .tk.ok{background:var(--ac);border-color:var(--ac);color:var(--aci);font-weight:700}.acts .tk:disabled{opacity:.55}
 .ven .big button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
 .acts a,.acts button{flex:1;text-align:center;border:1px solid var(--line);background:var(--s2);border-radius:8px;padding:8px 0;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 .pagos{display:flex;gap:6px;margin-top:6px}.pagos button{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--amb-bd);background:var(--amb-bg);color:var(--amb-tx);font-size:13px;font-weight:600}
@@ -224,7 +227,7 @@ const nomCostra = n => 'Costra ' + String(n || '').toLowerCase();
 const agotado = (p, b) => p.agotado || (p.usa.length > 0 && p.usa.some(([id, por]) => (id in b) && b[id] < por - 1e-9));
 function pedidos() { // los de la compu + lo que marcaste aquí y la compu aún no recoge
   const L = ((ST.foto && ST.foto.pedidos) || []).map(p => ({ ...p }));
-  movsVivos().filter(m => m.tipo === 'marca').forEach(m => { const p = L.find(x => x.id === m.encId); if (!p) return; if (m.campo === 'preparado') p.prep = m.valor; if (m.campo === 'entregado') p.entr = m.valor; if (m.campo === 'pagado') p.pag = m.valor ? (m.pago || true) : false; p.espera = true; });
+  movsVivos().filter(m => m.tipo === 'marca').forEach(m => { const p = L.find(x => x.id === m.encId); if (!p) return; if (m.campo === 'preparado') p.prep = m.valor; if (m.campo === 'entregado') p.entr = m.valor; if (m.campo === 'confirmado') p.conf = true; if (m.campo === 'pagado') p.pag = m.valor ? (m.pago || true) : false; p.espera = true; });
   const N2 = id => { const p = prodDe(id); return p ? p.nombre : id; };
   movsVivos().filter(m => m.tipo === 'pedido' && !L.some(x => x.cel === m.id)).forEach(m => L.push({ id: 'cel:' + m.id, cel: m.id, local: true, espera: true, cliente: m.cliente || m.tel, tel: m.tel, entrega: m.entrega, hora: m.hora, horaFin: '', tipo: m.entregaTipo, dir: m.direccion, ubic: m.ubicacion, items: m.items.map(i => [i.nombre || N2(i.productoId), i.cant]), its: m.items.map(i => [i.productoId, i.cant]), total: m.items.reduce((a, i) => { const p = prodDe(i.productoId); return a + (p ? N(p.precios[m.lista]) * i.cant : 0); }, 0) + N(m.envio), envio: m.envio, anticipo: 0, pago: m.pago, prep: false, entr: false, pag: false }));
   movsVivos().filter(m => m.tipo === 'pedidoEdit').forEach(m => { const i = L.findIndex(x => x.id === m.encId || x.id === 'cel:' + m.encCel); if (i < 0) return; const p = L[i];
@@ -255,8 +258,9 @@ const ICO = {
   editar: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/>',
   cancelar: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
   fecha: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>' };
+const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--warn)'], ['quedan', 'Quedan', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)']];
+const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Quedan', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)']];
 const nav = () => { const np = pedidos().filter(p => (p.entrega || '') <= hoyMx()).length;
   return `<div class="nav"><span class="nvh"></span>${NAVS.map(([k, t, c]) => `<button class="${ST.vista === k ? 'on' : ''}" style="--nc:${c}" data-a="vista" data-v="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg></i>${t}${k === 'pedidos' && np ? `<span class="bdg">${np}</span>` : ''}</button>`).join('')}</div>`; };
 // Burbuja que se desliza al botón activo (igual que el menú de la app de Windows)
@@ -316,7 +320,7 @@ function vVender() {
     </div>` : `<input class="txt" id="cli" style="margin-top:10px" placeholder="Cliente (opcional)" value="${esc(ST.cliente)}" autocomplete="off">`}
     ${c.app || ST.modo === 'pedido' ? '' : `<div class="sel">${pagos.map(x => `<button class="${x === ST.pago ? 'on' : ''}" data-a="pago" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
   </div>
-  <div class="bar"><div class="tot"><span>${pz} ${pz === 1 ? 'pieza' : 'piezas'}${pz ? ' · <a data-a="vaciar">Borrar</a>' : ''}</span><b>${money(tot)}</b></div>${ST.modo === 'pedido' ? `<button class="btn" data-a="pedir" ${pz ? '' : 'disabled'}>${ST.editId ? 'Guardar cambios' : 'Guardar pedido'}</button>${ST.peVen ? venCuando() : ''}` : `<button class="btn" data-a="vender" ${pz ? '' : 'disabled'}>Registrar venta</button>`}</div>`;
+  <div class="bar"><div class="tot"><span class="pzs"><b>${pz}</b> ${pz === 1 ? 'pieza' : 'piezas'}${pz ? `<button class="borr" data-a="vaciar">${svg('merma')}Borrar</button>` : ''}</span><b>${money(tot)}</b></div>${ST.modo === 'pedido' ? `<button class="btn" data-a="pedir" ${pz ? '' : 'disabled'}>${ST.editId ? 'Guardar cambios' : 'Guardar pedido'}</button>${ST.peVen ? venCuando() : ''}` : `<button class="btn" data-a="vender" ${pz ? '' : 'disabled'}>Registrar venta</button>`}</div>`;
 }
 function vPedidos() {
   const h = hoyMx(), m = masDias(h, 1), L = pedidos();
@@ -337,7 +341,7 @@ function vPedidos() {
       ${info ? `<div class="pie">${esc(info).replace(/(\$[\d,.]+)/, '<b>$1</b>')}</div>` : ''}
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
       ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-      <div class="acts">${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
+      <div class="acts"><button class="tk ${p.conf ? 'ok' : p.tk && !p.sinEnv ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${p.tk ? '' : 'disabled'}>${WA}${p.tk ? (p.conf ? 'Ticket ✓' : 'Ticket') : 'Ticket ⏳'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
       ${ST.cancelId === p.id ? `<div class="ov" data-a="cancel-no"><div class="ven" role="dialog"><h3>¿Cancelar el pedido de ${esc(p.cliente || 'Cliente')}?</h3><div class="big"><button data-a="cancel-no">No</button><button class="on bad" data-a="cancel-si" data-id="${esc(p.id)}">Sí, cancelar</button></div></div></div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos']].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
@@ -482,6 +486,11 @@ const A = {
     ST.pe = { nom: p.cliente || '', tel: p.tel || '', fecha: p.entrega || hoyMx(), hora: p.hora || '', tipo: p.tipo === 'domicilio' ? 'domicilio' : 'recoge', dir: p.dir || '', ubic: p.ubic || '', envio: p.envio === '' || p.envio == null ? '' : String(p.envio), cotiz: false };
     if (p.pago) ST.pago = typeof p.pago === 'string' ? p.pago : ST.pago; ST.editId = p.id; ST.editCel = p.cel || ''; ST.modo = 'pedido'; ST.peVen = false; ST.vista = 'vender'; pinta(); },
   edsalir: () => { ST.editId = ''; ST.carrito = {}; ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; pinta(); },
+  ticket: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p || !p.tk) return;
+    const d = String(p.tel || '').replace(/\D/g, ''), n = d.length >= 10 ? '52' + d.slice(-10) : '';
+    if (!p.conf && !p.sinEnv && !p.local) mandar({ tipo: 'marca', encId: p.id, campo: 'confirmado', valor: true });
+    try { navigator.clipboard && navigator.clipboard.writeText(p.tk); } catch (e) {}
+    location.href = `https://wa.me/${n}?text=${encodeURIComponent(p.tk)}`; },
   pecancelar: el => { ST.cancelId = el.dataset.id; pinta(); },
   'cancel-no': (el, ev) => { if (el.classList.contains('ov') && ev && ev.target !== el) return; ST.cancelId = ''; pinta(); },
   'cancel-si': el => { const p = pedidos().find(x => x.id === el.dataset.id); ST.cancelId = ''; if (!p) return pinta();
