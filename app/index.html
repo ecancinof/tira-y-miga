@@ -252,7 +252,7 @@ function costras() { // bases que comparten varios productos (costra vainilla, c
   return { g, comp, bases, sola: p => !p.usa.some(([id]) => comp.includes(id)) };
 }
 const claseCostra = n => /choc/i.test(n) ? 'gch' : /vain/i.test(n) ? 'gv' : 'gso';
-const nomCostra = n => 'Costra ' + String(n || '').toLowerCase();
+const nomCostra = n => /vain|choc/i.test(n || '') ? 'Costra ' + String(n || '').toLowerCase() : /mini/i.test(n || '') ? 'Minis' : String(n || '').replace(/\s*base$/i, '');
 const agotado = (p, b) => p.agotado || (p.usa.length > 0 && p.usa.some(([id, por]) => (id in b) && b[id] < por - 1e-9));
 function pedidos() { // los de la compu + lo que marcaste aquí y la compu aún no recoge
   const L = ((ST.foto && ST.foto.pedidos) || []).map(p => ({ ...p }));
@@ -408,7 +408,6 @@ function vQuedan() {
     ${comp.map(g).join('')}
     ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}</div>
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
-    <div class="tb"><div class="th"><span></span><span>Piezas</span><span>Ventas</span><span>Total</span></div><div class="tr vh"><span class="nm">Vendido hoy</span><b class="${pz ? '' : 'z0'}">${pz}</b><b class="${n ? '' : 'z0'}">${n}</b><b class="${monto ? '' : 'z0'}">${money(monto)}</b></div></div>
     ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}
   </div>`;
 }
