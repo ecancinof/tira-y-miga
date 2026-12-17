@@ -214,18 +214,18 @@ const nav = () => { const np = pedidos().filter(p => (p.entrega || '') <= hoyMx(
 const top = t => `<div class="top"><b>${t}</b>${syncChip()}</div>`;
 
 function vVender() {
-  const c = canalAct(), { b } = quedan(), car = ST.carrito;
+  const c = canalAct(), { b } = quedan(), car = ST.carrito, b0 = { ...b };
   Object.entries(car).forEach(([id, q]) => { const p = prodDe(id); if (p) p.usa.forEach(([x, por]) => { if (x in b) b[x] -= por * q; }); });
   const L = prods().filter(p => N(p.precios[c.lista]) > 0), C = costras(), fl = n => Math.max(0, Math.floor(N(n) + 1e-9));
   const qc = n => n <= 0 ? 'cero' : n <= 3 ? 'low' : '';
   const VQ = 'cuenta', totDia = (id, por = 1) => N(((C.bases[id] || {}).dia)) / por;
   const cap = (id, n, por = 1) => { const t = N(((C.bases[id] || {}).dia)) / por; return `<b>${n}</b>${t >= 1 ? '/' + fl(Math.max(t, n)) : ''}`; };
   const tile = p => { const q = car[p.id] || 0, ag = !q && agotado(p, b), pr = C.sola(p) && p.usa.length === 1 && (p.usa[0][0] in b) ? fl(b[p.usa[0][0]] / p.usa[0][1]) : null;
-    const t = pr != null ? fl(Math.max(totDia(p.usa[0][0], p.usa[0][1]), pr)) : 0, pct = t ? Math.min(100, pr / t * 100) : 0, show = pr != null && !ag;
+    const t = pr != null ? fl(Math.max(totDia(p.usa[0][0], p.usa[0][1]), b0[p.usa[0][0]] / p.usa[0][1], pr)) : 0, pct = t ? Math.min(100, pr / t * 100) : 0, show = pr != null && !ag;
     const extra = !show ? '' : VQ === 'barra' ? `<span class="qtx ${qc(pr)}"><b>${pr}</b> de ${t}</span>` : '';
     const corner = !show ? '' : VQ === 'barra' ? `<span class="qbar ${qc(pr)}"><i style="width:${pct}%"></i></span>` : VQ === 'circulo' ? `<span class="qcir ${qc(pr)}">${pr}</span>` : VQ === 'cuenta' ? (ST.agot === p.id && pr <= 0 ? `<span class="qtag low">Agotado</span>` : `<span class="qtag ${qc(pr)}">${t ? (t - pr) + '/' + t : pr}</span>`) : `<span class="qtag ${qc(pr)}">${pr}${t ? '/' + t : ''}</span>`;
-    const cnt = q ? (VQ === 'barra' ? `<span class="n">${q}</span>` : `<span class="ntx">×${q}</span>`) : '';
-    return `<div class="p ${q ? 'sel' : ''} ${ag ? 'ag' : ''} ${show && VQ === 'circulo' ? 'vcir' : show && (VQ === 'tag' || VQ === 'cuenta') ? 'vtag' : ''}" data-a="mas" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><div class="pr"><small>${ag ? 'Agotado' : money(p.precios[c.lista])}</small>${VQ === 'barra' ? extra : cnt}</div>${corner}${q ? (VQ === 'barra' ? cnt : '') + `<button class="menos" data-a="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button>` : ''}</div>`; };
+    const cnt = !q || (VQ === 'cuenta' && show) ? '' : VQ === 'cuenta' ? `<span class="n">${q}</span>` : VQ === 'barra' ? `<span class="n">${q}</span>` : `<span class="ntx">×${q}</span>`;
+    return `<div class="p ${q ? 'sel' : ''} ${ag ? 'ag' : ''} ${show && VQ === 'circulo' ? 'vcir' : show && (VQ === 'tag' || VQ === 'cuenta') ? 'vtag' : ''}" data-a="mas" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><div class="pr"><small>${ag ? 'Agotado' : money(p.precios[c.lista])}</small>${VQ === 'barra' || VQ === 'cuenta' ? extra : cnt}</div>${corner}${q ? (VQ === 'barra' || VQ === 'cuenta' ? cnt : '') + `<button class="menos" data-a="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button>` : ''}</div>`; };
   const sec = (cls, titulo, q, ps, id) => ps.length ? `<div class="gsec ${cls}"><span class="dot"></span>${esc(titulo)}${q == null ? '' : VQ === 'barra' ? `<span class="q qtx ${qc(q)}"><b>${q}</b> de ${fl(Math.max(totDia(id), q))}</span>` : VQ === 'circulo' || VQ === 'cuenta' ? `<span class="qcir ${qc(q)}">${q}</span>` : `<span class="qtag ${qc(q)}">${q}/${fl(Math.max(totDia(id), q))}</span>`}</div>${q != null && VQ === 'barra' ? `<div class="hbar ${cls} ${qc(q)}"><i style="width:${Math.min(100, q / Math.max(1, totDia(id), q) * 100)}%"></i></div>` : ''}<div class="grid ${cls}">${ps.map(tile).join('')}</div>` : '';
   const grid = C.comp.map(id => sec(claseCostra(C.bases[id].nombre), nomCostra(C.bases[id].nombre), fl(b[id]), L.filter(p => p.usa.some(([x]) => x === id)), id)).join('') + sec('gso', 'Sin costra compartida', null, L.filter(C.sola));
   const pz = Object.values(car).reduce((a, q) => a + q, 0), tot = Object.entries(car).reduce((a, [id, q]) => { const p = prodDe(id); return a + (p ? N(p.precios[c.lista]) * q : 0); }, 0);
