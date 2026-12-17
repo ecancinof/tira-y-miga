@@ -96,6 +96,17 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .pagos{display:flex;gap:6px;margin-top:6px}.pagos button{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--amb-bd);background:var(--amb-bg);color:var(--amb-tx);font-size:13px;font-weight:600}
 .g{background:var(--s);border:1px solid var(--line);border-left:7px solid var(--gc,var(--line));border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .gh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}.gh b{font-size:22px}
+.tb{margin-bottom:10px}.th,.tr{display:grid;grid-template-columns:minmax(0,1fr) 58px 70px 70px;align-items:center;gap:4px}
+.th{font-size:12px;color:var(--mu);font-weight:600;padding:0 2px 6px;border-bottom:1px solid var(--line)}.th span{text-align:center}
+.tr{padding:11px 2px;border-bottom:1px solid var(--line)}.tr .nm{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.2;font-weight:600;min-width:0}.tr .nm i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--gc)}
+.tr b{text-align:center;font-size:20px;font-weight:700}.tr .q{color:var(--good)}.tr .q.low{color:var(--warn)}.tr .q.z{color:var(--bad)}.tr .ap{color:var(--ink)}.tr .pd{color:var(--mu)}
+.tr .z0{opacity:.35}.tr.vh b{color:var(--ink);white-space:nowrap}.tr .pd{color:var(--cru)}.tr .ap em{font-style:normal;font-size:13px;color:var(--bad);margin-left:4px;font-weight:800}
+.tsep{font-size:12px;color:var(--mu);font-weight:700;padding:14px 2px 4px;border-bottom:1px solid var(--line)}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.st3 div{background:var(--s2);border-radius:10px;padding:6px 4px;text-align:center}.st3 small{display:block;font-size:12px;color:var(--mu);font-weight:600}.st3 b{font-size:24px;line-height:1.2}
+.st3 .q b{color:var(--good)}.st3 .q.low b{color:var(--warn)}.st3 .q.z b{color:var(--bad)}.st3 .ap b{color:var(--ac)}.st3 .pd b{color:var(--cru)}
+.falta{margin-top:7px;background:color-mix(in srgb,var(--bad) 16%,transparent);border:1px solid var(--bad);color:var(--bad);border-radius:9px;padding:5px 10px;font-size:14px;font-weight:700;text-align:center}
+.libre{margin-top:6px;font-size:13px;color:var(--mu);text-align:center}
+.gh .sb{font-size:13px;color:var(--mu);font-weight:600}
 .gh2{font-weight:700;font-size:13px;color:var(--mu);margin-bottom:2px}
 .ok{color:var(--good)}.low{color:var(--bad)}.z{color:var(--mu)}
 .fl{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.fl span{font-size:13px;background:var(--s2);border-radius:9px;padding:3px 9px}.fl span.x{opacity:.45;text-decoration:line-through}
@@ -260,7 +271,7 @@ const ICO = {
   fecha: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>' };
 const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Quedan', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)']];
+const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)']];
 const nav = () => { const np = pedidos().filter(p => (p.entrega || '') <= hoyMx()).length;
   return `<div class="nav"><span class="nvh"></span>${NAVS.map(([k, t, c]) => `<button class="${ST.vista === k ? 'on' : ''}" style="--nc:${c}" data-a="vista" data-v="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg></i>${t}${k === 'pedidos' && np ? `<span class="bdg">${np}</span>` : ''}</button>`).join('')}</div>`; };
 // Burbuja que se desliza al botón activo (igual que el menú de la app de Windows)
@@ -352,19 +363,22 @@ function vQuedan() {
   prods().forEach(p => p.usa.forEach(([id]) => { (grupos[id] = grupos[id] || []).push(p); }));
   const col = n => n <= 0 ? 'z' : n <= 3 ? 'low' : 'ok', fl = n => Math.max(0, Math.floor(n + 1e-9));
   const ids = Object.keys(grupos).filter(id => id in bases), comp = ids.filter(id => grupos[id].length > 1).sort((a, x) => grupos[x].length - grupos[a].length), solas = ids.filter(id => grupos[id].length === 1);
-  const g = id => `<div class="g ${claseCostra(bases[id].nombre)}"><div class="gh"><span>${esc(nomCostra(bases[id].nombre))}</span><b class="${col(b[id])}">${fl(b[id])}</b></div>
-    <div class="fl">${grupos[id].map(p => `<span class="${agotado(p, b) ? 'x' : ''}">${esc(p.nombre)}</span>`).join('')}</div></div>`;
+  const prodLoc = id => movsVivos().filter(m => m.tipo === 'almacen' && m.accion === 'prod' && m.fecha === hoyMx()).reduce((a, m) => a + m.lineas.filter(l => l.recetaId === id).reduce((x, l) => x + N(l.cantidad), 0), 0);
+  const fila = (id, nombre, cls) => { const x = bases[id], ap = fl(N(x.apart)), qd = fl(x.fis == null ? b[id] + N(x.apart) : N(x.fis) + b[id] - N(x.hay)), falta = Math.max(0, ap - qd), pr = x.prod == null ? null : fl(N(x.prod) + prodLoc(id));
+    return `<div class="tr ${cls}"><span class="nm"><i></i>${esc(nombre)}</span><b class="q ${col(qd)}">${qd}</b><b class="ap ${ap ? '' : 'z0'}">${ap}${falta ? `<em>−${falta}</em>` : ''}</b><b class="pd ${pr ? '' : 'z0'}">${pr == null ? '—' : pr}</b></div>`; };
+  const g = id => fila(id, nomCostra(bases[id].nombre).replace(/^Costra\s+/i, (m) => '').replace(/^./, c => c.toUpperCase()), claseCostra(bases[id].nombre));
   const vd = (ST.foto && ST.foto.vendido) || {}, h = hoyMx(); let n = 0, pz = 0, monto = 0;
   if (!ST.foto || ST.foto.hoy === h) Object.values(vd).forEach(c => { n += N(c.n); pz += N(c.pz); monto += N(c.monto); });
   movsVivos().filter(m => m.tipo === 'venta' && m.fecha === h).forEach(m => { n++; m.items.forEach(i => { pz += N(i.cant); monto += N(i.cant) * N(i.precio); }); });
   const act = ST.foto && ST.foto.ts ? Math.round((Date.now() - ST.foto.ts) / 60e3) : null;
   if (ST.alm) return vAlmacen();
-  return `${top('Quedan hoy')}<div class="body">
+  return `${top('Stock de hoy')}<div class="body">
     <div class="ab"><button data-a="alm" data-v="prod" style="--ic:var(--cru)"><i>${svg('prod')}</i>Producción</button><button data-a="alm" data-v="merma" style="--ic:var(--bad)"><i>${svg('merma')}</i>Merma</button><button data-a="alm" data-v="conteo" style="--ic:var(--lil)"><i>${svg('conteo')}</i>Conteo</button></div>
+    <div class="tb"><div class="th"><span></span><span>Quedan</span><span>Apartadas</span><span>Producido</span></div>
     ${comp.map(g).join('')}
-    ${solas.length ? `<div class="g gso"><div class="gh2">Sin costra compartida</div>${solas.map(id => `<div class="row"><span>${esc(grupos[id][0].nombre)}</span><b class="${col(b[id])}">${fl(b[id])}</b></div>`).join('')}</div>` : ''}
+    ${solas.length ? `<div class="tsep">Costra propia</div>${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}</div>
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
-    <div class="row" style="margin-top:6px"><span>Vendido hoy · ${pz} pz · ${n} ${n === 1 ? 'venta' : 'ventas'}</span><b>${money(monto)}</b></div>
+    <div class="tb"><div class="th"><span></span><span>Piezas</span><span>Ventas</span><span>Total</span></div><div class="tr vh"><span class="nm">Vendido hoy</span><b class="${pz ? '' : 'z0'}">${pz}</b><b class="${n ? '' : 'z0'}">${n}</b><b class="${monto ? '' : 'z0'}">${money(monto)}</b></div></div>
     ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}
   </div>`;
 }
@@ -441,7 +455,7 @@ function vAlmacen() {
   const sel = Object.entries(Q).filter(([, v]) => v !== '' && v != null && (a === 'conteo' || N(v) > 0)), pz = sel.reduce((s, [, v]) => s + N(v), 0);
   const txt = a === 'prod' ? `Guardar producción${pz ? ` · ${pz} pz` : ''}` : a === 'merma' ? `Guardar merma${pz ? ` · ${pz} pz` : ''}` : `Guardar conteo${sel.length ? ` · ${sel.length} ${sel.length === 1 ? 'producto' : 'productos'}` : ''}`;
   return `${top(T[0] + ' ' + T[1])}<div class="body">
-    <div class="atit"><button data-a="alm" data-v="">← Quedan</button>${pend ? '<span class="muted">⏳ hay registros pasando a la compu</span>' : ''}</div>
+    <div class="atit"><button data-a="alm" data-v="">← Stock</button>${pend ? '<span class="muted">⏳ hay registros pasando a la compu</span>' : ''}</div>
     ${a === 'merma' ? `<div class="mot">${mots.map(m => `<button class="${m === ST.motivo ? 'on' : ''}" data-a="mot" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}
     ${a === 'conteo' ? '<div class="muted" style="margin:0 2px 8px">Escribe lo que contaste, incluidas las apartadas para pedidos. Deja vacío lo que no contaste.</div>' : ''}
     ${filas || '<div class="vacio">Abre la app de la compu para cargar tus productos.</div>'}
