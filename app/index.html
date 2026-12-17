@@ -119,6 +119,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .rc-c{display:flex;align-items:center;gap:10px;padding:13px 2px 13px 12px;border-bottom:1px solid var(--line);position:relative;font-size:16px;font-weight:600}
 .rc-c:before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--cc)}
 .rc-c span{flex:1;min-width:0}.rc-c small{font-size:13px;color:var(--mu);font-weight:600}.rc-c i{font-style:normal;color:var(--mu);font-size:20px}
+.tr.fx{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:4px solid var(--bad);padding-left:8px}.nm small.fl{display:block;color:var(--bad);font-size:13px;font-weight:800;margin:2px 0 0}
 .tsep{font-size:12px;color:var(--mu);font-weight:700;padding:14px 2px 4px;border-bottom:1px solid var(--line)}
 .st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.st3 div{background:var(--s2);border-radius:10px;padding:6px 4px;text-align:center}.st3 small{display:block;font-size:12px;color:var(--mu);font-weight:600}.st3 b{font-size:24px;line-height:1.2}
 .st3 .q b{color:var(--good)}.st3 .q.low b{color:var(--warn)}.st3 .q.z b{color:var(--bad)}.st3 .ap b{color:var(--ac)}.st3 .pd b{color:var(--cru)}
@@ -395,7 +396,7 @@ function vQuedan() {
   const entLoc = fotoP.filter(p => !p.entr && movsVivos().some(m => m.tipo === 'marca' && m.campo === 'entregado' && m.encId === p.id && m.valor));
   const prodLoc = id => movsVivos().filter(m => m.tipo === 'almacen' && m.accion === 'prod' && m.fecha === hoyMx()).reduce((a, m) => a + m.lineas.filter(l => l.recetaId === id).reduce((x, l) => x + N(l.cantidad), 0), 0);
   const fila = (id, nombre, cls) => { const x = bases[id], ap = fl(porBase(PH, id)), qd = fl((x.fis == null ? b[id] + N(x.apart) : N(x.fis) + b[id] - N(x.hay)) - porBase(entLoc, id)), falta = Math.max(0, ap - qd), pr = x.prod == null ? null : fl(N(x.prod) + prodLoc(id));
-    return `<div class="tr ${cls}"><span class="nm"><i></i>${esc(String(nombre).replace(/^concha\s+/i, ''))}</span><b class="q ${col(qd)}">${qd}</b><b class="ap ${ap ? '' : 'z0'}">${ap}${falta ? `<em>−${falta}</em>` : ''}</b><b class="pd ${pr ? '' : 'z0'}">${pr == null ? '—' : pr}</b></div>`; };
+    return `<div class="tr ${cls}${falta ? ' fx' : ''}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}${falta ? `<small class="fl">Faltan ${falta}</small>` : ''}</span></span><b class="q ${col(qd)}">${qd}</b><b class="ap ${ap ? '' : 'z0'}">${ap}</b><b class="pd ${pr ? '' : 'z0'}">${pr == null ? '—' : pr}</b></div>`; };
   const g = id => fila(id, nomCostra(bases[id].nombre).replace(/^Costra\s+/i, (m) => '').replace(/^./, c => c.toUpperCase()), claseCostra(bases[id].nombre));
   const vd = (ST.foto && ST.foto.vendido) || {}, h = hoyMx(); let n = 0, pz = 0, monto = 0;
   if (!ST.foto || ST.foto.hoy === h) Object.values(vd).forEach(c => { n += N(c.n); pz += N(c.pz); monto += N(c.monto); });
@@ -404,7 +405,7 @@ function vQuedan() {
   if (ST.alm) return vAlmacen();
   return `${top('Stock de hoy')}<div class="body">
     <div class="ab"><button data-a="alm" data-v="prod" style="--ic:var(--cru)"><i>${svg('prod')}</i>Producción</button><button data-a="alm" data-v="merma" style="--ic:var(--bad)"><i>${svg('merma')}</i>Merma</button><button data-a="alm" data-v="conteo" style="--ic:var(--lil)"><i>${svg('conteo')}</i>Conteo</button></div>
-    <div class="tb"><div class="th"><span></span><span>Quedan</span><span>Apartadas</span><span>Producido</span></div>
+    <div class="tb"><div class="th"><span></span><span>Hay</span><span>Apartadas</span><span>Producido</span></div>
     ${comp.map(g).join('')}
     ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}</div>
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
