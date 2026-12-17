@@ -205,7 +205,8 @@ const audio = () => { try { AC = AC || new (window.AudioContext || window.webkit
 document.addEventListener('pointerdown', audio, { capture: true, passive: true });
 const tono = (c, f, t, dur, vol, tipo = 'sine', f2) => { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + t; o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur * .6); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + .05); };
 const SON = {
-  pop: c => tono(c, 420, 0, .12, .5, 'sine', 1100),
+  pop: c => tono(c, 420, 0, .12, .55, 'sine', 1100),
+  venta: c => { const nota = (f, t, dur, vol) => [[1, 1], [2, .35], [3, .15]].forEach(([r, k]) => tono(c, f * r, t, dur, vol * k)); nota(988, 0, .18, .7); nota(1319, .1, .7, .7); },
   listo: c => [523, 659, 784].forEach((f, i) => tono(c, f, i * .07, .35, .35, 'triangle')),
   arpegio: c => { const nota = (f, t, dur, vol) => [[1, 1], [2, .3], [3, .12]].forEach(([r, k]) => tono(c, f * r, t, dur, vol * k)); [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .09, .4, .6)); [1047, 1319, 1568].forEach(f => nota(f, .4, 1, .32)); },
 };
@@ -591,7 +592,7 @@ const A = {
   vender: () => { const c = canalAct(), items = Object.entries(ST.carrito).filter(([, q]) => q > 0).map(([id, q]) => { const p = prodDe(id); return { productoId: id, nombre: p ? p.nombre : id, cant: q, precio: p ? N(p.precios[c.lista]) : 0 }; });
     if (!items.length) return; const tot = items.reduce((a, i) => a + i.cant * i.precio, 0);
     mandar({ tipo: 'venta', canalId: c.id, lista: c.lista, cliente: ST.cliente.trim(), pago: c.app ? 'Plataforma' : ST.pago, items, total: tot });
-    ST.carrito = {}; ST.cliente = ''; pinta(); sonar('listo'); toast(`Venta registrada · ${money(tot)}`); },
+    ST.carrito = {}; ST.cliente = ''; pinta(); sonar('venta'); if (navigator.vibrate) navigator.vibrate([60, 60, 60]); toast(`✓ Venta registrada · ${money(tot)}`); },
   filtro: el => { ST.filtro = el.dataset.v; pinta(); },
   alm: el => { ST.alm = el.dataset.v; ST.almQ = {}; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   mot: el => { ST.motivo = el.dataset.v; pinta(); },
@@ -616,6 +617,23 @@ document.addEventListener('input', ev => { if (ev.target.id === 'cli') ST.client
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 addEventListener('online', () => sync());
 setInterval(() => { if (!document.hidden) sync(); }, 20000);
+// ---------- gesto "atrás" de Android: cierra lo abierto o regresa a Vender; en Vender, dos veces para salir ----------
+(() => { let salir = 0;
+  history.replaceState({ tm: 0 }, ''); history.pushState({ tm: 1 }, '');
+  const atras = () => {
+    if (ST.cancelId) { ST.cancelId = ''; return true; }
+    if (ST.peVen) { ST.peVen = false; return true; }
+    if (ST.pagando) { ST.pagando = ''; return true; }
+    if (ST.editId) { ST.editId = ''; ST.carrito = {}; ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; return true; }
+    if (ST.alm) { ST.alm = ''; ST.almQ = {}; return true; }
+    if (ST.rec && ST.rec.length) { ST.rec = ST.rec.slice(0, -1); return true; }
+    if (ST.vista !== 'vender') { ST.vista = 'vender'; LS.set('vista', ST.vista); ST.rec = []; return true; }
+    return false; };
+  addEventListener('popstate', () => {
+    if (atras()) { salir = 0; pinta(); if ($('.body')) $('.body').scrollTop = 0; history.pushState({ tm: 1 }, ''); return; }
+    if (Date.now() - salir < 2500) { history.back(); return; }
+    salir = Date.now(); history.pushState({ tm: 1 }, ''); toast('Desliza otra vez para salir'); });
+})();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__CEL = { ST, sync, pinta };
 temaPon(); pinta(); sync();
