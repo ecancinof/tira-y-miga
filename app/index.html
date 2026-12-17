@@ -240,14 +240,19 @@ const canales = () => (ST.foto && ST.foto.canales) || [];
 const canalAct = () => canales().find(c => c.id === ST.canal) || canales()[0] || { id: '', nombre: 'Directo', lista: 'Directo' };
 const prods = () => (ST.foto && ST.foto.productos) || [];
 const prodDe = id => prods().find(p => p.id === id);
-function quedan() { // piezas por base, descontando lo vendido en el celular que la compu aún no recoge (y lo que llevas en la venta)
-  const b = {}; Object.entries((ST.foto && ST.foto.bases) || {}).forEach(([id, x]) => { b[id] = N(x.hay); });
-  const resta = (pid, q) => { const p = prodDe(pid); if (p) p.usa.forEach(([id, por]) => { if (id in b) b[id] -= por * q; }); };
-  movsVivos().filter(m => m.tipo === 'venta' && m.fecha === hoyMx()).forEach(m => m.items.forEach(i => resta(i.productoId, N(i.cant))));
-  const bs = (ST.foto && ST.foto.bases) || {};
-  movsVivos().filter(m => m.tipo === 'almacen' && m.fecha === hoyMx()).forEach(m => m.lineas.forEach(l => { if (!(l.recetaId in b)) return; const q = N(l.cantidad);
-    if (m.accion === 'prod') b[l.recetaId] += q; else if (m.accion === 'merma') b[l.recetaId] -= q; else if (m.accion === 'conteo') b[l.recetaId] = q - N((bs[l.recetaId] || {}).apart); }));
-  return { b, resta };
+function quedan() { // por base: hay = físicas hoy (con lo que el celular registró y la compu aún no recoge); b = para vender hoy (hay − apartadas de pedidos de hoy)
+  const bs = (ST.foto && ST.foto.bases) || {}, hay = {}, hoy = hoyMx();
+  Object.entries(bs).forEach(([id, x]) => { hay[id] = x.fis == null ? N(x.hay) + N(x.apart) : N(x.fis); });
+  const usaDe = (pid, q, fn) => { const p = prodDe(pid); if (p) p.usa.forEach(([id, por]) => { if (id in hay) fn(id, por * N(q)); }); };
+  movsVivos().filter(m => m.tipo === 'venta' && m.fecha === hoy).forEach(m => m.items.forEach(i => usaDe(i.productoId, i.cant, (id, q) => { hay[id] -= q; })));
+  movsVivos().filter(m => m.tipo === 'almacen' && m.fecha === hoy).forEach(m => m.lineas.forEach(l => { if (!(l.recetaId in hay)) return; const q = N(l.cantidad);
+    if (m.accion === 'prod') hay[l.recetaId] += q; else if (m.accion === 'merma') hay[l.recetaId] -= q; else if (m.accion === 'conteo') hay[l.recetaId] = q; }));
+  const fotoP = (ST.foto && ST.foto.pedidos) || [];
+  fotoP.filter(p => !p.entr && movsVivos().some(m => m.tipo === 'marca' && m.campo === 'entregado' && m.encId === p.id && m.valor)).forEach(p => (p.its || []).forEach(([pid, q]) => usaDe(pid, q, (id, x) => { hay[id] -= x; })));
+  const ap = {}; pedidos().filter(p => p.entrega === hoy && !p.entr).forEach(p => (p.its || []).forEach(([pid, q]) => usaDe(pid, q, (id, x) => { ap[id] = (ap[id] || 0) + x; })));
+  const b = {}; Object.keys(hay).forEach(id => { b[id] = hay[id] - N(ap[id]); });
+  const resta = (pid, q) => usaDe(pid, q, (id, x) => { b[id] -= x; });
+  return { b, hay, ap, resta };
 }
 function costras() { // bases que comparten varios productos (costra vainilla, costra chocolate…)
   const g = {}, bases = (ST.foto && ST.foto.bases) || {}; prods().forEach(p => p.usa.forEach(([id]) => { (g[id] = g[id] || []).push(p); }));
@@ -336,7 +341,7 @@ function vVender() {
   const lim = limitaStock(), VQ = 'cuenta', totDia = (id, por = 1) => N(((C.bases[id] || {}).dia)) / por;
   const cap = (id, n, por = 1) => { const t = N(((C.bases[id] || {}).dia)) / por; return `<b>${n}</b>${t >= 1 ? '/' + fl(Math.max(t, n)) : ''}`; };
   const tile = p => { const q = car[p.id] || 0, ag = lim && !q && agotado(p, b), pr = lim && C.sola(p) && p.usa.length === 1 && (p.usa[0][0] in b) ? fl(b[p.usa[0][0]] / p.usa[0][1]) : null;
-    const t = pr != null ? fl(Math.max(totDia(p.usa[0][0], p.usa[0][1]), b0[p.usa[0][0]] / p.usa[0][1], pr)) : 0, pct = t ? Math.min(100, pr / t * 100) : 0, show = pr != null && !ag;
+    const t = pr != null ? fl(Math.max(b0[p.usa[0][0]] / p.usa[0][1], pr)) : 0, pct = t ? Math.min(100, pr / t * 100) : 0, show = pr != null && !ag;
     const extra = !show ? '' : VQ === 'barra' ? `<span class="qtx ${qc(pr)}"><b>${pr}</b> de ${t}</span>` : '';
     const corner = !show ? '' : VQ === 'barra' ? `<span class="qbar ${qc(pr)}"><i style="width:${pct}%"></i></span>` : VQ === 'circulo' ? `<span class="qcir ${qc(pr)}">${pr}</span>` : VQ === 'cuenta' ? (ST.agot === p.id && pr <= 0 ? `<span class="qtag low">Agotado</span>` : `<span class="qtag ${qc(pr)}">${t ? (t - pr) + '/' + t : pr}</span>`) : `<span class="qtag ${qc(pr)}">${pr}${t ? '/' + t : ''}</span>`;
     const cnt = !q || (VQ === 'cuenta' && show) ? '' : VQ === 'cuenta' ? `<span class="n">${q}</span>` : VQ === 'barra' ? `<span class="n">${q}</span>` : `<span class="ntx">×${q}</span>`;
@@ -389,15 +394,13 @@ function vPedidos() {
     ${ver.length ? ver.map(card).join('') : '<div class="vacio">Sin pedidos pendientes</div>'}</div>`;
 }
 function vQuedan() {
-  const { b } = quedan(), bases = (ST.foto && ST.foto.bases) || {}, grupos = {};
+  const { hay, ap: AP } = quedan(), bases = (ST.foto && ST.foto.bases) || {}, grupos = {};
   prods().forEach(p => p.usa.forEach(([id]) => { (grupos[id] = grupos[id] || []).push(p); }));
   const col = n => n <= 0 ? 'z' : n <= 3 ? 'low' : 'ok', fl = n => Math.max(0, Math.floor(n + 1e-9));
   const ids = Object.keys(grupos).filter(id => id in bases), comp = ids.filter(id => grupos[id].length > 1).sort((a, x) => grupos[x].length - grupos[a].length), solas = ids.filter(id => grupos[id].length === 1);
-  const hoy = hoyMx(), porBase = (lista, id) => lista.reduce((a, p) => a + (p.its || []).reduce((x, [pid, q]) => { const o = prodDe(pid); return x + (o ? o.usa.filter(u => u[0] === id).reduce((y, u) => y + u[1] * N(q), 0) : 0); }, 0), 0);
-  const PH = pedidos().filter(p => p.entrega === hoy && !p.entr), fotoP = (ST.foto && ST.foto.pedidos) || [];
-  const entLoc = fotoP.filter(p => !p.entr && movsVivos().some(m => m.tipo === 'marca' && m.campo === 'entregado' && m.encId === p.id && m.valor));
+  const hoy = hoyMx();
   const prodLoc = id => movsVivos().filter(m => m.tipo === 'almacen' && m.accion === 'prod' && m.fecha === hoyMx()).reduce((a, m) => a + m.lineas.filter(l => l.recetaId === id).reduce((x, l) => x + N(l.cantidad), 0), 0);
-  const fila = (id, nombre, cls) => { const x = bases[id], ap = fl(porBase(PH, id)), qd = fl((x.fis == null ? b[id] + N(x.apart) : N(x.fis) + b[id] - N(x.hay)) - porBase(entLoc, id)), falta = Math.max(0, ap - qd), pr = x.prod == null ? null : fl(N(x.prod) + prodLoc(id));
+  const fila = (id, nombre, cls) => { const x = bases[id], ap = fl(N(AP[id])), qd = fl(hay[id]), falta = Math.max(0, ap - qd), pr = x.prod == null ? null : fl(N(x.prod) + prodLoc(id));
     return `<div class="tr ${cls}${falta ? ' fx' : ''}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}${falta ? `<small class="fl">Faltan ${falta}</small>` : ''}</span></span><b class="pd ${pr ? '' : 'z0'}">${pr == null ? '—' : pr}</b><b class="ap ${ap ? '' : 'z0'}">${ap}</b><b class="hy ${qd ? '' : 'z0'}">${qd}</b><b class="q ${col(qd - ap)}">${Math.max(0, qd - ap)}</b></div>`; };
   const g = id => fila(id, nomCostra(bases[id].nombre).replace(/^Costra\s+/i, (m) => '').replace(/^./, c => c.toUpperCase()), claseCostra(bases[id].nombre));
   const vd = (ST.foto && ST.foto.vendido) || {}, h = hoyMx(); let n = 0, pz = 0, monto = 0;
