@@ -25,7 +25,7 @@ button,input{font:inherit;color:inherit}
 .chip{padding:7px 12px;border-radius:18px;background:var(--s);border:1px solid var(--line);font-size:14px}
 .chip.on{background:var(--ac);color:var(--aci);border-color:var(--ac);font-weight:600}
 .cat{font-size:12px;color:var(--mu);font-weight:600;margin:10px 2px 6px;text-transform:uppercase;letter-spacing:.04em}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 .p{display:flex;flex-direction:column;justify-content:space-between;gap:4px;background:var(--s);border:1px solid var(--line);border-left:7px solid var(--gc,var(--line));border-radius:10px;padding:10px 10px 9px 11px;font-size:17px;font-weight:600;line-height:1.2;position:relative;min-height:78px;text-align:left;width:100%;cursor:pointer;user-select:none}
 .p small{display:block;color:var(--ink);font-size:19px;font-weight:800}
 .p .n{position:absolute;top:7px;right:7px;background:var(--ac);color:var(--aci);border-radius:12px;font-size:15px;font-weight:800;padding:1px 9px}
@@ -33,7 +33,17 @@ button,input{font:inherit;color:inherit}
 .p.sel{border-color:var(--ac);border-left-color:var(--gc,var(--ac));box-shadow:0 0 0 1px var(--ac);padding-right:42px}
 .p.ag{opacity:.45}.p.ag small{color:var(--ac);font-size:15px;font-weight:700}
 .gsec{display:flex;align-items:center;gap:8px;margin:14px 2px 7px;font-weight:800;font-size:16px}.gsec:first-of-type{margin-top:4px}
-.gsec .dot{width:14px;height:14px;border-radius:4px;background:var(--gc)}.gsec .q{margin-left:auto;font-size:14px;font-weight:700;padding:3px 10px;border-radius:10px;background:var(--gs);color:var(--ink)}
+.gsec .dot{width:14px;height:14px;border-radius:4px;background:var(--gc)}.gsec .q{margin-left:auto}
+.sq{font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;border:1.5px solid var(--gc);color:var(--ink);background:var(--s2);white-space:nowrap;font-variant-numeric:tabular-nums}.sq b{font-size:14px}.sq.low{border-color:var(--bad);color:var(--bad)}.sq.cero{border-color:var(--line);color:var(--mu)}
+.qbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--s2);border-radius:0 0 10px 0;overflow:hidden}.qbar i{display:block;height:100%;background:var(--gc)}.qbar.low i{background:var(--bad)}
+.qtx{font-size:13px;font-weight:600;color:var(--mu);white-space:nowrap}.qtx b{color:var(--ink);font-size:15px}.qtx.low b{color:var(--bad)}
+.hbar{height:6px;background:var(--s2);border-radius:4px;overflow:hidden;margin:-3px 2px 8px}.hbar i{display:block;height:100%;background:var(--gc)}.hbar.low i{background:var(--bad)}
+.qcir{position:absolute;top:8px;right:8px;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--gc);color:#1b1310;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center}.qcir.low{background:var(--bad);color:#fff}.qcir.cero{background:var(--s2);color:var(--mu)}
+.p.vcir{padding-right:48px}.p.vtag{padding-right:58px}.gsec .qcir{position:static;margin-left:auto;min-width:40px;height:40px;font-size:21px;border-radius:20px}
+.ntx{font-size:14px;font-weight:800;color:var(--ac)}
+.qtag{position:absolute;top:-1px;right:-1px;padding:4px 9px;border-radius:0 10px 0 10px;background:var(--gc);color:#1b1310;font-size:14px;font-weight:800}.qtag.low{background:var(--bad);color:#fff}.qtag.cero{background:var(--s2);color:var(--mu)}.qtag small{font-size:11px;font-weight:700;opacity:.8;margin-right:3px;display:inline;color:inherit}
+.gsec .qtag{position:static;margin-left:auto;border-radius:10px;font-size:16px;padding:4px 12px}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:4px 6px;flex-wrap:wrap}
 .gv{--gc:var(--vai);--gs:var(--vai-s)}.gch{--gc:var(--cho);--gs:var(--cho-s)}.gso{--gc:var(--sol);--gs:var(--sol-s)}
 input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);font-size:15px;background:var(--s)}
 .sel{display:flex;gap:6px;margin:8px 0}
@@ -203,10 +213,17 @@ function vVender() {
   const c = canalAct(), { b } = quedan(), car = ST.carrito;
   Object.entries(car).forEach(([id, q]) => { const p = prodDe(id); if (p) p.usa.forEach(([x, por]) => { if (x in b) b[x] -= por * q; }); });
   const L = prods().filter(p => N(p.precios[c.lista]) > 0), C = costras(), fl = n => Math.max(0, Math.floor(N(n) + 1e-9));
-  const tile = p => { const q = car[p.id] || 0, ag = !q && agotado(p, b);
-    return `<div class="p ${q ? 'sel' : ''} ${ag ? 'ag' : ''}" data-a="mas" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><small>${ag ? 'Agotado' : money(p.precios[c.lista])}</small>${q ? `<span class="n">${q}</span><button class="menos" data-a="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button>` : ''}</div>`; };
-  const sec = (cls, titulo, q, ps) => ps.length ? `<div class="gsec ${cls}"><span class="dot"></span>${esc(titulo)}${q != null ? `<span class="q">quedan ${q}</span>` : ''}</div><div class="grid ${cls}">${ps.map(tile).join('')}</div>` : '';
-  const grid = C.comp.map(id => sec(claseCostra(C.bases[id].nombre), nomCostra(C.bases[id].nombre), fl(b[id]), L.filter(p => p.usa.some(([x]) => x === id)))).join('') + sec('gso', 'Sin costra compartida', null, L.filter(C.sola));
+  const qc = n => n <= 0 ? 'cero' : n <= 3 ? 'low' : '';
+  const VQ = 'tag', totDia = (id, por = 1) => N(((C.bases[id] || {}).dia)) / por;
+  const cap = (id, n, por = 1) => { const t = N(((C.bases[id] || {}).dia)) / por; return `<b>${n}</b>${t >= 1 ? '/' + fl(Math.max(t, n)) : ''}`; };
+  const tile = p => { const q = car[p.id] || 0, ag = !q && agotado(p, b), pr = C.sola(p) && p.usa.length === 1 && (p.usa[0][0] in b) ? fl(b[p.usa[0][0]] / p.usa[0][1]) : null;
+    const t = pr != null ? fl(Math.max(totDia(p.usa[0][0], p.usa[0][1]), pr)) : 0, pct = t ? Math.min(100, pr / t * 100) : 0, show = pr != null && !ag;
+    const extra = !show ? '' : VQ === 'barra' ? `<span class="qtx ${qc(pr)}"><b>${pr}</b> de ${t}</span>` : '';
+    const corner = !show ? '' : VQ === 'barra' ? `<span class="qbar ${qc(pr)}"><i style="width:${pct}%"></i></span>` : VQ === 'circulo' ? `<span class="qcir ${qc(pr)}">${pr}</span>` : `<span class="qtag ${qc(pr)}">${pr}${t ? '/' + t : ''}</span>`;
+    const cnt = q ? (VQ === 'barra' ? `<span class="n">${q}</span>` : `<span class="ntx">×${q}</span>`) : '';
+    return `<div class="p ${q ? 'sel' : ''} ${ag ? 'ag' : ''} ${show && VQ === 'circulo' ? 'vcir' : show && VQ === 'tag' ? 'vtag' : ''}" data-a="mas" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><div class="pr"><small>${ag ? 'Agotado' : money(p.precios[c.lista])}</small>${VQ === 'barra' ? extra : cnt}</div>${corner}${q ? (VQ === 'barra' ? cnt : '') + `<button class="menos" data-a="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button>` : ''}</div>`; };
+  const sec = (cls, titulo, q, ps, id) => ps.length ? `<div class="gsec ${cls}"><span class="dot"></span>${esc(titulo)}${q == null ? '' : VQ === 'barra' ? `<span class="q qtx ${qc(q)}"><b>${q}</b> de ${fl(Math.max(totDia(id), q))}</span>` : VQ === 'circulo' ? `<span class="qcir ${qc(q)}">${q}</span>` : `<span class="qtag ${qc(q)}">${q}/${fl(Math.max(totDia(id), q))}</span>`}</div>${q != null && VQ === 'barra' ? `<div class="hbar ${cls} ${qc(q)}"><i style="width:${Math.min(100, q / Math.max(1, totDia(id), q) * 100)}%"></i></div>` : ''}<div class="grid ${cls}">${ps.map(tile).join('')}</div>` : '';
+  const grid = C.comp.map(id => sec(claseCostra(C.bases[id].nombre), nomCostra(C.bases[id].nombre), fl(b[id]), L.filter(p => p.usa.some(([x]) => x === id)), id)).join('') + sec('gso', 'Sin costra compartida', null, L.filter(C.sola));
   const pz = Object.values(car).reduce((a, q) => a + q, 0), tot = Object.entries(car).reduce((a, [id, q]) => { const p = prodDe(id); return a + (p ? N(p.precios[c.lista]) * q : 0); }, 0);
   const pagos = ((ST.foto && ST.foto.pagos) || ['Efectivo', 'Transferencia', 'Tarjeta']).filter(x => x !== 'Plataforma');
   if (!ST.pago || !pagos.includes(ST.pago)) ST.pago = pagos[0] || 'Efectivo';
