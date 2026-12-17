@@ -64,6 +64,10 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .tag{font-size:11px;padding:2px 8px;border-radius:9px;font-weight:600;white-space:nowrap;align-self:flex-start}
 .t1{background:var(--warns);color:var(--warn)}.t2{background:var(--goods);color:var(--good)}.t3{background:var(--acs);color:var(--ac)}.t4{background:var(--bads);color:var(--bad)}
 .card .it{color:var(--mu);line-height:1.5}.card .it b{color:var(--ink);font-weight:600}
+.card .dat{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;margin:2px 0 6px}.card .dat a{color:var(--ink);text-decoration:none}.card .dat .hr{font-weight:700;color:var(--ac)}
+.card .dom{font-size:14px;color:var(--ink);background:var(--s2);border-radius:8px;padding:6px 9px;margin-bottom:6px;display:block;text-decoration:none}
+.card .lis{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:6px}.card .lis div{min-width:0;line-height:1.25;display:grid;grid-template-columns:24px 1fr}.card .lis b{color:var(--ac)}
+.card .pie{color:var(--mu);font-size:14px;margin-bottom:8px}.card .pie b{color:var(--ink)}
 .card .nota{font-size:12px;color:var(--mu);margin-top:4px}
 .seg{display:flex;margin-top:9px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{flex:1;padding:9px 0;font-size:13px;font-weight:600;background:var(--s);border:0;border-left:1px solid var(--line)}
@@ -219,7 +223,7 @@ function vVender() {
   const tile = p => { const q = car[p.id] || 0, ag = !q && agotado(p, b), pr = C.sola(p) && p.usa.length === 1 && (p.usa[0][0] in b) ? fl(b[p.usa[0][0]] / p.usa[0][1]) : null;
     const t = pr != null ? fl(Math.max(totDia(p.usa[0][0], p.usa[0][1]), pr)) : 0, pct = t ? Math.min(100, pr / t * 100) : 0, show = pr != null && !ag;
     const extra = !show ? '' : VQ === 'barra' ? `<span class="qtx ${qc(pr)}"><b>${pr}</b> de ${t}</span>` : '';
-    const corner = !show ? '' : VQ === 'barra' ? `<span class="qbar ${qc(pr)}"><i style="width:${pct}%"></i></span>` : VQ === 'circulo' ? `<span class="qcir ${qc(pr)}">${pr}</span>` : VQ === 'cuenta' ? `<span class="qtag ${qc(pr)}">${t ? (t - pr) + '/' + t : pr}</span>` : `<span class="qtag ${qc(pr)}">${pr}${t ? '/' + t : ''}</span>`;
+    const corner = !show ? '' : VQ === 'barra' ? `<span class="qbar ${qc(pr)}"><i style="width:${pct}%"></i></span>` : VQ === 'circulo' ? `<span class="qcir ${qc(pr)}">${pr}</span>` : VQ === 'cuenta' ? (ST.agot === p.id && pr <= 0 ? `<span class="qtag low">Agotado</span>` : `<span class="qtag ${qc(pr)}">${t ? (t - pr) + '/' + t : pr}</span>`) : `<span class="qtag ${qc(pr)}">${pr}${t ? '/' + t : ''}</span>`;
     const cnt = q ? (VQ === 'barra' ? `<span class="n">${q}</span>` : `<span class="ntx">×${q}</span>`) : '';
     return `<div class="p ${q ? 'sel' : ''} ${ag ? 'ag' : ''} ${show && VQ === 'circulo' ? 'vcir' : show && (VQ === 'tag' || VQ === 'cuenta') ? 'vtag' : ''}" data-a="mas" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><div class="pr"><small>${ag ? 'Agotado' : money(p.precios[c.lista])}</small>${VQ === 'barra' ? extra : cnt}</div>${corner}${q ? (VQ === 'barra' ? cnt : '') + `<button class="menos" data-a="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button>` : ''}</div>`; };
   const sec = (cls, titulo, q, ps, id) => ps.length ? `<div class="gsec ${cls}"><span class="dot"></span>${esc(titulo)}${q == null ? '' : VQ === 'barra' ? `<span class="q qtx ${qc(q)}"><b>${q}</b> de ${fl(Math.max(totDia(id), q))}</span>` : VQ === 'circulo' || VQ === 'cuenta' ? `<span class="qcir ${qc(q)}">${q}</span>` : `<span class="qtag ${qc(q)}">${q}/${fl(Math.max(totDia(id), q))}</span>`}</div>${q != null && VQ === 'barra' ? `<div class="hbar ${cls} ${qc(q)}"><i style="width:${Math.min(100, q / Math.max(1, totDia(id), q) * 100)}%"></i></div>` : ''}<div class="grid ${cls}">${ps.map(tile).join('')}</div>` : '';
@@ -244,14 +248,17 @@ function vPedidos() {
     const tag = p.espera ? '<span class="tag t1">⏳ Pasando</span>' : atras ? `<span class="tag t4">${esc(fechaTxt(p.entrega))}</span>` : p.web && !p.conf ? '<span class="tag t3">Página web</span>' : ST.filtro === 'todos' && p.entrega !== h ? `<span class="tag t2">${esc(fechaTxt(p.entrega))}</span>` : '';
     const tel = String(p.tel || '').replace(/\D/g, ''), wa = tel.length >= 10 ? `https://wa.me/52${tel.slice(-10)}` : '';
     const mapa = p.tipo === 'domicilio' ? (/^https?:/.test(p.ubic || '') ? p.ubic : p.ubic ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.ubic)}` : p.dir ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.dir + ', Aguascalientes')}` : '') : '';
-    const info = [`${p.tipo === 'domicilio' ? '🛵 Envío' : 'Recoge'}${p.hora ? ' ' + horaTxt(p.hora) : ''}`, p.pag ? `Pagado${typeof p.pag === 'string' ? ' · ' + p.pag : ''}` : p.pago, resta ? (N(p.anticipo) ? `resta ${money(resta)}` : money(resta)) : ''].filter(Boolean).join(' · ');
+    const cuando = `${p.tipo === 'domicilio' ? '🛵 Envío' : '🕒 Recoge'}${!tag && p.entrega && p.entrega !== h ? ' ' + fechaTxt(p.entrega) : ''}${p.hora ? ' · ' + horaTxt(p.hora) + (p.horaFin ? '–' + horaTxt(p.horaFin) : '') : ''}`;
+    const info = [p.pag ? `Pagado${typeof p.pag === 'string' ? ' · ' + p.pag : ''}` : p.pago, resta ? (N(p.anticipo) ? `resta ${money(resta)}` : money(resta)) : ''].filter(Boolean).join(' · ');
     const paso = (k, t, on) => `<button class="${on ? 'on' : 'pend'}" data-a="marca" data-id="${esc(p.id)}" data-k="${k}">${on ? '✓ ' : ''}${t}</button>`;
     return `<div class="card"><div class="h"><span>${esc(p.cliente || 'Cliente')}${p.web ? ' 🌐' : ''}</span>${tag}</div>
-      <div class="it">${p.items.map(([n, q]) => `<b>${q}</b> ${esc(n)}`).join(' · ')}<br>${esc(info)}</div>
-      ${p.dir ? `<div class="nota">📍 ${esc(p.dir)}</div>` : ''}
+      <div class="dat">${tel ? `<a href="tel:${tel.slice(-10)}">📞 ${esc(p.tel)}</a>` : ''}<span class="hr">${esc(cuando)}</span></div>
+      ${p.tipo === 'domicilio' && (p.dir || p.ubic) ? (mapa ? `<a class="dom" href="${esc(mapa)}" target="_blank" rel="noopener">📍 ${esc(p.dir || 'Ubicación')}</a>` : `<div class="dom">📍 ${esc(p.dir)}</div>`) : ''}
+      <div class="lis">${p.items.map(([n, q]) => `<div><b>${q}</b><span>${esc(n)}</span></div>`).join('')}</div>
+      ${info ? `<div class="pie">${esc(info).replace(/(\$[\d,.]+)/, '<b>$1</b>')}</div>` : ''}
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
       ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-      ${wa || mapa ? `<div class="acts">${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${mapa ? `<a href="${esc(mapa)}" target="_blank" rel="noopener">📍 Mapa</a>` : ''}</div>` : ''}</div>`; };
+      ${wa ? `<div class="acts">${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos']].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
     ${ver.length ? ver.map(card).join('') : '<div class="vacio">Sin pedidos pendientes</div>'}</div>`;
@@ -375,8 +382,11 @@ const A = {
   vista: el => { ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   canal: el => { ST.canal = el.dataset.id; LS.set('canal', ST.canal); pinta(); },
-  mas: el => { const id = el.dataset.id; ST.carrito[id] = (ST.carrito[id] || 0) + 1; if (navigator.vibrate) navigator.vibrate(8); pinta(); },
-  menos: el => { const id = el.dataset.id; ST.carrito[id] = (ST.carrito[id] || 0) - 1; if (ST.carrito[id] <= 0) delete ST.carrito[id]; pinta(); },
+  mas: el => { const id = el.dataset.id, p = prodDe(id), C = costras(), { b } = quedan();
+    if (p && C.sola(p) && p.usa.length === 1 && (p.usa[0][0] in b)) { const [x, por] = p.usa[0], usado = Object.entries(ST.carrito).reduce((a, [k, q]) => { const o = prodDe(k); return a + (o ? o.usa.filter(u => u[0] === x).reduce((s, u) => s + u[1] * q, 0) : 0); }, 0);
+      if (b[x] - usado < por - 1e-9) { ST.agot = id; if (navigator.vibrate) navigator.vibrate([30, 40, 30]); pinta(); return; } }
+    ST.agot = ''; ST.carrito[id] = (ST.carrito[id] || 0) + 1; if (navigator.vibrate) navigator.vibrate(8); pinta(); },
+  menos: el => { const id = el.dataset.id; ST.agot = ''; ST.carrito[id] = (ST.carrito[id] || 0) - 1; if (ST.carrito[id] <= 0) delete ST.carrito[id]; pinta(); },
   vaciar: () => { ST.carrito = {}; pinta(); },
   pago: el => { ST.pago = el.dataset.v; pinta(); },
   vender: () => { const c = canalAct(), items = Object.entries(ST.carrito).filter(([, q]) => q > 0).map(([id, q]) => { const p = prodDe(id); return { productoId: id, nombre: p ? p.nombre : id, cant: q, precio: p ? N(p.precios[c.lista]) : 0 }; });
