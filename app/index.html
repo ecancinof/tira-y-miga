@@ -119,6 +119,8 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .rc-c{display:flex;align-items:center;gap:10px;padding:13px 2px 13px 12px;border-bottom:1px solid var(--line);position:relative;font-size:16px;font-weight:600}
 .rc-c:before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--cc)}
 .rc-c span{flex:1;min-width:0}.rc-c small{font-size:13px;color:var(--mu);font-weight:600}.rc-c i{font-style:normal;color:var(--mu);font-size:20px}
+.tr.tot{border-bottom:none;border-top:2px solid var(--ink);margin-top:-1px}.tr.tot .nm{font-size:15px;font-weight:800;padding-left:17px}.tr.tot b{font-size:22px;font-weight:800}
+.qcop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#25D366;color:#fff;border:none}.qcop i{display:flex}.qcop svg{width:22px;height:22px;fill:#fff}
 .tr.fx{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:3px solid var(--bad);padding-left:4px}.nm small.fl{display:block;color:var(--bad);font-size:13px;font-weight:800;margin:2px 0 0}
 @media (prefers-color-scheme:light){:root:not([data-tema=oscuro]) .gso .qtag:not(.low):not(.cero),:root:not([data-tema=oscuro]) .gso .qcir:not(.low):not(.cero),:root:not([data-tema=oscuro]) .gch .qtag:not(.low):not(.cero),:root:not([data-tema=oscuro]) .gch .qcir:not(.low):not(.cero),:root:not([data-tema=oscuro]) .gv .qcir:not(.low):not(.cero),:root:not([data-tema=oscuro]) .gv .qtag:not(.low):not(.cero){color:#fff}}
 :root[data-tema=claro] .gso .qtag:not(.low):not(.cero),:root[data-tema=claro] .gso .qcir:not(.low):not(.cero),:root[data-tema=claro] .gch .qtag:not(.low):not(.cero),:root[data-tema=claro] .gch .qcir:not(.low):not(.cero),:root[data-tema=claro] .gv .qcir:not(.low):not(.cero),:root[data-tema=claro] .gv .qtag:not(.low):not(.cero){color:#fff}
@@ -395,6 +397,18 @@ function vPedidos() {
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
     ${ver.length ? ver.map(card).join('') : '<div class="vacio">Sin pedidos pendientes</div>'}</div>`;
 }
+function textoQueda() { const { hay, ap } = quedan(), bases = (ST.foto && ST.foto.bases) || {}, grupos = {}, fl = n => Math.max(0, Math.floor(n + 1e-9));
+  const directo = p => !p.agotado && p.precios && p.precios.Directo != null;
+  prods().forEach(p => p.usa.forEach(([id]) => { (grupos[id] = grupos[id] || []).push(p); }));
+  const ids = Object.keys(grupos).filter(id => id in bases), comp = ids.filter(id => grupos[id].length > 1).sort((a, x) => grupos[x].length - grupos[a].length), solas = ids.filter(id => grupos[id].length === 1);
+  const q = id => fl(hay[id]) - fl(N(ap[id])), lin = [];
+  const lista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a.join('');
+  comp.forEach(id => { const n = q(id); if (n <= 0) return; const ps = grupos[id].filter(directo), nb = bases[id].nombre;
+    if (/mini/i.test(nb)) { lin.push(`• *${n} mini conchas* (cajita de ${lista(ps.map(p => (String(p.nombre).match(/(\d+)\s*pz/i) || [])[1]).filter(Boolean))})`); return; }
+    const c = /vain/i.test(nb) ? 'vainilla' : /choc/i.test(nb) ? 'chocolate' : nomCostra(nb).toLowerCase();
+    lin.push(`• *${n} de costra ${c}*, a elegir: ${lista(ps.map(p => corto(p.nombre)))}`); });
+  solas.forEach(id => { const n = q(id), p = grupos[id][0]; if (n > 0 && directo(p)) lin.push(`• *${n}* ${corto(String(p.nombre).replace(/^concha\s+/i, ''))}`); });
+  return lin.length ? `¡Hola! 😊 Esto es lo que me queda hoy:\n\n${lin.join('\n')}\n\n¿Cuáles te aparto?` : '¡Hola! 😊 Por hoy ya se me terminaron, ¿te aparto para mañana?'; }
 function vQuedan() {
   const { hay, ap: AP } = quedan(), bases = (ST.foto && ST.foto.bases) || {}, grupos = {};
   prods().forEach(p => p.usa.forEach(([id]) => { (grupos[id] = grupos[id] || []).push(p); }));
@@ -414,7 +428,10 @@ function vQuedan() {
     <div class="ab"><button data-a="alm" data-v="prod" style="--ic:var(--cru)"><i>${svg('prod')}</i>Producción</button><button data-a="alm" data-v="merma" style="--ic:var(--bad)"><i>${svg('merma')}</i>Merma</button><button data-a="alm" data-v="conteo" style="--ic:var(--lil)"><i>${svg('conteo')}</i>Conteo</button></div>
     <div class="tb"><div class="th"><span></span><span>Producido</span><span>Apartadas</span><span>Hay</span><span>Quedan</span></div>
     ${comp.map(g).join('')}
-    ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}</div>
+    ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}
+    ${ids.length ? (() => { let tp = 0, ta = 0, th = 0, tq = 0, hayPd = false; ids.forEach(id => { const x = bases[id], ap = fl(N(AP[id])), qd = fl(hay[id]); if (x.prod != null) { hayPd = true; tp += fl(N(x.prod) + prodLoc(id)); } ta += ap; th += qd; tq += Math.max(0, qd - ap); });
+      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${hayPd ? tp : '—'}</b><b class="ap">${ta}</b><b class="hy">${th}</b><b class="q ${col(tq)}">${tq}</b></div>`; })() : ''}</div>
+    ${ids.length ? `<button class="btn qcop" data-a="copQueda"><i>${WA}</i>Copiar lo que queda</button>` : ''}
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
     ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}
   </div>`;
@@ -569,6 +586,8 @@ const A = {
     ST.pe = { nom: p.cliente || '', tel: p.tel || '', fecha: p.entrega || hoyMx(), hora: p.hora || '', tipo: p.tipo === 'domicilio' ? 'domicilio' : 'recoge', dir: p.dir || '', ubic: p.ubic || '', envio: p.envio === '' || p.envio == null ? '' : String(p.envio), cotiz: false };
     if (p.pago) ST.pago = typeof p.pago === 'string' ? p.pago : ST.pago; ST.editId = p.id; ST.editCel = p.cel || ''; ST.modo = 'pedido'; ST.peVen = false; ST.vista = 'vender'; pinta(); },
   edsalir: () => { ST.editId = ''; ST.carrito = {}; ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; pinta(); },
+  copQueda: () => { const t = textoQueda(); const ok = () => toast('Copiado · pégalo en WhatsApp');
+    try { navigator.clipboard.writeText(t).then(ok, () => { prompt('Copia el mensaje', t); }); } catch (e) { prompt('Copia el mensaje', t); } },
   ticket: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p || !p.tk) return;
     const d = String(p.tel || '').replace(/\D/g, ''), n = d.length >= 10 ? '52' + d.slice(-10) : '';
     if (!p.conf && !p.sinEnv && !p.local) mandar({ tipo: 'marca', encId: p.id, campo: 'confirmado', valor: true });
