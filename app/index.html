@@ -119,6 +119,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .rc-c{display:flex;align-items:center;gap:10px;padding:13px 2px 13px 12px;border-bottom:1px solid var(--line);position:relative;font-size:16px;font-weight:600}
 .rc-c:before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--cc)}
 .rc-c span{flex:1;min-width:0}.rc-c small{font-size:13px;color:var(--mu);font-weight:600}.rc-c i{font-style:normal;color:var(--mu);font-size:20px}
+.dsw{margin:14px 0 0}.t5 .th,.t5 .tr{grid-template-columns:minmax(0,1fr) 50px 58px 34px 46px 42px;gap:2px}.t5 .th{font-size:10.5px;letter-spacing:-.2px}.t5 .tr b{font-size:19px}.t5 .tr .nm{font-size:13.5px}.qcop{margin-top:12px}.tr .mm{color:var(--bad)}
 .tr.tot{border-bottom:none;border-top:2px solid var(--ink);margin-top:-1px}.tr.tot .nm{font-size:15px;font-weight:800;padding-left:17px}.tr.tot b{font-size:22px;font-weight:800}
 .qcop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#25D366;color:#fff;border:none}.qcop i{display:flex}.qcop svg{width:22px;height:22px;fill:#fff}
 .tr.fx{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:3px solid var(--bad);padding-left:4px}.nm small.fl{display:block;color:var(--bad);font-size:13px;font-weight:800;margin:2px 0 0}
@@ -408,29 +409,42 @@ function textoQueda() { const { hay, ap } = quedan(), bases = (ST.foto && ST.fot
     const c = /vain/i.test(nb) ? 'vainilla' : /choc/i.test(nb) ? 'chocolate' : nomCostra(nb).toLowerCase();
     lin.push(`• *${n} de costra ${c}*, a elegir: ${lista(ps.map(p => corto(p.nombre)))}`); });
   solas.forEach(id => { const n = q(id), p = grupos[id][0]; if (n > 0 && directo(p)) lin.push(`• *${n}* ${corto(String(p.nombre).replace(/^concha\s+/i, ''))}`); });
-  return lin.length ? `¡Hola! 😊 Esto es lo que me queda hoy:\n\n${lin.join('\n')}\n\n¿Cuáles te aparto?` : '¡Hola! 😊 Por hoy ya se me terminaron, ¿te aparto para mañana?'; }
+  return lin.length ? `¡Hola! 😊 Esto es lo que me queda hoy:\n\n${lin.join('\n')}\n\n${lin.length === 1 && !/a elegir/.test(lin[0]) ? '¿Cuántas te aparto?' : '¿Cuáles te aparto?'}` : '¡Hola! 😊 Por hoy ya se me terminaron, ¿te aparto para mañana?'; }
 function vQuedan() {
   const { hay, ap: AP } = quedan(), bases = (ST.foto && ST.foto.bases) || {}, grupos = {};
   prods().forEach(p => p.usa.forEach(([id]) => { (grupos[id] = grupos[id] || []).push(p); }));
   const col = n => n <= 0 ? 'z' : n <= 3 ? 'low' : 'ok', fl = n => Math.max(0, Math.floor(n + 1e-9));
   const ids = Object.keys(grupos).filter(id => id in bases), comp = ids.filter(id => grupos[id].length > 1).sort((a, x) => grupos[x].length - grupos[a].length), solas = ids.filter(id => grupos[id].length === 1);
   const hoy = hoyMx();
+  const mermaLoc = id => movsVivos().filter(m => m.tipo === 'almacen' && m.accion === 'merma' && m.fecha === hoyMx()).reduce((a, m) => a + m.lineas.filter(l => l.recetaId === id).reduce((x, l) => x + N(l.cantidad), 0), 0);
   const prodLoc = id => movsVivos().filter(m => m.tipo === 'almacen' && m.accion === 'prod' && m.fecha === hoyMx()).reduce((a, m) => a + m.lineas.filter(l => l.recetaId === id).reduce((x, l) => x + N(l.cantidad), 0), 0);
   const fila = (id, nombre, cls) => { const x = bases[id], ap = fl(N(AP[id])), qd = fl(hay[id]), falta = Math.max(0, ap - qd), pr = x.prod == null ? null : fl(N(x.prod) + prodLoc(id));
-    return `<div class="tr ${cls}${falta ? ' fx' : ''}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}${falta ? `<small class="fl">Faltan ${falta}</small>` : ''}</span></span><b class="pd ${pr ? '' : 'z0'}">${pr == null ? '—' : pr}</b><b class="ap ${ap ? '' : 'z0'}">${ap}</b><b class="hy ${qd ? '' : 'z0'}">${qd}</b><b class="q ${col(qd - ap)}">${Math.max(0, qd - ap)}</b></div>`; };
+    return `<div class="tr ${cls}${falta ? ' fx' : ''}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}${falta ? `<small class="fl">Faltan ${falta}</small>` : ''}</span></span><b class="pd ${pr ? '' : 'z0'}">${pr == null ? '—' : pr}</b><b class="ap ${ap ? '' : 'z0'}">${ap}</b><b class="hy ${qd ? '' : 'z0'}">${qd}</b><b class="q ${col(qd - ap)}">${Math.max(0, qd - ap)}</b>${(() => { const mm = x.merma == null && !mermaLoc(id) ? null : fl(N(x.merma) + mermaLoc(id)); return `<b class="mm ${mm ? '' : 'z0'}">${mm == null ? '—' : mm}</b>`; })()}</div>`; };
   const g = id => fila(id, nomCostra(bases[id].nombre).replace(/^Costra\s+/i, (m) => '').replace(/^./, c => c.toUpperCase()), claseCostra(bases[id].nombre));
   const vd = (ST.foto && ST.foto.vendido) || {}, h = hoyMx(); let n = 0, pz = 0, monto = 0;
   if (!ST.foto || ST.foto.hoy === h) Object.values(vd).forEach(c => { n += N(c.n); pz += N(c.pz); monto += N(c.monto); });
   movsVivos().filter(m => m.tipo === 'venta' && m.fecha === h).forEach(m => { n++; m.items.forEach(i => { pz += N(i.cant); monto += N(i.cant) * N(i.precio); }); });
   const act = ST.foto && ST.foto.ts ? Math.round((Date.now() - ST.foto.ts) / 60e3) : null;
   if (ST.alm) return vAlmacen();
+  const diaSw = `<div class="modo dsw"><button class="${ST.dia === 'ayer' ? 'on' : ''}" data-a="dia" data-v="ayer">Ayer</button><button class="${ST.dia !== 'ayer' ? 'on' : ''}" data-a="dia" data-v="hoy">Hoy</button></div>`;
+  if (ST.dia === 'ayer') { const ay = (ST.foto && ST.foto.ayer && ST.foto.ayer.bases) || null, z = n => n ? '' : 'z0', T = [0, 0, 0, 0];
+    const fa = (id, nombre, cls) => { const x = ay[id] || {}, v = [fl(N(x.prod)), fl(N(x.vend)), fl(N(x.merma)), fl(N(x.sob))]; v.forEach((n, i) => { T[i] += n; });
+      return `<div class="tr ${cls}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}</span></span><b class="pd ${z(v[0])}">${v[0]}</b><b class="hy ${z(v[1])}">${v[1]}</b><b class="mm ${z(v[2])}">${v[2]}</b><b class="hy ${z(v[3])}">${v[3]}</b></div>`; };
+    const rows = ay ? comp.map(id => fa(id, nomCostra(bases[id].nombre).replace(/^Costra\s+/i, '').replace(/^./, c => c.toUpperCase()), claseCostra(bases[id].nombre))).join('') + solas.map(id => fa(id, grupos[id][0].nombre, 'gso')).join('') : '';
+    return `${top('Stock de ayer')}<div class="body">
+    ${ay ? `<div class="tb"><div class="th"><span></span><span>Producido</span><span>Vendidas</span><span>Merma</span><span>Sobraron</span></div>${rows}
+    <div class="tr tot"><span class="nm">Total</span><b class="pd">${T[0]}</b><b class="hy">${T[1]}</b><b class="mm">${T[2]}</b><b class="hy">${T[3]}</b></div></div>` : '<div class="vacio">Actualiza la app de la compu para ver el día de ayer.</div>'}
+    ${diaSw}
+    ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}
+  </div>`; }
   return `${top('Stock de hoy')}<div class="body">
     <div class="ab"><button data-a="alm" data-v="prod" style="--ic:var(--cru)"><i>${svg('prod')}</i>Producción</button><button data-a="alm" data-v="merma" style="--ic:var(--bad)"><i>${svg('merma')}</i>Merma</button><button data-a="alm" data-v="conteo" style="--ic:var(--lil)"><i>${svg('conteo')}</i>Conteo</button></div>
-    <div class="tb"><div class="th"><span></span><span>Producido</span><span>Apartadas</span><span>Hay</span><span>Quedan</span></div>
+    <div class="tb t5"><div class="th"><span></span><span>Producido</span><span>Apartadas</span><span>Hay</span><span>Quedan</span><span>Merma</span></div>
     ${comp.map(g).join('')}
     ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}
-    ${ids.length ? (() => { let tp = 0, ta = 0, th = 0, tq = 0, hayPd = false; ids.forEach(id => { const x = bases[id], ap = fl(N(AP[id])), qd = fl(hay[id]); if (x.prod != null) { hayPd = true; tp += fl(N(x.prod) + prodLoc(id)); } ta += ap; th += qd; tq += Math.max(0, qd - ap); });
-      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${hayPd ? tp : '—'}</b><b class="ap">${ta}</b><b class="hy">${th}</b><b class="q ${col(tq)}">${tq}</b></div>`; })() : ''}</div>
+    ${ids.length ? (() => { let tp = 0, ta = 0, th = 0, tq = 0, tm = 0, hayPd = false; ids.forEach(id => { const x = bases[id], ap = fl(N(AP[id])), qd = fl(hay[id]); if (x.prod != null) { hayPd = true; tp += fl(N(x.prod) + prodLoc(id)); } ta += ap; th += qd; tq += Math.max(0, qd - ap); tm += fl(N(x.merma) + mermaLoc(id)); });
+      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${hayPd ? tp : '—'}</b><b class="ap">${ta}</b><b class="hy">${th}</b><b class="q ${col(tq)}">${tq}</b><b class="mm ${tm ? '' : 'z0'}">${tm}</b></div>`; })() : ''}</div>
+    ${ids.length ? diaSw : ''}
     ${ids.length ? `<button class="btn qcop" data-a="copQueda"><i>${WA}</i>Copiar lo que queda</button>` : ''}
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
     ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}
@@ -563,7 +577,8 @@ const A = {
   recAtras: () => { ST.rec = (ST.rec || []).slice(0, -1); pinta(); },
   recX: el => { const id = ST.rec[ST.rec.length - 1]; ST.recX[id] = Math.max(1, (N(ST.recX[id]) || 1) + N(el.dataset.v)); pinta(); },
   tema: () => { LS.set('tema', temaOsc() ? 'claro' : 'oscuro'); temaPon(); pinta(); },
-  vista: el => { ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  dia: el => { ST.dia = el.dataset.v; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  vista: el => { ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   canal: el => { ST.canal = el.dataset.id; LS.set('canal', ST.canal); pinta(); },
   mas: el => { const id = el.dataset.id, p = prodDe(id), { b } = quedan();
@@ -645,6 +660,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
     if (ST.pagando) { ST.pagando = ''; return true; }
     if (ST.editId) { ST.editId = ''; ST.carrito = {}; ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; return true; }
     if (ST.alm) { ST.alm = ''; ST.almQ = {}; return true; }
+    if (ST.vista === 'quedan' && ST.dia === 'ayer') { ST.dia = 'hoy'; return true; }
     if (ST.rec && ST.rec.length) { ST.rec = ST.rec.slice(0, -1); return true; }
     if (ST.vista !== 'vender') { ST.vista = 'vender'; LS.set('vista', ST.vista); ST.rec = []; return true; }
     return false; };
