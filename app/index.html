@@ -14,15 +14,15 @@
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#171110;--s:#211816;--s2:#2B201D;--ink:#F4E9E5;--mu:#B59F98;--line:#3C2E2A;--ac:#EE7FA2;--aci:#2A1118;--acs:#48232F;--good:#6FCB92;--goods:#1E3628;--warn:#E8B45C;--warns:#3D2F15;--bad:#F08C82;--bads:#44211D;--amb-bg:#4a3410;--amb-bd:#ffb020;--amb-tx:#ffcf6e;--vai:#E8C060;--vai-s:#3A2F14;--cho:#C08A63;--cho-s:#33241C;--sol:#EE7FA2;--sol-s:#48232F;--lil:#C0AAF7;--lil-s:#2E2545;--cru:#E0A456;--c-dir:#C0AAF7;--c-uber:#88BBED;--c-didi:#FFA266;--c-util:#7ED6A0;color-scheme:dark}}
 :root[data-tema=oscuro]{--bg:#171110;--s:#211816;--s2:#2B201D;--ink:#F4E9E5;--mu:#B59F98;--line:#3C2E2A;--ac:#EE7FA2;--aci:#2A1118;--acs:#48232F;--good:#6FCB92;--goods:#1E3628;--warn:#E8B45C;--warns:#3D2F15;--bad:#F08C82;--bads:#44211D;--amb-bg:#4a3410;--amb-bd:#ffb020;--amb-tx:#ffcf6e;--vai:#E8C060;--vai-s:#3A2F14;--cho:#C08A63;--cho-s:#33241C;--sol:#EE7FA2;--sol-s:#48232F;--lil:#C0AAF7;--lil-s:#2E2545;--cru:#E0A456;--c-dir:#C0AAF7;--c-uber:#88BBED;--c-didi:#FFA266;--c-util:#7ED6A0;color-scheme:dark}:root[data-tema=claro]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;font-size:16px}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;font-size:16px}
 button,input{font:inherit;color:inherit}
-#app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto}
+#app{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;height:var(--alto,100dvh);max-width:560px;margin:0 auto}#app>.top,#app>.nav{flex:none}
 .tp-r{display:flex;align-items:center;gap:8px}.tema{width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;padding:0}.tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .top{background:var(--s);padding:12px 14px 10px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top b{font-size:18px}
 .sync{font-size:12px;padding:4px 10px;border-radius:12px;border:0;white-space:nowrap}
 .sync.ok{color:var(--good);background:var(--goods)}.sync.wait{color:var(--warn);background:var(--warns)}.sync.bad{color:var(--bad);background:var(--bads)}
-.body{flex:1;overflow-y:auto;padding:10px 12px 16px;-webkit-overflow-scrolling:touch}
+.body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 16px;-webkit-overflow-scrolling:touch}
 .chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .chip{padding:7px 12px;border-radius:18px;background:var(--s);border:1px solid var(--line);font-size:14px}
 .chip.on{background:var(--ac);color:var(--aci);border-color:var(--ac);font-weight:600}
@@ -173,6 +173,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 </head>
 <body>
 <div id="app"></div>
+<script>(function(){var f=function(){var h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--alto',Math.round(h)+'px')};f();addEventListener('resize',f);window.visualViewport&&visualViewport.addEventListener('resize',f)})();</script>
 <script src="../config.js"></script>
 <script>
 (() => {
@@ -522,7 +523,7 @@ function vQuedan() {
     ${comp.map(g).join('')}
     ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}
     ${ids.length ? (() => { const T = { pr: 0, vd: 0, mm: 0, q: 0, ap: 0 }; ids.forEach(id => { const d = datos(id); Object.keys(T).forEach(k => { T[k] += d[k]; }); });
-      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${T.pr}</b><b class="vd">${T.vd}</b><b class="mm">${T.mm}</b><b class="q ${colQ(T.q, T.pr)}">${T.ap ? `<small>(${T.ap})</small>` : ''}${T.q}</b></div>`; })() : ''}
+      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${T.pr}</b><b class="vd">${T.vd}</b><b class="mm">${T.mm}</b><b class="q ${colQ(T.q, T.pr)}">${T.ap ? `<small>(${T.ap})</small>` : ''}${T.q}</b></div>`; })() : ''}</div>
     ${ids.length ? diaSw : ''}
     ${ids.length ? `<button class="btn qcop" data-a="copQueda"><i>${WA}</i>Copiar lo que queda</button>` : ''}
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
@@ -675,7 +676,9 @@ function vSetup() {
 }
 function pinta() {
   const foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
-  $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : vVender()) + nav();
+  $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : vVender());
+  // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
+  if (LS.get('k', '')) $('#app').insertAdjacentHTML('beforeend', nav());
   const bd = $('.body'); if (bd && pinta.vista === ST.vista) bd.scrollTop = sc; pinta.vista = ST.vista; navAnim(); if (ST.vista === 'catalogo' && ST.recQ) recFiltra();
   if (foco && document.getElementById(foco)) { const i = document.getElementById(foco); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
 }
