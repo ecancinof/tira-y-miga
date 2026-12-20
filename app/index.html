@@ -224,7 +224,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .k.kv{border-color:var(--line)}.k.kv .v{color:var(--ink)}
 .dsc .sel button{white-space:normal;line-height:1.15;padding:7px 2px}
 .pagos button{border-color:var(--line);background:var(--s2);color:var(--ink)}
-.acts .tk.ok{background:#1FA855;border-color:#1FA855;color:#fff}
+.acts .tk.ok{background:var(--ac);border-color:var(--ac);color:var(--aci)}
 /* 3. Stock: ceros tenues, títulos legibles */
 .tr b.z0{opacity:1;color:var(--mu)!important;font-weight:500;opacity:.5}
 .t5 .th,.th{font-size:12px;letter-spacing:0}@media (min-width:400px){.t5 .th,.t5 .tr{grid-template-columns:minmax(0,1fr) 62px 62px 46px 70px}}
@@ -252,21 +252,23 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .fpill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fpill.ef{color:var(--good);background:var(--goods)}.fpill.tr{color:var(--c-uber);background:color-mix(in srgb,var(--c-uber) 14%,transparent)}.fpill.tj{color:var(--lil);background:var(--lil-s)}.fpill.ot{color:var(--mu);background:var(--s2)}
 .fpill.ok{color:#fff;background:var(--good);border-color:var(--good)}
-/* v66: Preparado / Entregado / Pagado son botones de acción → rosa: translúcido = falta, sólido = hecho */
-.card .seg{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
-.card .seg button{border-left-color:color-mix(in srgb,var(--ac) 35%,transparent)}
-.card .seg button.pend{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
-.card .seg button.on{background:var(--ac);color:var(--aci)}
+/* v70: botón por hacer = ámbar (como Ticket pendiente); ya hecho = rosa sólido */
+.card .seg{border:1.5px solid var(--amb-bd)}
+.card .seg button{border-left:1.5px solid var(--amb-bd)}
+.card .seg button:first-child{border-left:0}
+.card .seg button.pend,.card .seg button:not(.on){background:var(--amb-bg);color:var(--amb-tx)}
+.card .seg button.on{background:var(--ac);color:var(--aci);border-left-color:var(--ac)}
+.card .seg button.on+button{border-left-color:var(--ac)}
 /* v66: sin la raya bajo los productos si solo hay una categoría */
 .card:not(.mcat) .lis{border-bottom:0;padding-bottom:2px}
 /* v67: regla de color. Rosa = acción. Seleccionado / hecho = rosa sólido; acción por hacer = rosa translúcido; sin elegir = neutro.
    Ámbar = pendiente de confirmar; rojo = borrar o cancelar; verde WhatsApp = mandar mensaje */
 .sel button.on,.ven .big button.on:not(.bad),.dsc .sel button.on{background:var(--ac);border-color:var(--ac);color:var(--aci)}
-.ab button{background:color-mix(in srgb,var(--ac) 13%,transparent);border-color:color-mix(in srgb,var(--ac) 40%,transparent);color:var(--ac);--ic:var(--ac)!important}
-.ab button[data-v=merma]{--ic:var(--ac)!important}
+.ab button{background:var(--s2);border:1.5px solid color-mix(in srgb,var(--ink) 38%,transparent);color:var(--ink);--ic:var(--ink)!important}
+.ab button[data-v=merma]{--ic:var(--ink)!important}
 .cobro .pg button{background:color-mix(in srgb,var(--ac) 16%,transparent);border-color:color-mix(in srgb,var(--ac) 35%,transparent)}.cobro .pg button.ult{border-color:var(--ac)}
 .cobro .pg button:active{background:var(--ac);color:var(--aci)}.cobro .pg button:active svg{stroke:var(--aci)}
-.ab button:active{background:var(--ac);color:var(--aci);--ic:var(--aci)!important}
+.ab button:active{background:var(--s);filter:brightness(.92)}
 /* v61: nota del cliente en la tarjeta */
 .pnota{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--ink);background:color-mix(in srgb,var(--lil) 12%,transparent);border-left:3px solid var(--lil);border-radius:10px;padding:7px 10px;margin:0 0 8px;white-space:pre-wrap;word-break:break-word}.pnota .ic{color:var(--lil);margin:1px 0 0}
 /* 2. Tarjeta de pedido: progreso + un botón de siguiente paso + menú ⋯ */
@@ -850,7 +852,7 @@ function vQuedan() {
   const datos = id => { const x = bases[id], ap = fl(N(AP[id])), qd = fl(hay[id]), pr = fl((fresca ? N(x.prod) : 0) + prodLoc(id)), vd = fl((fresca ? N(x.vend) : 0) + vendLoc(id)), mm = fl((fresca ? N(x.merma) : 0) + mermaLoc(id)); return { ap, qd, pr, vd, mm, q: Math.max(0, qd - ap), falta: Math.max(0, ap - qd) }; };
   const colQ = (q, pr) => q <= 0 ? (pr > 0 ? 'z' : 'gris') : col(q);
   const fila = (id, nombre, cls) => { const d = datos(id), z = n => n ? '' : 'z0';
-    return `<div class="tr ${cls}${d.falta ? ' fx' : ''}${!d.pr && !d.qd ? ' dim' : ''}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}${d.falta ? `<small class="fh"><span class="h">Hay ${d.qd}</span><span class="s">·</span><span class="f">Faltan ${d.falta}</span></small>` : ''}</span></span><b class="pd ${z(d.pr)}">${d.pr}</b><b class="vd ${z(d.vd)}">${d.vd}</b><b class="mm ${z(d.mm)}">${d.mm}</b><b class="q ${colQ(d.q, d.pr)}">${d.ap ? `<small>(${d.ap})</small>` : ''}${d.q}</b></div>`; };
+    return `<div class="tr ${cls}${d.falta ? ' fx' : ''}${!d.pr && !d.qd ? ' dim' : ''}"><span class="nm"><i></i><span>${esc(String(nombre).replace(/^concha\s+/i, ''))}${d.falta ? `<small class="fh"><span class="h">Hay ${d.qd}</span><span class="s">·</span><span class="f">Faltan ${d.falta}</span></small>` : ''}</span></span><b class="pd ${z(d.pr)}">${d.pr}</b><b class="vd ${z(d.vd)}">${d.vd}</b><b class="mm ${z(d.mm)}">${d.mm}</b><b class="q ${colQ(d.q, d.pr)}">${d.q}</b></div>`; };
   const g = id => fila(id, nomCostra(bases[id].nombre).replace(/^Costra\s+/i, (m) => '').replace(/^./, c => c.toUpperCase()), claseCostra(bases[id].nombre));
   const vd = (ST.foto && ST.foto.vendido) || {}, h = hoyMx(); let n = 0, pz = 0, monto = 0;
   if (!ST.foto || ST.foto.hoy === h) Object.values(vd).forEach(c => { n += N(c.n); pz += N(c.pz); monto += N(c.monto); });
@@ -874,7 +876,7 @@ function vQuedan() {
     ${comp.map(g).join('')}
     ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}
     ${ids.length ? (() => { const T = { pr: 0, vd: 0, mm: 0, q: 0, ap: 0 }; ids.forEach(id => { const d = datos(id); Object.keys(T).forEach(k => { T[k] += d[k]; }); });
-      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${T.pr}</b><b class="vd">${T.vd}</b><b class="mm">${T.mm}</b><b class="q ${colQ(T.q, T.pr)}">${T.ap ? `<small>(${T.ap})</small>` : ''}${T.q}</b></div>`; })() : ''}</div>
+      return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${T.pr}</b><b class="vd">${T.vd}</b><b class="mm">${T.mm}</b><b class="q ${colQ(T.q, T.pr)}">${T.q}</b></div>`; })() : ''}</div>
     ${ids.length ? diaSw : ''}
     ${ids.length ? `<button class="btn qcop" data-a="copQueda"><i>${WA}</i>Copiar lo que queda</button>` : ''}
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
