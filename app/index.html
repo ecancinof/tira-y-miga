@@ -16,7 +16,16 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;font-size:16px}
 button,input{font:inherit;color:inherit}
-#app{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;height:var(--alto,100dvh);max-width:560px;margin:0 auto}#app>.top,#app>.nav{flex:none}
+#app{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;height:var(--alto,100dvh);max-width:560px;margin:0 auto}#app>.top,#app>.nav,#app>.franja{flex:none}
+.franja{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;line-height:1.3;text-align:left;color:var(--warn);background:var(--warns)}
+.franja.rojo{color:var(--bad);background:var(--bads)}
+.franja span{flex:none;font-size:12px;padding:3px 10px;border-radius:10px;border:1.5px solid currentColor}
+.ven.sinc .sr{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.ven.sinc .sr .si{font-size:22px;line-height:1.15}
+.ven.sinc .sr b{display:block;font-size:15.5px}.ven.sinc .sr small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.ven.sinc .sr.bad{border-color:var(--bad)}.ven.sinc .sr.bad b{color:var(--bad)}.ven.sinc .sr.warn{border-color:var(--warn)}.ven.sinc .sr.warn b{color:var(--warn)}
+.ven.sinc .det{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.ven.sinc .det span{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:10px;background:var(--s);border:1px solid var(--line)}
+.ven .lnk{border:0;background:none;color:var(--mu);font:inherit;font-size:13.5px;text-decoration:underline;padding:2px;justify-self:center}
 .tp-r{display:flex;align-items:center;gap:8px}.tema{width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;padding:0}.tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .top{background:var(--s);padding:12px 14px 10px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top b{font-size:18px}
@@ -312,7 +321,7 @@ const claseCostra = n => /choc/i.test(n) ? 'gch' : /vain/i.test(n) ? 'gv' : 'gso
 const nomCostra = n => /vain|choc/i.test(n || '') ? 'Costra ' + String(n || '').toLowerCase() : /mini/i.test(n || '') ? 'Minis' : String(n || '').replace(/\s*base$/i, '');
 const agotado = (p, b) => p.agotado || (p.usa.length > 0 && p.usa.some(([id, por]) => (id in b) && b[id] < por - 1e-9));
 const descLoc = (its, d, lista) => { const di = d && d.t ? descCalc(its, d, lista) : null; return di && di.monto > 0.005 ? { dm: di.monto, dl: di.lab.replace(/^Descuento /, '').replace(' · ', ' en '), dsc: [d.t, String(d.v ?? ''), String(d.n ?? ''), String(d.m ?? ''), d.p || ''] } : d && d.t ? { dsc: [d.t, String(d.v ?? ''), String(d.n ?? ''), String(d.m ?? ''), d.p || ''] } : {}; };
-function pedidos() { // los de la compu + lo que marcaste aquí y la compu aún no recoge
+function pedidos(todos) { // los de la compu + lo que marcaste aquí y la compu aún no recoge
   const L = ((ST.foto && ST.foto.pedidos) || []).map(p => ({ ...p }));
   const N2 = id => { const p = prodDe(id); return p ? p.nombre : id; };
   movsVivos().filter(m => m.tipo === 'pedido' && !L.some(x => x.cel === m.id)).forEach(m => L.push({ id: 'cel:' + m.id, cel: m.id, local: true, espera: true, cliente: m.cliente || m.tel, tel: m.tel, entrega: m.entrega, hora: m.hora, horaFin: '', tipo: m.entregaTipo, dir: m.direccion, ubic: m.ubicacion, items: m.items.map(i => [i.nombre || N2(i.productoId), i.cant]), its: m.items.map(i => i.para ? [i.productoId, i.cant, i.para] : [i.productoId, i.cant]), paras: m.paras || [], total: m.items.reduce((a, i) => { const p = prodDe(i.productoId); return a + (p ? N(p.precios[m.lista]) * i.cant : 0); }, 0) + N(m.envio), envio: m.envio, anticipo: 0, pago: m.pago, prep: false, entr: false, pag: false, ...descLoc(m.items.map(i => [i.productoId, i.cant]), m.desc, m.lista) }));
@@ -325,20 +334,41 @@ function pedidos() { // los de la compu + lo que marcaste aquí y la compu aún 
     if (m.items && m.items.length) { p.edLoc = true; p.items = m.items.map(x => [N2(x.productoId), x.cant]); p.its = m.items.map(x => x.para ? [x.productoId, x.cant, x.para] : [x.productoId, x.cant]); p.paras = m.paras || []; }
     if (m.desc || (m.items && m.items.length)) { const its = (p.its || []).map(([id, q]) => [id, q]), sub = its.reduce((a, [id, q]) => { const x = prodDe(id); return a + (x ? N(x.precios[canalDir().lista]) * q : 0); }, 0); delete p.dm; delete p.dl; if (m.desc) p.dsc = m.desc.t ? [m.desc.t, String(m.desc.v), String(m.desc.n), String(m.desc.m), m.desc.p || ''] : null;
       const dd = descLoc(its, p.dsc ? { t: p.dsc[0], v: p.dsc[1], n: p.dsc[2], m: p.dsc[3], p: p.dsc[4] } : null); Object.assign(p, dd); p.total = sub - (p.dm || 0) + (p.tipo === 'domicilio' ? N(p.envio) : 0); } });
-  movsVivos().filter(m => m.tipo === 'marca').forEach(m => { const p = L.find(x => (m.encId && x.id === m.encId) || (m.encCel && x.cel === m.encCel) || (m.folio && x.folio === m.folio)); if (!p) return; if (m.campo === 'preparado') p.prep = m.valor; if (m.campo === 'entregado') p.entr = m.valor; if (m.campo === 'confirmado') p.conf = true; if (m.campo === 'pagado') p.pag = m.valor ? (m.pago || true) : false; p.espera = true; });
-  return L.filter(p => !(p.entr && p.pag)).sort((a, b) => String(a.entrega || '').localeCompare(String(b.entrega || '')) || (a.hora ? 0 : 1) - (b.hora ? 0 : 1) || String(a.hora || '').localeCompare(String(b.hora || '')));
+  movsVivos().filter(m => m.tipo === 'marca').forEach(m => { const p = L.find(x => (m.encId && x.id === m.encId) || (m.encCel && x.cel === m.encCel) || (m.folio && x.folio === m.folio)); if (!p) return; if (m.campo === 'preparado') p.prep = m.valor; if (m.campo === 'entregado') p.entr = m.valor; if (m.campo === 'confirmado') p.conf = true; if (m.campo === 'pagado') p.pag = m.valor ? (m.pago || true) : false; p.espera = true; p.mTs = Math.max(N(p.mTs), N(m.ts)); if (m.campo === 'pagado' && m.valor) p.pagF = m.fecha; if (m.campo === 'entregado' && m.valor) p.entF = m.fecha; });
+  return (todos ? L : L.filter(p => !(p.entr && p.pag))).sort((a, b) => String(a.entrega || '').localeCompare(String(b.entrega || '')) || (a.hora ? 0 : 1) - (b.hora ? 0 : 1) || String(a.hora || '').localeCompare(String(b.hora || '')));
 }
 
 // ---------- pantallas ----------
+// v53: avisos de sincronización. Rojo: algo lleva más de 30 min solo en el celular (sin señal). Ámbar: la compu no se abre hace más de 2 días.
+const hace = ms => { const m = Math.max(0, Math.round(ms / 60e3)); return m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 48 * 60 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+const cuandoTs = ts => { const d = new Date(ts), f = hoyMx(d), t = fechaTxt(f); return `${t === 'Hoy' || t === 'Ayer' ? t.toLowerCase() : t} a las ${horaTxt(FMX.format(d))}`; };
+function sincEstado() { const now = Date.now(), cola = ST.cola, todos = movsVivos(), viejo = ms => ms.reduce((a, m) => Math.min(a, N(m.ts) || now), now);
+  const compuT = N(ST.appVista) || N(ST.foto && ST.foto.ts), compu = compuT && now - compuT < 3 * 60e3, colaV = viejo(cola);
+  const nivel = cola.length && now - colaV > 30 * 60e3 ? 'rojo' : ST.foto && compuT && now - compuT > 48 * 3600e3 ? 'ambar' : '';
+  return { now, cola, todos, env: ST.enviados, colaV, envV: viejo(ST.enviados), compuT, compu, nivel }; }
+function franja() { const E = sincEstado(); if (!E.nivel || LS.get('franjaOff', '') === hoyMx() + E.nivel) return '';
+  const t = E.nivel === 'rojo' ? `⚠ ${E.cola.length} ${E.cola.length === 1 ? 'registro' : 'registros'} solo en este celular · sin enviar desde ${hace(E.now - E.colaV).replace('hace ', '')}`
+    : `💻 La compu no se abre desde ${(t => t === 'Ayer' ? 'ayer' : 'el ' + t)(fechaTxt(hoyMx(new Date(E.compuT))))}${E.todos.length ? ` · ${E.todos.length} ${E.todos.length === 1 ? 'registro espera' : 'registros esperan'}` : ''}`;
+  return `<button class="franja ${E.nivel}" data-a="sinc">${esc(t)}<span>Ver</span></button>`; }
+function vSinc() { const E = sincEstado(), de = t => E.todos.filter(m => t.includes(m.tipo)), vts = de(['venta']), ped = de(['pedido', 'pedidoEdit']), mar = de(['marca']), alm = de(['almacen']);
+  const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const det = [vts.length ? pl(vts.length, 'venta', 'ventas') + ' · ' + money0(vts.reduce((a, m) => a + N(m.total), 0)) : '', ped.length ? pl(ped.length, 'pedido o cambio', 'pedidos o cambios') : '', mar.length ? pl(mar.length, 'marca', 'marcas') + ' (entregado, pagado…)' : '', alm.length ? pl(alm.length, 'registro', 'registros') + ' de stock' : ''].filter(Boolean);
+  const sinC = E.compuT && E.now - E.compuT > 48 * 3600e3;
+  return `<div class="ov" data-a="sincFuera"><div class="ven sinc" role="dialog" aria-label="Sincronización"><h3>Sincronización</h3>
+    <div class="sr ${E.cola.length ? 'bad' : ''}"><span class="si">📱</span><div><b>Solo en este celular: ${E.cola.length}</b><small>${E.cola.length ? `Se envían en cuanto haya señal · el más viejo ${hace(E.now - E.colaV)}` : 'Nada pendiente de enviar'}</small></div></div>
+    <div class="sr"><span class="si">☁️</span><div><b>En el buzón, esperando a la compu: ${E.env.length}</b><small>${E.env.length ? `Ya están a salvo · el más viejo ${hace(E.now - E.envV)}` : 'Nada esperando'}</small>${det.length ? `<div class="det">${det.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div></div>
+    <div class="sr ${sinC ? 'warn' : ''}"><span class="si">💻</span><div><b>${E.compu ? 'Compu abierta ahora' : 'Compu cerrada'}</b><small>${E.compu ? 'Pasa todo cada 30 segundos' : E.compuT ? `Se abrió por última vez ${esc(cuandoTs(E.compuT))} (${hace(E.now - E.compuT)})` : 'Aún no se conecta'}</small></div></div>
+    <div class="big"><button data-a="sincX">Cerrar</button><button class="on" data-a="sincYa">Enviar ahora</button></div>
+    ${franja() ? '<button class="lnk" data-a="franjaOff">Ocultar el aviso por hoy</button>' : ''}</div></div>`; }
 function syncChip() {
   const n = ST.cola.length + ST.enviados.length, compu = ST.appVista && Date.now() - ST.appVista < 3 * 60e3;
-  if (ST.err && !ST.red) return `<button class="sync bad" data-a="sync">⚠ ${esc(ST.err)}</button>`;
-  if (ST.cola.length) return `<button class="sync wait" data-a="sync">⏳ ${ST.cola.length} sin enviar${ST.red ? ' · sin señal' : ''}</button>`;
-  if (ST.red) return `<button class="sync wait" data-a="sync">Sin señal</button>`;
-  if (n && !compu) return `<button class="sync wait" data-a="sync">💻 ${n} esperan a la compu</button>`;
-  if (n) return `<button class="sync wait" data-a="sync">⏳ Pasando a la compu</button>`;
-  if (ST.foto && !compu) return `<button class="sync wait" data-a="sync">💻 Compu apagada</button>`;
-  return ST.foto ? `<button class="sync ok" data-a="sync">✓ Sincronizado</button>` : `<button class="sync wait" data-a="sync">Conectando…</button>`;
+  if (ST.err && !ST.red) return `<button class="sync bad" data-a="sinc">⚠ ${esc(ST.err)}</button>`;
+  if (ST.cola.length) return `<button class="sync wait" data-a="sinc">⏳ ${ST.cola.length} sin enviar${ST.red ? ' · sin señal' : ''}</button>`;
+  if (ST.red) return `<button class="sync wait" data-a="sinc">Sin señal</button>`;
+  if (n && !compu) return `<button class="sync wait" data-a="sinc">💻 ${n} esperan a la compu</button>`;
+  if (n) return `<button class="sync wait" data-a="sinc">⏳ Pasando a la compu</button>`;
+  if (ST.foto && !compu) return `<button class="sync wait" data-a="sinc">💻 Compu apagada</button>`;
+  return ST.foto ? `<button class="sync ok" data-a="sync">✓ Sincronizado</button>` : `<button class="sync wait" data-a="sinc">Conectando…</button>`;
 }
 const ICO = {
   vender: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.4-.9-1.4-1.4-2.6-1.4-1.4 0-2.5.8-2.5 1.9 0 2.7 5 1.3 5 3.9 0 1.1-1.1 1.9-2.5 1.9-1.2 0-2.2-.5-2.6-1.4M12 6.6v1.3M12 16.1v1.3"/>',
@@ -374,7 +404,7 @@ function navAnim() { const n = $('.nav'), h = n && n.querySelector('.nvh'), on =
   h.style.transition = 'none'; pon(fr || to); void h.offsetWidth; h.style.transition = '';
   if (fr && (fr.x !== to.x || fr.c !== to.c)) requestAnimationFrame(() => pon(to));
   navAnim.p = to; }
-const top = t => `<div class="top"><b>${t}</b><span class="tp-r"><button class="tema" data-a="tema" aria-label="Modo claro u oscuro">${svg(temaOsc() ? 'sol' : 'luna')}</button>${syncChip()}</span></div>`;
+const top = t => `<div class="top"><b>${t}</b><span class="tp-r"><button class="tema" data-a="tema" aria-label="Modo claro u oscuro">${svg(temaOsc() ? 'sol' : 'luna')}</button>${syncChip()}</span></div>${LS.get('k', '') && ST.vista === 'ventas' ? franja() : ''}`;
 const temaOsc = () => { const t = LS.get('tema', ''); return t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches; };
 function temaPon() { const t = LS.get('tema', ''); if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = temaOsc() ? '#2B211E' : '#F5F5F5'; }
 
@@ -647,7 +677,29 @@ function vVentasV1() {
 
 // v52: Ventas con Hoy / Ayer / Semana / Mes / Fechas y detalle de un día. La compu (v317) manda las ventas de ~200 días en foto.vtas
 // ven: [fecha, minuto del día, cliente, canal, pago, cel, venta, util, dep, costo, com, ret, promo, pz, [[producto, cant]]]
-const VT = () => { const v = ST.foto && ST.foto.vtas; return v && Array.isArray(v.ven) ? v : null; };
+const VT0 = () => { const v = ST.foto && ST.foto.vtas; return v && Array.isArray(v.ven) ? v : null; };
+// v53: Ventas suma al instante lo que vendiste o entregaste (y cobraste) en el celular aunque la compu esté apagada.
+// Montos estimados con foto.vu (lo que deja 1 pieza por canal); cuando la compu lo recoge pone el valor exacto. Renglón con ⏳ = aún no pasa.
+function VT() { const V = VT0(); if (!V) return null; const mv = movsVivos(), k = [N(ST.foto.ts), mv.length, mv.map(m => m.id).join(','), hoyMx()].join('|');
+  if (VT.k === k && VT.v) return VT.v; const L = ventasLoc(V); VT.k = k; VT.v = L.ven.length ? { ...V, nom: L.nom, ven: V.ven.concat(L.ven), loc: L.ven.length } : V; return VT.v; }
+const FMX = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false });
+function ventasLoc(V) { const vu = (ST.foto && ST.foto.vu) || null, nom = V.nom.slice(), ix = {}; nom.forEach((n, i) => { ix[n] = i; });
+  const ni = pid => { const p = prodDe(pid), n = p ? p.nombre : pid; if (ix[n] == null) { ix[n] = nom.length; nom.push(n); } return ix[n]; };
+  const grp = c => /uber/i.test(c.nombre || '') ? 'Uber' : /didi/i.test(c.nombre || '') ? 'DiDi' : c.app ? c.nombre : 'Directo';
+  const prop = {}, d0 = masDias(hoyMx(), -60); V.ven.forEach(v => { if (v[0] < d0) return; const o = prop[v[3]] || (prop[v[3]] = [0, 0, 0, 0, 0, 0, 0]); for (let j = 0; j < 7; j++) o[j] += N(v[6 + j]); }); // por si la compu aún no manda vu
+  const minDe = (ts, f) => { if (!N(ts)) return -1; const d = new Date(N(ts)); if (hoyMx(d) !== f) return -1; const [h, m] = FMX.format(d).split(':').map(Number); return (h % 24) * 60 + m; };
+  const fila = (f, ts, cli, c, pago, its, desc) => { const u = vu && vu[c.id], g = grp(c), s = [0, 0, 0, 0, 0, 0, 0], pr = []; let pz = 0;
+    its.forEach(([pid, q]) => { q = N(q); if (!(q > 0)) return; const x = u && u[pid];
+      if (x) x.forEach((v, j) => { s[j] += N(v) * q; });
+      else { const p = prodDe(pid), v = p ? N(p.precios[c.lista]) * q : 0, o = prop[g]; s[0] += v; if (o && o[0] > 0) for (let j = 1; j < 6; j++) s[j] += v * o[j] / o[0]; else s[2] += v; }
+      pz += q; pr.push([ni(pid), q]); });
+    if (!pz) return null; const dd = Math.min(N(desc), s[0]); if (dd > 0) { s[0] -= dd; s[1] -= dd; s[2] -= dd; s[6] += dd; }
+    return [f, minDe(ts, f), String(cli || 'Cliente').slice(0, 40), g, pago || '', 1, ...s.map(v => Math.round(v * 100) / 100), pz, pr, 1]; };
+  const ven = [], cs = canales();
+  movsVivos().filter(m => m.tipo === 'venta').forEach(m => { const c = cs.find(x => x.id === m.canalId) || cs.find(x => x.lista === m.lista) || canalDir();
+    const r = fila(m.fecha || hoyMx(), m.ts, m.cliente, c, c.app ? 'Plataforma' : m.pago, (m.items || []).map(i => [i.productoId, i.cant]), 0); if (r) ven.push(r); });
+  pedidos(true).filter(p => p.entr && p.pag && p.mTs).forEach(p => { const r = fila(p.pagF || p.entF || hoyMx(), p.mTs, p.cliente, canalDir(), typeof p.pag === 'string' ? p.pag : p.pago || 'Efectivo', (p.its || []).map(([id, q]) => [id, q]), N(p.dm)); if (r) ven.push(r); });
+  return { nom, ven }; }
 const ahoraMin = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':'); return (N(p[0]) % 24) * 60 + N(p[1]); };
 const difDias = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
 const lunes = f => masDias(f, -((new Date(f + 'T12:00:00').getDay() + 6) % 7));
@@ -677,7 +729,7 @@ function vVentas() { const V = VT();
   const cur = vtSel(a1, b1), ant = vtSel(P.pa, P.pb, P.corte), x = vtKp(cur), y0 = vtKp(ant), mg = x.venta ? x.util / x.venta : null, mgA = y0.venta ? y0.util / y0.venta : null, sf = P.suf;
   const dl = (a, b, pts) => delta(a, b, pts, sf);
   const rango = ST.vdia ? '' : uno ? (fechaTxt(a1) === 'Hoy' || fechaTxt(a1) === 'Ayer' ? `${fechaTxt(a1)} · ${fechaC(a1)}` : fechaTxt(a1)) : per === 'mes' ? `${MES_L[N(a1.slice(5, 7)) - 1]} ${a1.slice(0, 4)}` : `${fechaC(a1)} al ${fechaC(b1)}`;
-  const pendN = movsVivos().filter(m => m.tipo === 'venta' && m.fecha >= a1 && m.fecha <= b1).length;
+  const pendN = cur.filter(v => v[15]).length;
   const kp = (cls, l, v, d) => `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   const kpis = `<div class="kg">${kp('ku', 'Utilidad', money0(x.util), dl(x.util, y0.util))}${kp('kv', 'Venta neta', money0(x.venta), dl(x.venta, y0.venta))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null || mgA == null ? '' : dl(mg, mgA, true))}${kp('', 'Depósitos', money0(x.dep), dl(x.dep, y0.dep))}${kp('', 'Piezas', x.pz, dl(x.pz, y0.pz))}${kp('', 'Pedidos', x.ped, x.ped ? 'Ticket prom. ' + money0(x.venta / x.ped) : '')}</div>`;
   // gráfica: por hora (un día), por día (hasta 62 días) o por semana
@@ -695,10 +747,10 @@ function vVentas() { const V = VT();
   const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([nn, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${nn}</span><b>${nn === 'Te queda' ? '' : '−'}${money0(v)} <small class="muted">${Math.round(v / lista * 100)}%</small></b></div>`).join('')}</div>` : '';
   const hh = m => m < 0 ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   let vlista;
-  if (uno) vlista = cur.slice().sort((p, q) => N(q[1]) - N(p[1])).map(v => `<div class="vl"><div class="a"><div>${N(v[1]) >= 0 ? `<b>${esc(hh(N(v[1])))}</b> · ` : ''}${esc(v[2] || 'Cliente')}${v[5] ? ' 📱' : ''}</div><small><span style="color:${canCol(v[3])};font-weight:700">${esc(v[3])}</span> · ${v[13]} pz · ${esc(v[4])}</small><small class="its">${esc((v[14] || []).map(([i, q]) => `${q} ${nom[i] || '?'}`).join(' · '))}</small></div><div class="b"><b>${money(v[6])}</b><br><small>util. ${money0(v[7])}</small></div></div>`).join('');
+  if (uno) vlista = cur.slice().sort((p, q) => N(q[1]) - N(p[1])).map(v => `<div class="vl"><div class="a"><div>${N(v[1]) >= 0 ? `<b>${esc(hh(N(v[1])))}</b> · ` : ''}${esc(v[2] || 'Cliente')}${v[5] ? ' 📱' : ''}${v[15] ? ' ⏳' : ''}</div><small><span style="color:${canCol(v[3])};font-weight:700">${esc(v[3])}</span> · ${v[13]} pz · ${esc(v[4])}</small><small class="its">${esc((v[14] || []).map(([i, q]) => `${q} ${nom[i] || '?'}`).join(' · '))}</small></div><div class="b"><b>${money(v[6])}</b><br><small>util. ${money0(v[7])}</small></div></div>`).join('');
   else { const dias = {}; cur.forEach(v => { const d = dias[v[0]] || (dias[v[0]] = { f: v[0], ped: 0, pz: 0, venta: 0, util: 0 }); d.ped++; d.pz += N(v[13]); d.venta += N(v[6]); d.util += N(v[7]); });
     vlista = Object.values(dias).sort((p, q) => q.f.localeCompare(p.f)).map(d => `<div class="vl vtap" data-a="vdia" data-a1="${d.f}" data-b1="${d.f}"><div class="a"><div><b>${esc(fechaTxt(d.f) === 'Hoy' || fechaTxt(d.f) === 'Ayer' ? fechaTxt(d.f) + ' · ' + fechaC(d.f) : fechaTxt(d.f))}</b></div><small>${d.ped} ${d.ped === 1 ? 'pedido' : 'pedidos'} · ${d.pz} pz</small></div><div class="b"><b>${money0(d.venta)}</b><br><small>util. ${money0(d.util)}</small></div><i class="chev">›</i></div>`).join(''); }
-  const nota = [viejo ? `Ventas hasta el ${fechaC(V.hoy)} · abre la app de la compu para actualizar` : '', pendN ? `faltan ${pendN} del celular por pasar a la compu` : '', a1 < (V.ini || '') ? `solo hay datos desde el ${fechaC(V.ini)}` : ''].filter(Boolean).join(' · ');
+  const nota = [viejo ? `Ventas hasta el ${fechaC(V.hoy)} · abre la app de la compu para actualizar` : '', pendN ? `⏳ ${pendN} del celular aún sin pasar a la compu (montos estimados)` : '', a1 < (V.ini || '') ? `solo hay datos desde el ${fechaC(V.ini)}` : ''].filter(Boolean).join(' · ');
   return `${top('Ventas')}<div class="body">${chips}
     ${rango || nota ? `<div class="muted" style="margin:-2px 2px 8px;font-weight:600">${esc([rango, nota].filter(Boolean).join(' · '))}</div>` : ''}
     ${kpis}
@@ -804,6 +856,7 @@ function pinta() {
   $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
   // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
   if (LS.get('k', '')) $('#app').insertAdjacentHTML('beforeend', nav());
+  if (LS.get('k', '') && ST.sinc) $('#app').insertAdjacentHTML('beforeend', vSinc());
   const bd = $('.body'); if (bd && pinta.vista === ST.vista) bd.scrollTop = sc; pinta.vista = ST.vista; navAnim(); if (ST.vista === 'catalogo' && ST.recQ) recFiltra();
   if (foco && document.getElementById(foco)) { const i = document.getElementById(foco); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
 }
@@ -827,6 +880,11 @@ const A = {
   dia: el => { ST.dia = el.dataset.v; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   vista: el => { ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
+  sinc: () => { ST.sinc = true; pinta(); },
+  sincX: () => { ST.sinc = false; pinta(); },
+  sincFuera: (el, ev) => { if (ev && ev.target === el) { ST.sinc = false; pinta(); } },
+  sincYa: () => sync(true),
+  franjaOff: () => { LS.set('franjaOff', hoyMx() + sincEstado().nivel); ST.sinc = false; pinta(); },
   canal: el => { ST.canal = el.dataset.id; LS.set('canal', ST.canal); pinta(); },
   para: el => { ST.para = el.dataset.p; ST.verPara = el.dataset.p; pinta(); },
   verTodos: () => { ST.verPara = null; pinta(); },
@@ -932,6 +990,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
   history.replaceState({ tm: 0 }, ''); history.pushState({ tm: 1 }, '');
   const atras = () => {
     if (document.querySelector('.hm')) { holdCierra(); return true; }
+    if (ST.sinc) { ST.sinc = false; return true; }
     if (ST.cancelId) { ST.cancelId = ''; return true; }
     if (ST.peVen) { ST.peVen = false; return true; }
     if (ST.paraNuevo) { ST.paraNuevo = false; return true; }
