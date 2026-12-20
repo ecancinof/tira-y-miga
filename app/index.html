@@ -297,6 +297,30 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .ov.ani{animation:ovIn .2s ease-out}.ov.ani>.ven{animation:shIn .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes ovIn{from{background:rgba(0,0,0,0)}}@keyframes shIn{from{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.ov.ani,.ov.ani>.ven{animation:none}.p:active,.btn:active,.chip:active{transform:none}}
+
+/* v72: 5 tipos de botón (aprobado 20 dic). Rosa: borde rosa + fondo translúcido; elegido / hecho / al tocar = rosa sólido.
+   1 Estado (Preparado/Entregado/Pagado/Ticket) · 2 Elección · 3 Acción principal · 4 Herramienta = neutro borde marcado · 5 Peligro = rojo · verde = solo WhatsApp */
+:root{--rt:color-mix(in srgb,var(--ac) 14%,transparent);--hb:color-mix(in srgb,var(--ink) 38%,transparent)}
+.card .seg{border:1.5px solid var(--ac)}
+.card .seg button{border-left:1.5px solid var(--ac)}.card .seg button:first-child{border-left:0}
+.card .seg button.pend,.card .seg button:not(.on){background:var(--rt);color:var(--ac)}
+.card .seg button.on{background:var(--ac);color:var(--aci)}
+.acts .tk,.acts .tk.pend{background:var(--rt);border:1.5px solid var(--ac);color:var(--ac)}
+.acts .tk.ok{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+.sel button,.dsc .sel button,.chip,.big button[data-a=pecuando],.pagos button{background:var(--rt);border:1.5px solid var(--ac);color:var(--ac)}
+.sel button.on,.dsc .sel button.on,.chip.on,.big button[data-a=pecuando].on,.pagos button:active{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+.modo button:not(.on){background:var(--rt);color:var(--ac)}
+.btn:not(.qcop):not(.cbtn),.ven .big button.on:not(.bad):not([data-a=pecuando]),.cobro .pg button{background:var(--rt);border:2px solid var(--ac);color:var(--ac)}
+.btn:not(.qcop):not(.cbtn):not(:disabled):active,.ven .big button.on:not(.bad):not([data-a=pecuando]):active,.cobro .pg button:active{background:var(--ac);color:var(--aci)}
+.cobro .pg button:active svg{stroke:var(--aci)}
+.btn.cbtn,.acts .ed,.acts .cn,.big button:not(.on):not([data-a=pecuando]),.ab button{background:var(--s2);border:1.5px solid var(--hb);color:var(--ink)}
+.acts .cn{color:var(--bad)}
+.borr{background:var(--s2);border:1.5px solid var(--hb);color:var(--bad)}.borr:active{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.big button.bad.on{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.btn.cbtn:active,.acts .ed:active,.acts .cn:active,.big button:not(.on):active{filter:brightness(.9)}
+.qcop.cop{animation:qcop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes qcop{0%{transform:scale(1)}25%{transform:scale(.92);filter:brightness(.85)}60%{transform:scale(1.04);box-shadow:0 0 0 6px color-mix(in srgb,#25D366 35%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.qcop.cop{animation:none}}
 </style>
 </head>
 <body>
@@ -1142,6 +1166,7 @@ function holdAbre(b) { holdCierra(); if (/^prod:/.test(b.dataset.hold || '')) { 
   const cx = r.width ? r.left + r.width / 2 : innerWidth - 41;
   document.body.insertAdjacentHTML('beforeend', `<div class="hm-dim" style="height:${nt}px"></div><div class="hm" style="right:${Math.min(innerWidth - 80, Math.max(6, innerWidth - cx - 31))}px;bottom:${innerHeight - nt + 14}px">${its.slice().reverse().map(([a, n, ic], i) => `<button class="hm-it" data-ir="${a}" style="animation-delay:${(its.length - 1 - i) * 50}ms"><span class="t">${esc(n)}</span><span class="c">${svg(ic)}</span></button>`).join('')}</div>`); }
 const holdIr = a => { holdCierra(); if (a === 'masa') abrirMasa(); };
+document.addEventListener('click', ev => { const b = ev.target.closest('button,[data-a],a'); if (b && !b.disabled && !b.classList.contains('ov')) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }, true);
 document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); return; } if (document.querySelector('.hm') && !(A.holdHecho && Date.now() - A.holdHecho < 1500)) holdCierra(); }, true);
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
 function pinta() { if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
@@ -1257,7 +1282,7 @@ const A = {
     ST.pe = { notas: notaCli(p), nom: p.cliente || '', tel: p.tel || '', fecha: p.entrega || hoyMx(), hora: p.hora || '', tipo: p.tipo === 'domicilio' ? 'domicilio' : 'recoge', dir: p.dir || '', ubic: p.ubic || '', envio: p.envio === '' || p.envio == null ? '' : String(p.envio), cotiz: false, desc: p.dsc ? { t: p.dsc[0] || '', v: p.dsc[1] || '', n: p.dsc[2] || '', m: p.dsc[3] || '', p: p.dsc[4] || '' } : { t: '', v: '', n: '', m: '', p: '' } };
     if (p.pago) ST.pago = typeof p.pago === 'string' ? p.pago : ST.pago; ST.editId = p.id; ST.editCel = p.cel || ''; ST.editLlave = marcaLlave(p); ST.modo = 'pedido'; ST.peVen = false; ST.vista = 'vender'; pinta(); },
   edsalir: () => { ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; pinta(); },
-  copQueda: () => { const t = textoQueda(); const ok = () => toast('Copiado · pégalo en WhatsApp');
+  copQueda: el => { const t = textoQueda(); const ok = () => { toast('Copiado · pégalo en WhatsApp'); const b = document.querySelector('.qcop[data-a=copQueda]'); if (b) { const h = b.innerHTML; b.classList.remove('cop'); void b.offsetWidth; b.classList.add('cop'); b.innerHTML = `<i>${WA}</i>¡Copiado!`; clearTimeout(A.copT); A.copT = setTimeout(() => { const c = document.querySelector('.qcop[data-a=copQueda]'); if (c) { c.classList.remove('cop'); c.innerHTML = h; } }, 1600); } };
     try { navigator.clipboard.writeText(t).then(ok, () => { prompt('Copia el mensaje', t); }); } catch (e) { prompt('Copia el mensaje', t); } },
   ticket: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (cotizaAqui(p)) return A.peeditar(el); const tk = tkDe(p); if (!tk) return;
     const d = String(p.tel || '').replace(/\D/g, ''), n = d.length >= 10 ? '52' + d.slice(-10) : '';
