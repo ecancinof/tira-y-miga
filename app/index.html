@@ -169,6 +169,22 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .mot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.mot button{padding:8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--s);font-size:14px}.mot button.on{background:var(--ac);color:var(--aci);border-color:var(--ac);font-weight:700}
 .setup{padding:40px 22px;text-align:center}.setup img{width:120px;height:120px;border-radius:24px;margin-bottom:16px}
 .setup .txt{margin:14px 0 10px;text-align:center}
+
+.nav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nav i{position:relative}
+.nav .lp{position:absolute;right:-5px;bottom:-1px;width:0;height:0;border-left:7px solid transparent;border-bottom:7px solid currentColor;opacity:.85}
+.mz-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.mz-h>b{font-size:21px}
+.mz-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.mz-seg button{border:0;background:var(--s);padding:7px 10px;font-size:13px;font-weight:700;color:var(--mu)}.mz-seg button.on{background:var(--cru);color:#fff}
+.mz-in{display:flex;align-items:center;gap:8px;background:var(--s);border:1px solid var(--line);border-radius:14px;padding:8px}
+.mz-in>button{width:48px;height:48px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:24px;font-weight:700;color:var(--ink)}
+.mz-in label{flex:1;min-width:0;text-align:center;line-height:1.05}.mz-in small{display:block;font-size:12px;color:var(--cru);font-weight:700;letter-spacing:.3px}
+.mz-in span{display:flex;align-items:baseline;justify-content:center}.mz-in input{max-width:100%;text-align:center;border:0;background:transparent;color:var(--ink);font-size:32px;font-weight:800;padding:0;outline:0}.mz-in i{font-style:normal;font-size:16px;color:var(--mu);margin-left:2px;font-weight:600}
+.mz-ch{display:flex;gap:6px;margin:8px 0 6px}.mz-ch button{flex:1;border:1px solid var(--line);background:var(--s);border-radius:20px;padding:6px 0;font-size:14px;font-weight:700;color:var(--mu)}.mz-ch button.on{border-color:var(--cru);color:var(--cru);background:color-mix(in srgb,var(--cru) 14%,transparent)}
+.mz-r{display:grid;grid-template-columns:minmax(0,1fr) 62px 92px;align-items:center;padding:7px 2px 7px 12px;border-bottom:1px solid var(--line);position:relative}
+.mz-r:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:2px;background:var(--vai)}
+.mz-r span{font-size:16px;font-weight:600}.mz-r em{font-style:normal;text-align:right;font-size:14px;color:var(--mu);font-weight:600}.mz-r b{text-align:right;font-size:20px;font-weight:800}.mz-r b small{font-size:13px;color:var(--mu);margin-left:3px;font-weight:600}
+.mz-r.h:before{background:var(--cru)}.mz-r.h span,.mz-r.h b{color:var(--cru)}
+.mz-r.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:2px}.mz-r.tot:before{display:none}.mz-r.tot span{font-weight:800}
+.mz-cp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:800;background:var(--cru);color:#fff}.mz-cp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -334,9 +350,9 @@ const ICO = {
 const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const corto = n => String(n || '').replace(/^crema pastelera\b.*$/i, 'Crema pastelera').replace(/^tradicional gourmet\s+(\S)(.*)$/i, (m, a, r) => a.toUpperCase() + r);
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)'], ['catalogo', 'Catálogo', 'var(--cru)']];
+const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)'], ['catalogo', 'Catálogo', 'var(--cru)', 'masa']];
 const nav = () => { const np = pedidos().filter(p => !p.entrega || p.entrega === hoyMx()).length;
-  return `<div class="nav"><span class="nvh"></span>${NAVS.map(([k, t, c]) => `<button class="${ST.vista === k ? 'on' : ''}" style="--nc:${c}" data-a="vista" data-v="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg></i>${t}${k === 'pedidos' && np ? `<span class="bdg">${np}</span>` : ''}</button>`).join('')}</div>`; };
+  return `<div class="nav"><span class="nvh"></span>${NAVS.map(([k, t, c, ho]) => `<button class="${ST.vista === k || (ho && ST.vista === ho) ? 'on' : ''}" style="--nc:${c}" data-a="vista" data-v="${k}"${ho ? ` data-hold="${ho}"` : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${ho ? '<span class="lp"></span>' : ''}</i>${t}${k === 'pedidos' && np ? `<span class="bdg">${np}</span>` : ''}</button>`).join('')}</div>`; };
 // Burbuja que se desliza al botón activo (igual que el menú de la app de Windows)
 function navAnim() { const n = $('.nav'), h = n && n.querySelector('.nvh'), on = n && n.querySelector('button.on'); if (!h || !on) return;
   const to = { x: on.offsetLeft, w: on.offsetWidth, h: on.offsetHeight, c: getComputedStyle(on).getPropertyValue('--nc') }, fr = navAnim.p;
@@ -543,16 +559,18 @@ function vCatalogo() {
       ? `<div class="tr rc-sub" data-a="recVer" data-v="${esc(sub)}"><span class="nm">${esc(n)}<i>›</i></span><b>${cant(c * x)}<small>${esc(u)}</small></b></div>`
       : `<div class="tr"><span class="nm">${esc(n)}</span><b>${cant(c * x)}<small>${esc(u)}</small></b></div>`).join('')}</div>
   </div>`; }
-  if (!rs.length) return `${top('Catálogo')}<div class="body"><div class="vacio">Abre la app de la compu para cargar las recetas.</div></div>`;
+  if (!rs.length) return `${top('Catálogo')}<div class="body">${mzRenglon()}<div class="vacio">Abre la app de la compu para cargar las recetas.</div></div>`;
   const grupos = {};
   rs.slice().sort((a, b) => (b.act - a.act) || N(a.o) - N(b.o) || a.n.localeCompare(b.n)).forEach(z => { const g = z.act || ['Bases', 'Rellenos'].includes(z.g) ? z.g : 'Sin vender'; (grupos[g] = grupos[g] || []).push(z); });
   const ks = Object.keys(grupos).sort((a, b) => { const k = g => g === 'Sin vender' ? 9 : g === 'Bases' ? 5 : g === 'Rellenos' ? 6 : 0; return k(a) - k(b); });
   const q = ST.recQ || '';
   return `${top('Catálogo')}<div class="body">
     <label class="rc-bus">${svg('buscar')}<input id="rec-q" type="search" placeholder="Buscar receta o ingrediente" value="${esc(q)}" autocomplete="off"></label>
+    ${q ? '' : mzRenglon()}
     ${ks.map(g => `<section class="rc-g" style="--cc:${recCol(g)}"><h3><i>${svg(recIco(g))}</i>${esc(g)}<small>${grupos[g].length}</small></h3>${grupos[g].map(z => `<div class="rc-c" data-a="recVer" data-v="${esc(z.id)}" data-q="${esc((z.n + ' ' + z.ing.map(x => x[0]).join(' ')).toLowerCase())}"><span>${esc(z.n)}</span><small>${z.r === 1 && z.u === 'pz' ? '' : `${cant(z.r)} ${esc(z.u)}`}</small><i>›</i></div>`).join('')}</section>`).join('')}
     <div class="vacio rc-nada" hidden>Sin resultados</div></div>`;
 }
+const mzRenglon = () => `<section class="rc-g" style="--cc:var(--cru)"><h3><i>${svg('masa')}</i>Calcular masa<small>1</small></h3><div class="rc-c" data-a="mzAbrir"><span>Masa de concha</span><small>${mzP(MASA_P)}%</small><i>›</i></div></section>`;
 const recCol = g => g === '' ? 'var(--cru)' : g === 'Conchas' ? 'var(--ac)' : g === 'Bases' ? 'var(--vai)' : g === 'Rellenos' ? 'var(--lil)' : g === 'Sin vender' ? 'var(--mu)' : 'var(--cru)';
 const recIco = g => g === 'Bases' ? 'masa' : g === 'Rellenos' ? 'gota' : g === 'Sin vender' ? 'archivo' : 'prod';
 function recFiltra() { const q = (ST.recQ || '').trim().toLowerCase(); let hay = 0;
@@ -674,9 +692,29 @@ function vSetup() {
     <div class="muted">Abre el enlace que te manda la app de la compu (Página web → App del celular), o pega aquí tu clave.</div>
     <input class="txt" id="clave" placeholder="Clave" autocomplete="off"><button class="btn" data-a="clave">Entrar</button></div></div>`;
 }
+// ---------- Calcular masa (porcentaje de panadero: la harina es el 100%) ----------
+const MASA = [['Harina', 100], ['Azúcar', 30], ['Mantequilla', 28], ['Huevo', 20], ['Yema', 4], ['Levadura', 1.6], ['Leche', 40], ['Sal', 1.2], ['Leche en polvo', 4], ['Glicerina', 0.4]];
+const MASA_P = MASA.reduce((a, x) => a + x[1], 0);
+const mzG = v => { const n = Math.round(N(v) * 10) / 10; return n.toLocaleString('es-MX', { maximumFractionDigits: n < 100 ? 1 : 0 }); };
+const mzP = v => N(v).toLocaleString('es-MX', { maximumFractionDigits: 1 });
+const MZ = () => { if (!ST.mz) ST.mz = LS.get('masa', { modo: 'harina', v: 1000 }); return ST.mz; };
+const mzHarina = () => { const z = MZ(); return z.modo === 'total' ? N(z.v) * 100 / MASA_P : N(z.v); };
+function vMasa() {
+  const z = MZ(), h = mzHarina(), chips = z.modo === 'total' ? [1000, 2000, 3000, 4000] : [500, 1000, 1500, 2000];
+  return `${top('Calcular masa')}<div class="body">
+  <div class="mz-h"><b>Masa de concha</b><div class="mz-seg"><button class="${z.modo === 'harina' ? 'on' : ''}" data-a="mzModo" data-v="harina">Harina</button><button class="${z.modo === 'total' ? 'on' : ''}" data-a="mzModo" data-v="total">Masa total</button></div></div>
+  <div class="mz-in"><button data-a="mzMas" data-v="-100">−</button><label><small>${z.modo === 'total' ? 'Masa total' : 'Harina'}</small><span><input id="mz-v" type="text" inputmode="decimal" value="${esc(z.v)}" autocomplete="off" style="width:${Math.max(2, String(z.v).length) * .62 + .3}em"><i>g</i></span></label><button data-a="mzMas" data-v="100">+</button></div>
+  <div class="mz-ch">${chips.map(c => `<button class="${N(z.v) === c ? 'on' : ''}" data-a="mzPon" data-v="${c}">${c.toLocaleString('es-MX')}</button>`).join('')}</div>
+  <div class="mz-t">${MASA.map(([n, p], i) => `<div class="mz-r${i ? '' : ' h'}"><span>${n}</span><em>${mzP(p)}%</em><b>${mzG(h * p / 100)}<small>g</small></b></div>`).join('')}
+  <div class="mz-r tot"><span>Masa total</span><em>${mzP(MASA_P)}%</em><b>${mzG(h * MASA_P / 100)}<small>g</small></b></div></div>
+  <button class="mz-cp" data-a="mzCopia"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar receta</button></div>`;
+}
+const mzTexto = () => { const h = mzHarina(), g = v => { const n = Math.round(v * 10) / 10; return String(n >= 100 ? Math.round(n) : n); };
+  return `*Masa de concha*\n${MASA.map(([n, p]) => `${n}: ${g(h * p / 100)} g`).join('\n')}\n\n*Masa total: ${g(h * MASA_P / 100)} g*`; };
+const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
 function pinta() {
   const foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
-  $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : vVender());
+  $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
   // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
   if (LS.get('k', '')) $('#app').insertAdjacentHTML('beforeend', nav());
   const bd = $('.body'); if (bd && pinta.vista === ST.vista) bd.scrollTop = sc; pinta.vista = ST.vista; navAnim(); if (ST.vista === 'catalogo' && ST.recQ) recFiltra();
@@ -685,6 +723,11 @@ function pinta() {
 
 // ---------- acciones ----------
 const A = {
+  mzAbrir: () => abrirMasa(),
+  mzModo: el => { const z = MZ(); if (z.modo === el.dataset.v) return; const h = mzHarina(); z.modo = el.dataset.v; z.v = Math.round(z.modo === 'total' ? h * MASA_P / 100 : h); LS.set('masa', z); pinta(); },
+  mzMas: el => { const z = MZ(); z.v = Math.max(0, Math.round((N(z.v) + N(el.dataset.v)) / 100) * 100); LS.set('masa', z); pinta(); },
+  mzPon: el => { const z = MZ(); z.v = N(el.dataset.v); LS.set('masa', z); pinta(); },
+  mzCopia: () => { const t = mzTexto(); try { navigator.clipboard.writeText(t).then(() => toast('Receta copiada'), () => toast('No se pudo copiar')); } catch (e) { toast('No se pudo copiar'); } },
   recVer: el => { ST.rec = (ST.rec || []).concat(el.dataset.v); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   recAtras: () => { ST.rec = (ST.rec || []).slice(0, -1); pinta(); },
   recX: el => { const id = ST.rec[ST.rec.length - 1]; ST.recX[id] = Math.max(1, (N(ST.recX[id]) || 1) + N(el.dataset.v)); pinta(); },
@@ -774,9 +817,18 @@ const A = {
   pagar: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; ST.pagando = ''; mandar({ tipo: 'marca', ...marcaLlave(p), campo: 'pagado', valor: true, pago: el.dataset.v }); toast(`${p.cliente}: pagado con ${el.dataset.v.toLowerCase()}`); },
   clave: () => { const v = ($('#clave') || {}).value || ''; if (!v.trim()) return; LS.set('k', v.trim()); pinta(); sync(true); }
 };
+(() => { let t = 0, x0 = 0, y0 = 0;
+  const fin = () => { clearTimeout(t); t = 0; };
+  document.addEventListener('pointerdown', ev => { A.holdHecho = 0; const b = ev.target.closest('[data-hold]'); if (!b) return; x0 = ev.clientX; y0 = ev.clientY; fin();
+    t = setTimeout(() => { t = 0; A.holdHecho = Date.now(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} if (b.dataset.hold === 'masa') abrirMasa(); }, 500); }, { passive: true });
+  document.addEventListener('pointermove', ev => { if (t && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) fin(); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, fin, { passive: true }));
+  document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-hold]')) ev.preventDefault(); });
+  document.addEventListener('click', ev => { if (A.holdHecho && Date.now() - A.holdHecho < 1500) { A.holdHecho = 0; ev.preventDefault(); ev.stopPropagation(); } }, true);
+})();
 document.addEventListener('click', ev => { if (ev.target.closest('input,textarea,select,label')) return; const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { ev.preventDefault(); ev.stopPropagation(); f(el, ev); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'pe-para') { ev.preventDefault(); A.paraAdd(); } });
-document.addEventListener('input', ev => { if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; }
+document.addEventListener('input', ev => { if (ev.target.id === 'mz-v') { const z = MZ(); z.v = ev.target.value.replace(/[^\d.]/g, ''); LS.set('masa', z); pinta(); return; } if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; }
   const dk = { 'pe-dv': 'v', 'pe-dn': 'n', 'pe-dm': 'm' }[ev.target.id]; if (dk) { PE().desc[dk] = ev.target.value; pintaTot(); return; }
   const pk = { 'pe-nom': 'nom', 'pe-tel': 'tel', 'pe-fecha': 'fecha', 'pe-hora': 'hora', 'pe-dir': 'dir', 'pe-env': 'envio' }[ev.target.id];
   if (pk) { PE()[pk] = ev.target.value; if (pk === 'dir') { PE().ubic = ''; PE().cotiz = false; } if (pk === 'nom') pePintaSug(); } if (/^aq-/.test(ev.target.id || '')) { ST.almQ[ev.target.dataset.id] = ev.target.value.replace(/[^\d.]/g, ''); pinta(); } });
@@ -794,6 +846,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
     if (ST.editId) { ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; return true; }
     if (ST.alm) { ST.alm = ''; ST.almQ = {}; return true; }
     if (ST.vista === 'quedan' && ST.dia === 'ayer') { ST.dia = 'hoy'; return true; }
+    if (ST.vista === 'masa') { ST.vista = ST.masaDe && ST.masaDe !== 'masa' ? ST.masaDe : 'catalogo'; return true; }
     if (ST.rec && ST.rec.length) { ST.rec = ST.rec.slice(0, -1); return true; }
     if (ST.vista !== 'vender') { ST.vista = 'vender'; LS.set('vista', ST.vista); ST.rec = []; return true; }
     return false; };
