@@ -185,6 +185,17 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .mz-r.h:before{background:var(--cru)}.mz-r.h span,.mz-r.h b{color:var(--cru)}
 .mz-r.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:2px}.mz-r.tot:before{display:none}.mz-r.tot span{font-weight:800}
 .mz-cp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:800;background:var(--cru);color:#fff}.mz-cp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav .hr{position:absolute;left:50%;top:50%;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+.nav .hr circle{fill:none;stroke:var(--cru);stroke-width:3;stroke-linecap:round;stroke-dasharray:107;stroke-dashoffset:107;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .15s}
+.nav button{transition:color .25s,transform .15s}.nav button.hold{transform:scale(.93)}.nav button.hold .hr{opacity:1}.nav button.hold .hr circle{stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
+.hm-dim{position:fixed;left:0;right:0;top:0;background:rgba(0,0,0,.55);z-index:55;animation:hmDim .2s ease-out}
+.hm{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.hm-it{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;transform-origin:calc(100% - 31px) 100%;animation:hmIn .38s cubic-bezier(.34,1.56,.64,1) both}
+.hm-it .c{width:62px;height:62px;border-radius:50%;background:var(--cru);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 4px color-mix(in srgb,var(--cru) 25%,transparent)}
+.hm-it .c svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hm-it .t{background:var(--s);color:var(--ink);border:1px solid var(--line);font-weight:800;font-size:15px;padding:8px 12px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);white-space:nowrap}
+@keyframes hmIn{0%{opacity:0;transform:translateY(28px) scale(.3)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes hmDim{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -350,9 +361,12 @@ const ICO = {
 const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const corto = n => String(n || '').replace(/^crema pastelera\b.*$/i, 'Crema pastelera').replace(/^tradicional gourmet\s+(\S)(.*)$/i, (m, a, r) => a.toUpperCase() + r);
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)'], ['catalogo', 'Catálogo', 'var(--cru)', 'masa']];
+const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)'], ['catalogo', 'Catálogo', 'var(--cru)', 'catalogo']];
+// Menú de mantener presionado por botón de la barra: [acción, nombre, icono]. Para agregar otro, suma un renglón aquí y su acción en holdIr.
+const HOLD = { catalogo: [['masa', 'Calcular masa', 'masa']] };
+const holdVistas = k => (HOLD[k] || []).map(x => x[0]);
 const nav = () => { const np = pedidos().filter(p => !p.entrega || p.entrega === hoyMx()).length;
-  return `<div class="nav"><span class="nvh"></span>${NAVS.map(([k, t, c, ho]) => `<button class="${ST.vista === k || (ho && ST.vista === ho) ? 'on' : ''}" style="--nc:${c}" data-a="vista" data-v="${k}"${ho ? ` data-hold="${ho}"` : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${ho ? '<span class="lp"></span>' : ''}</i>${t}${k === 'pedidos' && np ? `<span class="bdg">${np}</span>` : ''}</button>`).join('')}</div>`; };
+  return `<div class="nav"><span class="nvh"></span>${NAVS.map(([k, t, c, ho]) => `<button class="${ST.vista === k || (ho && holdVistas(ho).includes(ST.vista)) ? 'on' : ''}" style="--nc:${c}" data-a="vista" data-v="${k}"${ho ? ` data-hold="${ho}"` : ''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${ho ? '<span class="lp"></span><svg class="hr" viewBox="0 0 38 38"><circle cx="19" cy="19" r="17"/></svg>' : ''}</i>${t}${k === 'pedidos' && np ? `<span class="bdg">${np}</span>` : ''}</button>`).join('')}</div>`; };
 // Burbuja que se desliza al botón activo (igual que el menú de la app de Windows)
 function navAnim() { const n = $('.nav'), h = n && n.querySelector('.nvh'), on = n && n.querySelector('button.on'); if (!h || !on) return;
   const to = { x: on.offsetLeft, w: on.offsetWidth, h: on.offsetHeight, c: getComputedStyle(on).getPropertyValue('--nc') }, fr = navAnim.p;
@@ -711,6 +725,12 @@ function vMasa() {
 }
 const mzTexto = () => { const h = mzHarina(), g = v => { const n = Math.round(v * 10) / 10; return String(n >= 100 ? Math.round(n) : n); };
   return `*Masa de concha*\n${MASA.map(([n, p]) => `${n}: ${g(h * p / 100)} g`).join('\n')}\n\n*Masa total: ${g(h * MASA_P / 100)} g*`; };
+function holdCierra() { document.querySelectorAll('.hm,.hm-dim').forEach(e => e.remove()); }
+function holdAbre(b) { holdCierra(); const its = HOLD[b.dataset.hold] || []; if (!its.length) return;
+  const nav = $('.nav'), r = b.getBoundingClientRect(), nt = nav ? nav.getBoundingClientRect().top : innerHeight, cx = r.left + r.width / 2;
+  document.body.insertAdjacentHTML('beforeend', `<div class="hm-dim" style="height:${nt}px"></div><div class="hm" style="right:${Math.max(6, innerWidth - cx - 31)}px;bottom:${innerHeight - nt + 14}px">${its.slice().reverse().map(([a, n, ic], i) => `<button class="hm-it" data-ir="${a}" style="animation-delay:${(its.length - 1 - i) * 50}ms"><span class="t">${esc(n)}</span><span class="c">${svg(ic)}</span></button>`).join('')}</div>`); }
+const holdIr = a => { holdCierra(); if (a === 'masa') abrirMasa(); };
+document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); } }, true);
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
 function pinta() {
   const foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
@@ -818,9 +838,11 @@ const A = {
   clave: () => { const v = ($('#clave') || {}).value || ''; if (!v.trim()) return; LS.set('k', v.trim()); pinta(); sync(true); }
 };
 (() => { let t = 0, x0 = 0, y0 = 0;
-  const fin = () => { clearTimeout(t); t = 0; };
-  document.addEventListener('pointerdown', ev => { A.holdHecho = 0; const b = ev.target.closest('[data-hold]'); if (!b) return; x0 = ev.clientX; y0 = ev.clientY; fin();
-    t = setTimeout(() => { t = 0; A.holdHecho = Date.now(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} if (b.dataset.hold === 'masa') abrirMasa(); }, 500); }, { passive: true });
+  let fin = () => { clearTimeout(t); t = 0; };
+  let bt = null; const suelta = () => { if (bt) bt.classList.remove('hold'); bt = null; };
+  const fin0 = fin; fin = () => { fin0(); suelta(); };
+  document.addEventListener('pointerdown', ev => { A.holdHecho = 0; const b = ev.target.closest('[data-hold]'); if (!b) return; x0 = ev.clientX; y0 = ev.clientY; fin(); bt = b; b.classList.add('hold');
+    t = setTimeout(() => { t = 0; suelta(); A.holdHecho = Date.now(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} holdAbre(b); }, 500); }, { passive: true });
   document.addEventListener('pointermove', ev => { if (t && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) fin(); }, { passive: true });
   ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, fin, { passive: true }));
   document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-hold]')) ev.preventDefault(); });
@@ -839,6 +861,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
 (() => { let salir = 0;
   history.replaceState({ tm: 0 }, ''); history.pushState({ tm: 1 }, '');
   const atras = () => {
+    if (document.querySelector('.hm')) { holdCierra(); return true; }
     if (ST.cancelId) { ST.cancelId = ''; return true; }
     if (ST.peVen) { ST.peVen = false; return true; }
     if (ST.paraNuevo) { ST.paraNuevo = false; return true; }
