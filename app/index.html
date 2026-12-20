@@ -100,7 +100,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .tag{font-size:12px;padding:2px 8px;border-radius:9px;font-weight:600;white-space:nowrap;align-self:flex-start}
 .t1{background:var(--warns);color:var(--warn)}.t2{background:var(--goods);color:var(--good)}.t3{background:var(--acs);color:var(--ac)}.t4{background:var(--bads);color:var(--bad)}
 .card .it{color:var(--mu);line-height:1.5}.card .it b{color:var(--ink);font-weight:600}
-.card .dat{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:16px;margin:2px 0 6px}.card .dat a{color:var(--ink);text-decoration:none}.card .dat .hr{font-weight:700;color:var(--ac)}
+.card .dat{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:16px;margin:2px 0 6px}.card .dat a{color:var(--ink);text-decoration:none}.card .dat .hr{font-weight:700;color:var(--ac);margin-left:auto}
 .card .dom{font-size:14px;color:var(--ink);background:var(--s2);border-radius:8px;padding:6px 9px;margin-bottom:6px;display:block;text-decoration:none}
 .card .lis{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:6px}.card .lis div{min-width:0;line-height:1.25;display:grid;grid-template-columns:24px 1fr}.card .lis b{color:var(--ac)}
 .card .pie{color:var(--mu);font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}.card .pie .pz{flex:none}
@@ -224,7 +224,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .k.kv{border-color:var(--line)}.k.kv .v{color:var(--ink)}
 .dsc .sel button{white-space:normal;line-height:1.15;padding:7px 2px}
 .pagos button{border-color:var(--line);background:var(--s2);color:var(--ink)}
-.acts .tk.ok{background:var(--s2);border-color:var(--line);color:var(--good)}
+.acts .tk.ok{background:#1FA855;border-color:#1FA855;color:#fff}
 /* 3. Stock: ceros tenues, títulos legibles */
 .tr b.z0{opacity:1;color:var(--mu)!important;font-weight:500;opacity:.5}
 .t5 .th,.th{font-size:12px;letter-spacing:0}@media (min-width:400px){.t5 .th,.t5 .tr{grid-template-columns:minmax(0,1fr) 62px 62px 46px 70px}}
@@ -722,7 +722,7 @@ function vPedidos() {
 
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
       ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-      <div class="acts"><button class="tk ${p.conf ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${WA}${cotizaAqui(p) ? 'Cotizar envío' : tkDe(p) ? (p.conf ? 'Ticket ✓' : 'Ticket') : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
+      <div class="acts"><button class="tk ${p.conf ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${WA}${cotizaAqui(p) ? 'Cotizar envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
       ${ST.cancelId === p.id ? `<div class="ov" data-a="cancel-no"><div class="ven" role="dialog"><h3>¿Cancelar el pedido de ${esc(p.cliente || 'Cliente')}?</h3><div class="big"><button data-a="cancel-no">No</button><button class="on bad" data-a="cancel-si" data-id="${esc(p.id)}">Sí, cancelar</button></div></div></div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
@@ -1140,9 +1140,9 @@ function holdAbre(b) { holdCierra(); if (/^prod:/.test(b.dataset.hold || '')) { 
   const cx = r.width ? r.left + r.width / 2 : innerWidth - 41;
   document.body.insertAdjacentHTML('beforeend', `<div class="hm-dim" style="height:${nt}px"></div><div class="hm" style="right:${Math.min(innerWidth - 80, Math.max(6, innerWidth - cx - 31))}px;bottom:${innerHeight - nt + 14}px">${its.slice().reverse().map(([a, n, ic], i) => `<button class="hm-it" data-ir="${a}" style="animation-delay:${(its.length - 1 - i) * 50}ms"><span class="t">${esc(n)}</span><span class="c">${svg(ic)}</span></button>`).join('')}</div>`); }
 const holdIr = a => { holdCierra(); if (a === 'masa') abrirMasa(); };
-document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); } }, true);
+document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); return; } if (document.querySelector('.hm') && !(A.holdHecho && Date.now() - A.holdHecho < 1500)) holdCierra(); }, true);
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
-function pinta() {
+function pinta() { if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
   const ovAntes = !!document.querySelector('.ov'), foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
   $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
   // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
