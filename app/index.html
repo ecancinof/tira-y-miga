@@ -321,6 +321,23 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .qcop.cop{animation:qcop .6s cubic-bezier(.34,1.56,.64,1)}
 @keyframes qcop{0%{transform:scale(1)}25%{transform:scale(.92);filter:brightness(.85)}60%{transform:scale(1.04);box-shadow:0 0 0 6px color-mix(in srgb,#25D366 35%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.qcop.cop{animation:none}}
+/* v73: herramientas en azul como la app de Windows (--edit = azul Uber); teléfono en cápsula (acción) */
+:root{--az:var(--c-uber)}
+.btn.cbtn,.acts .ed,.big button:not(.on):not([data-a=pecuando]),.ab button{background:color-mix(in srgb,var(--az) 10%,var(--s));border:1.5px solid color-mix(in srgb,var(--az) 60%,transparent);color:var(--az);--ic:var(--az)!important}
+.btn.cbtn:active,.acts .ed:active,.big button:not(.on):not([data-a=pecuando]):active,.ab button:active{background:var(--az);border-color:var(--az);color:var(--s);--ic:var(--s)!important;filter:none}
+.dat a{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 10px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--az) 60%,transparent);background:color-mix(in srgb,var(--az) 10%,var(--s));color:var(--az)!important;font-weight:700}
+.dat a:active{background:var(--az);color:var(--s)!important}
+/* v73b: icono de cada sección con su color (Stock y Catálogo ámbar, Ventas verde); categoría del tamaño de la lista; Merma azul; Copiar verde translúcido */
+.nav i{color:var(--nc)}
+.card .lis .ct,.card .lis .ct small{font-size:16px!important;letter-spacing:.03em}
+.ab button[data-v]{--ic:var(--az)!important}.ab button[data-v]:active{--ic:var(--s)!important}
+.qcop{background:color-mix(in srgb,#25D366 16%,transparent)!important;border:2px solid #1FA855!important;color:#178A45!important}.qcop svg{fill:#1FA855!important}
+.qcop:not(:disabled):active,.qcop.cop{background:#1FA855!important;color:#fff!important}.qcop:not(:disabled):active svg,.qcop.cop svg{fill:#fff!important}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .qcop{color:#5BE08F!important}:root:not([data-tema=claro]) .qcop svg{fill:#5BE08F!important}}
+:root[data-tema=oscuro] .qcop{color:#5BE08F!important}:root[data-tema=oscuro] .qcop svg{fill:#5BE08F!important}
+.spie{display:flex;gap:8px;align-items:stretch;margin-top:10px}.spie .dsw{flex:1;margin:0!important}.spie .dsw button{min-height:38px!important;font-size:15px}.spie .qcop{flex:1;width:auto;min-height:38px;padding:0 12px;font-size:15px;border-radius:12px}.spie .qcop svg{width:18px;height:18px}
+.acts .cn,.borr{background:color-mix(in srgb,var(--bad) 10%,var(--s))!important;border:1.5px solid color-mix(in srgb,var(--bad) 60%,transparent)!important;color:var(--bad)!important}.acts .cn:active,.borr:active{background:var(--bad)!important;color:var(--s)!important;filter:none}
+.spie .dsw,.spie .qcop{height:44px;min-height:44px!important;box-sizing:border-box;margin:0!important}.spie .dsw button{min-height:0!important;height:100%}
 </style>
 </head>
 <body>
@@ -530,7 +547,7 @@ const ic = k => `<i class="ic">${svg(k)}</i>`;
 const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const corto = n => String(n || '').replace(/^crema pastelera\b.*$/i, 'Crema pastelera').replace(/^tradicional gourmet\s+(\S)(.*)$/i, (m, a, r) => a.toUpperCase() + r);
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--ac)'], ['ventas', 'Ventas', 'var(--ac)'], ['catalogo', 'Catálogo', 'var(--ac)', 'catalogo']];
+const NAVS = [['vender', 'Vender', 'var(--ac)'], ['pedidos', 'Pedidos', 'var(--ac)'], ['quedan', 'Stock', 'var(--cru)'], ['ventas', 'Ventas', 'var(--good)'], ['catalogo', 'Catálogo', 'var(--cru)', 'catalogo']];
 // Menú de mantener presionado por botón de la barra: [acción, nombre, icono]. Para agregar otro, suma un renglón aquí y su acción en holdIr.
 const HOLD = { catalogo: [['masa', 'Calcular masa', 'masa']] };
 const holdVistas = k => (HOLD[k] || []).map(x => x[0]);
@@ -901,8 +918,7 @@ function vQuedan() {
     ${solas.length ? `${solas.map(id => fila(id, grupos[id][0].nombre, 'gso')).join('')}` : ''}
     ${ids.length ? (() => { const T = { pr: 0, vd: 0, mm: 0, q: 0, ap: 0 }; ids.forEach(id => { const d = datos(id); Object.keys(T).forEach(k => { T[k] += d[k]; }); });
       return `<div class="tr tot"><span class="nm">Total</span><b class="pd">${T.pr}</b><b class="vd">${T.vd}</b><b class="mm">${T.mm}</b><b class="q ${colQ(T.q, T.pr)}">${T.q}</b></div>`; })() : ''}</div>
-    ${ids.length ? diaSw : ''}
-    ${ids.length ? `<button class="btn qcop" data-a="copQueda"><i>${WA}</i>Copiar lo que queda</button>` : ''}
+    ${ids.length ? `<div class="spie">${diaSw}<button class="btn qcop" data-a="copQueda"><i>${WA}</i>Me queda</button></div>` : ''}
     ${!ids.length ? '<div class="vacio">Abre la app de la compu para cargar lo que queda.</div>' : ''}
     ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}
   </div>`;
