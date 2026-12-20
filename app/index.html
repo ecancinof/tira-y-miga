@@ -726,9 +726,10 @@ function vMasa() {
 const mzTexto = () => { const h = mzHarina(), g = v => { const n = Math.round(v * 10) / 10; return String(n >= 100 ? Math.round(n) : n); };
   return `*Masa de concha*\n${MASA.map(([n, p]) => `${n}: ${g(h * p / 100)} g`).join('\n')}\n\n*Masa total: ${g(h * MASA_P / 100)} g*`; };
 function holdCierra() { document.querySelectorAll('.hm,.hm-dim').forEach(e => e.remove()); }
-function holdAbre(b) { holdCierra(); const its = HOLD[b.dataset.hold] || []; if (!its.length) return;
-  const nav = $('.nav'), r = b.getBoundingClientRect(), nt = nav ? nav.getBoundingClientRect().top : innerHeight, cx = r.left + r.width / 2;
-  document.body.insertAdjacentHTML('beforeend', `<div class="hm-dim" style="height:${nt}px"></div><div class="hm" style="right:${Math.max(6, innerWidth - cx - 31)}px;bottom:${innerHeight - nt + 14}px">${its.slice().reverse().map(([a, n, ic], i) => `<button class="hm-it" data-ir="${a}" style="animation-delay:${(its.length - 1 - i) * 50}ms"><span class="t">${esc(n)}</span><span class="c">${svg(ic)}</span></button>`).join('')}</div>`); }
+function holdAbre(b) { holdCierra(); const k = b.dataset.hold, its = HOLD[k] || []; if (!its.length) return;
+  const nav = $('.nav'), bb = (nav && nav.querySelector(`[data-hold="${k}"]`)) || b, r = bb.getBoundingClientRect(), nt = nav ? nav.getBoundingClientRect().top : innerHeight;
+  const cx = r.width ? r.left + r.width / 2 : innerWidth - 41;
+  document.body.insertAdjacentHTML('beforeend', `<div class="hm-dim" style="height:${nt}px"></div><div class="hm" style="right:${Math.min(innerWidth - 80, Math.max(6, innerWidth - cx - 31))}px;bottom:${innerHeight - nt + 14}px">${its.slice().reverse().map(([a, n, ic], i) => `<button class="hm-it" data-ir="${a}" style="animation-delay:${(its.length - 1 - i) * 50}ms"><span class="t">${esc(n)}</span><span class="c">${svg(ic)}</span></button>`).join('')}</div>`); }
 const holdIr = a => { holdCierra(); if (a === 'masa') abrirMasa(); };
 document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); } }, true);
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
