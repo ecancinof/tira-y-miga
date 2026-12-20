@@ -352,6 +352,17 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .card .lis b{color:var(--ink)!important;font-weight:800}
 .card .dsl.d,.card .dsl.d *{color:var(--warn)!important}
 .card .lis .ct,.card .lis .ct small{font-size:16px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important}
+
+/* v77: ÁMBAR = información y avisos (globito, notas, avisos) */
+:root{--inf:#E8A100;--inf-s:#FFF1CC;--inf-t:#6E4A00;--inf-b:#F2A900;--inf-o:#2B1D00}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--inf:#FFC233;--inf-s:#3D2E0A;--inf-t:#FFD975;--inf-b:#FFC233;--inf-o:#2B1D00}}
+:root[data-tema=oscuro]{--inf:#FFC233;--inf-s:#3D2E0A;--inf-t:#FFD975;--inf-b:#FFC233;--inf-o:#2B1D00}
+.bdg{background:var(--inf-b)!important;color:var(--inf-o)!important}
+.pnota{background:color-mix(in srgb,var(--inf) 16%,transparent)!important;border-left-color:var(--inf)!important}
+.pnota .ic{color:var(--inf)!important}
+.toast{background:var(--inf-b)!important;color:var(--inf-o)!important;font-weight:700}
+.sync.wait{color:var(--inf-t)!important;background:var(--inf-s)!important}
+.sinc .sr.warn{border-color:var(--inf)!important}.sinc .sr.warn b{color:var(--inf-t)!important}
 </style>
 </head>
 <body>
