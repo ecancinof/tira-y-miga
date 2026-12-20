@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <style>
 :root{--vai:#D9A93A;--vai-s:#FBF0D2;--cho:#7A4A2E;--cho-s:#EEE0D7;--sol:#B83A63;--sol-s:#F8DFE7;--lil:#6B48BF;--lil-s:#EAE3F9;--cru:#A86A1C;--c-dir:#6B48BF;--c-uber:#2B66A6;--c-didi:#C54B0A;--c-util:#2D7A4D;--bg:#E5E5E5;--s:#F5F5F5;--s2:#EBEBEB;--ink:#1F1F1F;--mu:#666;--line:#D4D4D4;--ac:#B83A63;--aci:#fff;--acs:#F8DFE7;--good:#2C7A4B;--goods:#DDF0E3;--warn:#9A6410;--warns:#FBEBCB;--bad:#B0281E;--bads:#F8DCD8;--amb-bg:#ffe7b3;--amb-bd:#d98200;--amb-tx:#7a4500}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#171110;--s:#211816;--s2:#2B201D;--ink:#F4E9E5;--mu:#B59F98;--line:#3C2E2A;--ac:#EE7FA2;--aci:#2A1118;--acs:#48232F;--good:#6FCB92;--goods:#1E3628;--warn:#E8B45C;--warns:#3D2F15;--bad:#F08C82;--bads:#44211D;--amb-bg:#4a3410;--amb-bd:#ffb020;--amb-tx:#ffcf6e;--vai:#E8C060;--vai-s:#3A2F14;--cho:#C08A63;--cho-s:#33241C;--sol:#EE7FA2;--sol-s:#48232F;--lil:#C0AAF7;--lil-s:#2E2545;--cru:#E0A456;--c-dir:#C0AAF7;--c-uber:#88BBED;--c-didi:#FFA266;--c-util:#7ED6A0;color-scheme:dark}}
-:root[data-tema=oscuro]{--bg:#171110;--s:#211816;--s2:#2B201D;--ink:#F4E9E5;--mu:#B59F98;--line:#3C2E2A;--ac:#EE7FA2;--aci:#2A1118;--acs:#48232F;--good:#6FCB92;--goods:#1E3628;--warn:#E8B45C;--warns:#3D2F15;--bad:#F08C82;--bads:#44211D;--amb-bg:#4a3410;--amb-bd:#ffb020;--amb-tx:#ffcf6e;--vai:#E8C060;--vai-s:#3A2F14;--cho:#C08A63;--cho-s:#33241C;--sol:#EE7FA2;--sol-s:#48232F;--lil:#C0AAF7;--lil-s:#2E2545;--cru:#E0A456;--c-dir:#C0AAF7;--c-uber:#88BBED;--c-didi:#FFA266;--c-util:#7ED6A0;color-scheme:dark}:root[data-tema=claro]{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#171110;--s:#2B211E;--s2:#362926;--ink:#F4E9E5;--mu:#B59F98;--line:#866D65;--ac:#EE7FA2;--aci:#2A1118;--acs:#48232F;--good:#6FCB92;--goods:#1E3628;--warn:#E8B45C;--warns:#3D2F15;--bad:#F08C82;--bads:#44211D;--amb-bg:#4a3410;--amb-bd:#ffb020;--amb-tx:#ffcf6e;--vai:#E8C060;--vai-s:#3A2F14;--cho:#C08A63;--cho-s:#33241C;--sol:#EE7FA2;--sol-s:#48232F;--lil:#C0AAF7;--lil-s:#2E2545;--cru:#E0A456;--c-dir:#C0AAF7;--c-uber:#88BBED;--c-didi:#FFA266;--c-util:#7ED6A0;color-scheme:dark}}
+:root[data-tema=oscuro]{--bg:#171110;--s:#2B211E;--s2:#362926;--ink:#F4E9E5;--mu:#B59F98;--line:#866D65;--ac:#EE7FA2;--aci:#2A1118;--acs:#48232F;--good:#6FCB92;--goods:#1E3628;--warn:#E8B45C;--warns:#3D2F15;--bad:#F08C82;--bads:#44211D;--amb-bg:#4a3410;--amb-bd:#ffb020;--amb-tx:#ffcf6e;--vai:#E8C060;--vai-s:#3A2F14;--cho:#C08A63;--cho-s:#33241C;--sol:#EE7FA2;--sol-s:#48232F;--lil:#C0AAF7;--lil-s:#2E2545;--cru:#E0A456;--c-dir:#C0AAF7;--c-uber:#88BBED;--c-didi:#FFA266;--c-util:#7ED6A0;color-scheme:dark}:root[data-tema=claro]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;font-size:16px}
 button,input{font:inherit;color:inherit}
@@ -155,8 +155,8 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .up{color:var(--good);font-weight:700}.dn{color:var(--bad);font-weight:700}
 .cc{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:10px}
 .cc h3{margin:0 0 8px;font-size:16px}.ley{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mu);margin-top:6px}.ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.hb{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}.hb .tr{height:12px;background:var(--s2);border-radius:6px;overflow:hidden}.hb .fi{display:block;height:100%;border-radius:6px}.hb b{font-size:14px;white-space:nowrap}
-.pes{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}.pes span{display:block;height:100%}
+.hb{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}.hb .hbt{height:12px;background:var(--s2);border-radius:6px;overflow:hidden}.hb .fi{display:block;height:100%;border-radius:6px}.hb b{font-size:14px;white-space:nowrap}
+.rg{display:flex;align-items:center;gap:8px;margin:-2px 0 10px}.rg input{flex:1;min-width:0;padding:8px 8px;border:1px solid var(--line);border-radius:10px;background:var(--s);color:var(--ink);font:inherit;font-size:15px;font-weight:600}.rg span{color:var(--mu);font-size:14px}.vl.vtap{position:relative;padding-right:20px;cursor:pointer}.vtap .chev{position:absolute;right:0;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;color:var(--mu)}.vl small.its{display:block;white-space:normal;margin-top:2px}.cc h3 small{font-size:12px;font-weight:500}.pes{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}.pes span{display:block;height:100%}
 .vl{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.vl:last-child{border-bottom:0}.vl .a{min-width:0}.vl .a div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vl small{color:var(--mu);font-size:12px}.vl .b{text-align:right;white-space:nowrap}
 .ab{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
 .ab button{padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:var(--s);font-size:15px;font-weight:700;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0}.ab i{display:flex;color:var(--ic)}.ab svg{width:22px;height:22px;fill:currentColor;fill-opacity:.18;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ab button:active{border-color:var(--ic);background:color-mix(in srgb,var(--ic) 18%,transparent)}
@@ -228,7 +228,7 @@ const ST = { rec: [], recX: {},
   foto: LS.get('foto', null), web: LS.get('web', []), pend: LS.get('pend', []), appVista: LS.get('appVista', 0), leido: LS.get('leido', 0),
   cola: LS.get('cola', []),       // movimientos que todavía no llegan al buzón (sin señal)
   enviados: LS.get('enviados', []), // ya están en el buzón, esperando a que la compu los recoja
-  carrito: {}, carP: {}, para: '', paras: [], verPara: null, paraNuevo: false, canal: LS.get('canal', ''), per: LS.get('per', 'dia'), alm: '', almQ: {}, motivo: '', pago: '', cliente: '', filtro: 'hoy', pagando: '', err: '', red: false, ocupado: false
+  carrito: {}, carP: {}, para: '', paras: [], verPara: null, paraNuevo: false, canal: LS.get('canal', ''), per: (p => p === 'dia' ? 'hoy' : p)(LS.get('per', 'hoy')), vdia: null, rg: LS.get('rg', null), alm: '', almQ: {}, motivo: '', pago: '', cliente: '', filtro: 'hoy', pagando: '', err: '', red: false, ocupado: false
 };
 if (IR_PED != null) { const h = hoyMx(); ST.vista = 'pedidos'; ST.filtro = !IR_PED || IR_PED === h ? 'hoy' : IR_PED === masDias(h, 1) ? 'man' : IR_PED < h ? 'pas' : 'todos'; }
 const guardar = () => { LS.set('cola', ST.cola); LS.set('enviados', ST.enviados); };
@@ -376,7 +376,7 @@ function navAnim() { const n = $('.nav'), h = n && n.querySelector('.nvh'), on =
   navAnim.p = to; }
 const top = t => `<div class="top"><b>${t}</b><span class="tp-r"><button class="tema" data-a="tema" aria-label="Modo claro u oscuro">${svg(temaOsc() ? 'sol' : 'luna')}</button>${syncChip()}</span></div>`;
 const temaOsc = () => { const t = LS.get('tema', ''); return t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches; };
-function temaPon() { const t = LS.get('tema', ''); if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = temaOsc() ? '#211816' : '#F5F5F5'; }
+function temaPon() { const t = LS.get('tema', ''); if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = temaOsc() ? '#2B211E' : '#F5F5F5'; }
 
 const cuandoTxt = () => { const pe = PE(), h = hoyMx(); return (pe.fecha === h ? 'Hoy' : fechaTxt(pe.fecha)) + (pe.hora ? ' · ' + horaTxt(pe.hora) : ''); };
 function venCuando() { const pe = PE(), h = hoyMx(), otro = ST.peOtro;
@@ -594,15 +594,15 @@ function recFiltra() { const q = (ST.recQ || '').trim().toLowerCase(); let hay =
 const CAN = [['Directo', 'var(--c-dir)'], ['Uber', 'var(--c-uber)'], ['DiDi', 'var(--c-didi)']];
 const canCol = c => (CAN.find(([k]) => k === c) || [0, 'var(--sol)'])[1];
 const money0 = v => '$' + Math.round(N(v)).toLocaleString('es-MX');
-function delta(a, b, pts) {
-  if (b == null) return '<span>sin datos previos</span>';
-  if (pts) { const d = (a - b) * 100; return `<span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} pts</span> vs anterior`; }
-  if (!b) return '<span>sin datos previos</span>';
-  const d = a / b - 1; return `<span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(0)}%</span> vs anterior`;
+function delta(a, b, pts, suf = 'vs anterior') {
+  if (b == null) return pts ? '' : '<span>sin datos previos</span>';
+  if (pts) { const d = (a - b) * 100; return `<span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} pts</span> ${suf}`; }
+  if (!b) return a ? `<span class="up">▲</span> ${suf} no hubo` : '';
+  const d = a / b - 1; return `<span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(0)}%</span> ${suf}`;
 }
-function grafica(serie, porHora) {
+function grafica(serie, porHora, hastaH) {
   const W = 340, H = 170, pl = 34, pb = 20, pt = 8, n = serie.length || 1, bw = (W - pl - 4) / n;
-  const tot = x => CAN.reduce((a, [k]) => a + N(x[k]), 0) + Object.keys(x).filter(k => !['l', 'f', 'util', ...CAN.map(c => c[0])].includes(k)).reduce((a, k) => a + N(x[k]), 0);
+  const tot = x => CAN.reduce((a, [k]) => a + N(x[k]), 0) + Object.keys(x).filter(k => !['l', 'f', 'k', 'tap', 'util', ...CAN.map(c => c[0])].includes(k)).reduce((a, k) => a + N(x[k]), 0);
   const mx = Math.max(1, ...serie.map(tot), ...serie.map(x => N(x.util)));
   const st = (() => { const r = mx / 3, p = Math.pow(10, Math.floor(Math.log10(r))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; })(), top = Math.ceil(mx / st) * st;
   const y = v => pt + (H - pt - pb) * (1 - v / top);
@@ -611,13 +611,14 @@ function grafica(serie, porHora) {
   serie.forEach((x, i) => { let acc = 0; const x0 = pl + i * bw + bw * 0.15, w = bw * 0.7;
     CAN.forEach(([k, col]) => { const v = N(x[k]); if (!v) return; g += `<rect x="${x0}" y="${y(acc + v)}" width="${w}" height="${y(acc) - y(acc + v)}" fill="${col}" rx="1.5"/>`; acc += v; });
     if (i % cada === 0 || i === n - 1) g += `<text x="${x0 + w / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--mu)">${esc(x.l)}</text>`; });
-  const hoyL = hoyMx(), pts = serie.map((x, i) => x.f && x.f > hoyL ? null : `${pl + i * bw + bw / 2},${y(N(x.util))}`).filter(Boolean).join(' ');
-  g += `<polyline points="${pts}" fill="none" stroke="var(--c-util)" stroke-width="2.2" stroke-linejoin="round"/>` + serie.map((x, i) => N(x.util) ? `<circle cx="${pl + i * bw + bw / 2}" cy="${y(N(x.util))}" r="2.6" fill="var(--c-util)"/>` : '').join('');
+  const hoyL = hoyMx(), fut = x => (x.f && x.f > hoyL) || (hastaH != null && x.k > hastaH), pts = serie.map((x, i) => fut(x) ? null : `${pl + i * bw + bw / 2},${y(N(x.util))}`).filter(Boolean).join(' ');
+  serie.forEach((x, i) => { if (x.tap) g += `<rect x="${pl + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-a="vdia" data-a1="${esc(x.tap[0])}" data-b1="${esc(x.tap[1])}"/>`; });
+  g += `<polyline points="${pts}" fill="none" stroke="var(--c-util)" stroke-width="2.2" stroke-linejoin="round"/>` + serie.map((x, i) => N(x.util) ? `<circle cx="${pl + i * bw + bw / 2}" cy="${y(N(x.util))}" r="2.6" fill="var(--c-util)" pointer-events="none"/>` : '').join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Venta ${porHora ? 'por hora' : 'por día'}">${g}</svg>
     <div class="ley">${CAN.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--c-util);height:3px;vertical-align:3px"></i>Utilidad</span></div>`;
 }
-function vVentas() {
-  const st = ST.foto && ST.foto.stats, P = { dia: 'Día', semana: 'Semana', mes: 'Mes' }, per = P[ST.per] ? ST.per : 'dia';
+function vVentasV1() {
+  const st = ST.foto && ST.foto.stats, P = { dia: 'Día', semana: 'Semana', mes: 'Mes' }, per = ST.per === 'hoy' ? 'dia' : P[ST.per] ? ST.per : 'dia';
   const chips = `<div class="chips">${Object.entries(P).map(([k, t]) => `<button class="chip ${per === k ? 'on' : ''}" data-a="per" data-v="${k}">${t}</button>`).join('')}</div>`;
   if (!st || !st[per]) return `${top('Ventas')}<div class="body">${chips}<div class="vacio">Abre la app de la compu (v283) para ver tus ventas.</div></div>`;
   const x = st[per], a = x.k, b = x.kA, mg = a.venta ? a.util / a.venta : null, mgA = b && b.venta ? b.util / b.venta : null;
@@ -627,7 +628,7 @@ function vVentas() {
   const kp = (cls, l, v, d) => `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   const kpis = `<div class="kg">${kp('ku', 'Utilidad', money0(a.util), delta(a.util, b && b.util))}${kp('kv', 'Venta neta', money0(a.venta), delta(a.venta, b && b.venta))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null ? '' : delta(mg, mgA, true))}${kp('', 'Depósitos', money0(a.dep), delta(a.dep, b && b.dep))}${kp('', 'Piezas', a.pz, delta(a.pz, b && b.pz))}${kp('', 'Pedidos', a.ped, a.ped ? 'Ticket prom. ' + money0(a.venta / a.ped) : '')}</div>`;
   const mxC = Math.max(1, ...x.canales.map(c => c.venta)), mxT = Math.max(1, ...x.top.map(t => t.pz));
-  const canales = x.canales.length ? x.canales.map(c => `<div class="hb"><span>${esc(c.c)} <small class="muted">${c.ped}</small></span><span class="tr"><span class="fi" style="width:${c.venta / mxC * 100}%;background:${canCol(c.c)}"></span></span><b>${money0(c.venta)}</b></div>`).join('') : '<div class="muted">Sin ventas</div>';
+  const canales = x.canales.length ? x.canales.map(c => `<div class="hb"><span>${esc(c.c)} <small class="muted">${c.ped}</small></span><span class="hbt"><span class="fi" style="width:${c.venta / mxC * 100}%;background:${canCol(c.c)}"></span></span><b>${money0(c.venta)}</b></div>`).join('') : '<div class="muted">Sin ventas</div>';
   const lista = a.venta + a.promo, partes = [['Costo de producción', a.costo, 'var(--mu)'], ['Comisiones de apps', a.com, 'var(--bad)'], ['Retenciones ISR/IVA', a.ret, 'var(--c-didi)'], ['Promociones (tu parte)', a.promo, 'var(--sol)'], ['Te queda', a.util, 'var(--c-util)']].filter(p => p[1] > 0.5);
   const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([n, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${n}</span><b>${n === 'Te queda' ? '' : '−'}${money0(v)} <small class="muted">${Math.round(v / lista * 100)}%</small></b></div>`).join('')}</div>` : '';
   const vlista = per === 'dia'
@@ -639,8 +640,73 @@ function vVentas() {
     <div class="cc"><h3>${per === 'dia' ? 'Por hora' : 'Día por día'}</h3>${grafica(x.serie, per === 'dia')}</div>
     <div class="cc"><h3>Por canal</h3>${canales}</div>
     ${peso}
-    ${x.top.length ? `<div class="cc"><h3>Más vendidos</h3>${x.top.map(t => `<div class="hb"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.n)}</span><span class="tr"><span class="fi" style="width:${t.pz / mxT * 100}%;background:var(--ac)"></span></span><b>${t.pz} pz</b></div>`).join('')}</div>` : ''}
+    ${x.top.length ? `<div class="cc"><h3>Más vendidos</h3>${x.top.map(t => `<div class="hb"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.n)}</span><span class="hbt"><span class="fi" style="width:${t.pz / mxT * 100}%;background:var(--ac)"></span></span><b>${t.pz} pz</b></div>`).join('')}</div>` : ''}
     <div class="cc"><h3>${per === 'dia' ? 'Ventas de hoy' : 'Por día'}</h3>${vlista || '<div class="muted">Sin ventas</div>'}</div>
+  </div>`;
+}
+
+// v52: Ventas con Hoy / Ayer / Semana / Mes / Fechas y detalle de un día. La compu (v317) manda las ventas de ~200 días en foto.vtas
+// ven: [fecha, minuto del día, cliente, canal, pago, cel, venta, util, dep, costo, com, ret, promo, pz, [[producto, cant]]]
+const VT = () => { const v = ST.foto && ST.foto.vtas; return v && Array.isArray(v.ven) ? v : null; };
+const ahoraMin = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':'); return (N(p[0]) % 24) * 60 + N(p[1]); };
+const difDias = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const lunes = f => masDias(f, -((new Date(f + 'T12:00:00').getDay() + 6) % 7));
+const finMes = f => { const d = new Date(f + 'T12:00:00'); return masDias(f.slice(0, 8) + '01', new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - 1); };
+const mesAnt = f => { const d = new Date(f + 'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01'; };
+const fechaC = f => { const d = new Date(f + 'T12:00:00'); return `${d.getDate()} ${MESES[d.getMonth()]}`; };
+const MES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+// periodo: { a, b, pa, pb, corte (minuto del último día anterior), suf, titulo }
+function vtPeriodo() { const h = hoyMx(), V = VT(), per = ST.per, m = ahoraMin();
+  if (ST.vdia) { const a = ST.vdia.a, b = ST.vdia.b || a, n = difDias(a, b) + 1, pb = masDias(a, -1), vivo = b >= h;
+    return { a, b, pa: masDias(a, -n), pb, corte: vivo ? m : null, suf: n === 1 ? (vivo ? 'vs ayer a esta hora' : 'vs día anterior') : 'vs semana anterior' }; }
+  if (per === 'ayer') { const a = masDias(h, -1); return { a, b: a, pa: masDias(a, -1), pb: masDias(a, -1), suf: 'vs anteayer' }; }
+  if (per === 'semana') { const a = lunes(h), pa = masDias(a, -7); return { a, b: masDias(a, 6), pa, pb: masDias(pa, difDias(a, h)), corte: m, suf: 'vs semana pasada' }; }
+  if (per === 'mes') { const a = h.slice(0, 8) + '01', pa = mesAnt(h), fa = masDias(a, -1), pb = masDias(pa, difDias(a, h)) > fa ? fa : masDias(pa, difDias(a, h)); return { a, b: finMes(h), pa, pb, corte: pb === masDias(pa, difDias(a, h)) ? m : null, suf: 'vs mes pasado' }; }
+  if (per === 'rango') { const r = ST.rg || {}; let a = /^\d{4}-\d{2}-\d{2}$/.test(r.a || '') ? r.a : masDias(h, -6), b = /^\d{4}-\d{2}-\d{2}$/.test(r.b || '') ? r.b : h; if (b < a) [a, b] = [b, a]; if (b > h) b = h;
+    const n = difDias(a, b) + 1; return { a, b, pa: masDias(a, -n), pb: masDias(a, -1), corte: b >= h ? m : null, suf: 'vs periodo anterior' }; }
+  return { a: h, b: h, pa: masDias(h, -1), pb: masDias(h, -1), corte: m, suf: 'vs ayer a esta hora' }; }
+function vtSel(a, b, corte) { const V = VT(); return V ? V.ven.filter(v => v[0] >= a && v[0] <= b && (corte == null || v[0] < b || (v[1] >= 0 && v[1] <= corte))) : []; }
+function vtKp(vs) { const o = { venta: 0, util: 0, dep: 0, costo: 0, com: 0, ret: 0, promo: 0, pz: 0, ped: vs.length }; vs.forEach(v => { o.venta += N(v[6]); o.util += N(v[7]); o.dep += N(v[8]); o.costo += N(v[9]); o.com += N(v[10]); o.ret += N(v[11]); o.promo += N(v[12]); o.pz += N(v[13]); }); return o; }
+function vVentas() { const V = VT();
+  if (!V) { if (['ayer', 'rango'].includes(ST.per) || ST.vdia) { ST.vdia = null; ST.per = 'hoy'; } return vVentasV1().replace('<div class="chips">', '<div class="chips">'); }
+  const h = hoyMx(), per = ['hoy', 'ayer', 'semana', 'mes', 'rango'].includes(ST.per) ? ST.per : 'hoy', P = vtPeriodo(), a1 = P.a, b1 = P.b, uno = a1 === b1, viejo = V.hoy && V.hoy < h;
+  const T = { hoy: 'Hoy', ayer: 'Ayer', semana: 'Semana', mes: 'Mes', rango: 'Fechas' };
+  const chips = ST.vdia ? `<div class="atit"><button data-a="vdiaX">← ${esc(ST.vdia.de || 'Ventas')}</button><b>${esc(uno ? fechaTxt(a1) : `${fechaC(a1)} al ${fechaC(b1)}`)}</b></div>`
+    : `<div class="chips">${Object.entries(T).map(([k, t]) => `<button class="chip ${per === k ? 'on' : ''}" data-a="per" data-v="${k}">${k === 'rango' ? '📅 ' : ''}${t}</button>`).join('')}</div>`
+    + (per === 'rango' ? `<div class="rg"><input type="date" id="rg-a" value="${a1}" min="${V.ini || ''}" max="${h}"><span>al</span><input type="date" id="rg-b" value="${b1}" min="${V.ini || ''}" max="${h}"></div>` : '');
+  const cur = vtSel(a1, b1), ant = vtSel(P.pa, P.pb, P.corte), x = vtKp(cur), y0 = vtKp(ant), mg = x.venta ? x.util / x.venta : null, mgA = y0.venta ? y0.util / y0.venta : null, sf = P.suf;
+  const dl = (a, b, pts) => delta(a, b, pts, sf);
+  const rango = ST.vdia ? '' : uno ? (fechaTxt(a1) === 'Hoy' || fechaTxt(a1) === 'Ayer' ? `${fechaTxt(a1)} · ${fechaC(a1)}` : fechaTxt(a1)) : per === 'mes' ? `${MES_L[N(a1.slice(5, 7)) - 1]} ${a1.slice(0, 4)}` : `${fechaC(a1)} al ${fechaC(b1)}`;
+  const pendN = movsVivos().filter(m => m.tipo === 'venta' && m.fecha >= a1 && m.fecha <= b1).length;
+  const kp = (cls, l, v, d) => `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const kpis = `<div class="kg">${kp('ku', 'Utilidad', money0(x.util), dl(x.util, y0.util))}${kp('kv', 'Venta neta', money0(x.venta), dl(x.venta, y0.venta))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null || mgA == null ? '' : dl(mg, mgA, true))}${kp('', 'Depósitos', money0(x.dep), dl(x.dep, y0.dep))}${kp('', 'Piezas', x.pz, dl(x.pz, y0.pz))}${kp('', 'Pedidos', x.ped, x.ped ? 'Ticket prom. ' + money0(x.venta / x.ped) : '')}</div>`;
+  // gráfica: por hora (un día), por día (hasta 62 días) o por semana
+  const n = difDias(a1, b1) + 1, cub = [];
+  if (uno) { const hs = cur.map(v => Math.floor(N(v[1]) / 60)).filter(q => q >= 0); for (let q = Math.min(10, ...hs); q <= Math.max(21, ...hs); q++) cub.push({ l: String(q), k: q, f: '', m: v => Math.floor(N(v[1]) / 60) === q }); }
+  else if (n <= 62) { for (let f = a1; f <= b1; f = masDias(f, 1)) { const ff = f; cub.push({ l: n <= 7 ? ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(f + 'T12:00:00').getDay()] : String(N(f.slice(8))), f, tap: [f, f], m: v => v[0] === ff }); } }
+  else { for (let f = lunes(a1); f <= b1; f = masDias(f, 7)) { const i0 = f < a1 ? a1 : f, i1 = masDias(f, 6) > b1 ? b1 : masDias(f, 6); cub.push({ l: fechaC(i0).replace(' ', '/'), f: i0, tap: [i0, i1], m: v => v[0] >= i0 && v[0] <= i1 }); } }
+  const serie = cub.map(c => { const o = { l: c.l, k: c.k, f: c.f, tap: c.tap, util: 0 }; cur.filter(c.m).forEach(v => { o[v[3]] = N(o[v[3]]) + N(v[6]); o.util += N(v[7]); }); return o; });
+  const can = {}; cur.forEach(v => { const c = can[v[3]] || (can[v[3]] = { c: v[3], venta: 0, ped: 0 }); c.venta += N(v[6]); c.ped++; });
+  const canL = Object.values(can).sort((p, q) => q.venta - p.venta), mxC = Math.max(1, ...canL.map(c => c.venta));
+  const canales = canL.length ? canL.map(c => `<div class="hb"><span>${esc(c.c)} <small class="muted">${c.ped}</small></span><span class="hbt"><span class="fi" style="width:${c.venta / mxC * 100}%;background:${canCol(c.c)}"></span></span><b>${money0(c.venta)}</b></div>`).join('') : '<div class="muted">Sin ventas</div>';
+  const nom = V.nom || [], pr = {}; cur.forEach(v => (v[14] || []).forEach(([i, q]) => { pr[i] = (pr[i] || 0) + N(q); }));
+  const topV = Object.entries(pr).map(([i, q]) => ({ n: nom[i] || '?', pz: q })).sort((p, q) => q.pz - p.pz).slice(0, uno ? 20 : 8), mxT = Math.max(1, ...topV.map(t => t.pz));
+  const lista = x.venta + x.promo, partes = [['Costo de producción', x.costo, 'var(--mu)'], ['Comisiones de apps', x.com, 'var(--bad)'], ['Retenciones ISR/IVA', x.ret, 'var(--c-didi)'], ['Promociones (tu parte)', x.promo, 'var(--sol)'], ['Te queda', x.util, 'var(--c-util)']].filter(p => p[1] > 0.5);
+  const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([nn, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${nn}</span><b>${nn === 'Te queda' ? '' : '−'}${money0(v)} <small class="muted">${Math.round(v / lista * 100)}%</small></b></div>`).join('')}</div>` : '';
+  const hh = m => m < 0 ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  let vlista;
+  if (uno) vlista = cur.slice().sort((p, q) => N(q[1]) - N(p[1])).map(v => `<div class="vl"><div class="a"><div>${N(v[1]) >= 0 ? `<b>${esc(hh(N(v[1])))}</b> · ` : ''}${esc(v[2] || 'Cliente')}${v[5] ? ' 📱' : ''}</div><small><span style="color:${canCol(v[3])};font-weight:700">${esc(v[3])}</span> · ${v[13]} pz · ${esc(v[4])}</small><small class="its">${esc((v[14] || []).map(([i, q]) => `${q} ${nom[i] || '?'}`).join(' · '))}</small></div><div class="b"><b>${money(v[6])}</b><br><small>util. ${money0(v[7])}</small></div></div>`).join('');
+  else { const dias = {}; cur.forEach(v => { const d = dias[v[0]] || (dias[v[0]] = { f: v[0], ped: 0, pz: 0, venta: 0, util: 0 }); d.ped++; d.pz += N(v[13]); d.venta += N(v[6]); d.util += N(v[7]); });
+    vlista = Object.values(dias).sort((p, q) => q.f.localeCompare(p.f)).map(d => `<div class="vl vtap" data-a="vdia" data-a1="${d.f}" data-b1="${d.f}"><div class="a"><div><b>${esc(fechaTxt(d.f) === 'Hoy' || fechaTxt(d.f) === 'Ayer' ? fechaTxt(d.f) + ' · ' + fechaC(d.f) : fechaTxt(d.f))}</b></div><small>${d.ped} ${d.ped === 1 ? 'pedido' : 'pedidos'} · ${d.pz} pz</small></div><div class="b"><b>${money0(d.venta)}</b><br><small>util. ${money0(d.util)}</small></div><i class="chev">›</i></div>`).join(''); }
+  const nota = [viejo ? `Ventas hasta el ${fechaC(V.hoy)} · abre la app de la compu para actualizar` : '', pendN ? `faltan ${pendN} del celular por pasar a la compu` : '', a1 < (V.ini || '') ? `solo hay datos desde el ${fechaC(V.ini)}` : ''].filter(Boolean).join(' · ');
+  return `${top('Ventas')}<div class="body">${chips}
+    ${rango || nota ? `<div class="muted" style="margin:-2px 2px 8px;font-weight:600">${esc([rango, nota].filter(Boolean).join(' · '))}</div>` : ''}
+    ${kpis}
+    <div class="cc"><h3>${uno ? 'Por hora' : n <= 62 ? 'Día por día' : 'Semana por semana'}${uno ? '' : ' <small class="muted">toca un día para ver su detalle</small>'}</h3>${grafica(serie, uno, uno && a1 === h ? Math.floor(ahoraMin() / 60) : null)}</div>
+    <div class="cc"><h3>Por canal</h3>${canales}</div>
+    ${peso}
+    ${topV.length ? `<div class="cc"><h3>Más vendidos</h3>${topV.map(t => `<div class="hb"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.n)}</span><span class="hbt"><span class="fi" style="width:${t.pz / mxT * 100}%;background:var(--ac)"></span></span><b>${t.pz} pz</b></div>`).join('')}</div>` : ''}
+    <div class="cc"><h3>${uno ? 'Ventas del día' : 'Por día'}</h3>${vlista || '<div class="muted">Sin ventas</div>'}</div>
   </div>`;
 }
 // ---------- Almacén: producción, merma y conteo físico ----------
@@ -830,7 +896,10 @@ const A = {
     if (!lineas.length) return; mandar({ tipo: 'almacen', accion: a, motivo: a === 'merma' ? ST.motivo : '', lineas });
     const pz = lineas.reduce((s, l) => s + l.cantidad, 0); ST.alm = ''; ST.almQ = {}; pinta();
     toast(a === 'prod' ? `Producción guardada · ${pz} pz` : a === 'merma' ? `Merma guardada · ${pz} pz` : `Conteo guardado · ${lineas.length} ${lineas.length === 1 ? 'producto' : 'productos'}`); },
-  per: el => { ST.per = el.dataset.v; LS.set('per', ST.per); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  per: el => { ST.per = el.dataset.v; ST.vdia = null; LS.set('per', ST.per); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  vdia: el => { const a = el.dataset.a1, b = el.dataset.b1 || a; if (!a) return; const T = { hoy: 'Hoy', ayer: 'Ayer', semana: 'Semana', mes: 'Mes', rango: 'Fechas' };
+    ST.vdia = { a, b, de: ST.vdia ? ST.vdia.de : T[ST.per] || 'Ventas', y: ($('.body') || {}).scrollTop || 0, prev: ST.vdia }; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  vdiaX: () => { const y = ST.vdia ? ST.vdia.y : 0; ST.vdia = ST.vdia ? ST.vdia.prev || null : null; pinta(); if ($('.body')) $('.body').scrollTop = y; },
   marca: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; const k = el.dataset.k, mk = marcaLlave(p);
     if (k === 'pagado') { if (p.pag) { mandar({ tipo: 'marca', ...mk, campo: 'pagado', valor: false }); ST.pagando = ''; return; } ST.pagando = ST.pagando === p.id ? '' : p.id; return pinta(); }
     const v = !(k === 'preparado' ? p.prep : p.entr); mandar({ tipo: 'marca', ...mk, campo: k, valor: v });
@@ -851,7 +920,7 @@ const A = {
 })();
 document.addEventListener('click', ev => { if (ev.target.closest('input,textarea,select,label')) return; const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { ev.preventDefault(); ev.stopPropagation(); f(el, ev); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'pe-para') { ev.preventDefault(); A.paraAdd(); } });
-document.addEventListener('input', ev => { if (ev.target.id === 'mz-v') { const z = MZ(); z.v = ev.target.value.replace(/[^\d.]/g, ''); LS.set('masa', z); pinta(); return; } if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; }
+document.addEventListener('input', ev => { if (ev.target.id === 'mz-v') { const z = MZ(); z.v = ev.target.value.replace(/[^\d.]/g, ''); LS.set('masa', z); pinta(); return; } if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; } if (ev.target.id === 'rg-a' || ev.target.id === 'rg-b') { if (!ev.target.value) return; const P = vtPeriodo(); ST.rg = { a: P.a, b: P.b, [ev.target.id === 'rg-a' ? 'a' : 'b']: ev.target.value }; LS.set('rg', ST.rg); pinta(); return; }
   const dk = { 'pe-dv': 'v', 'pe-dn': 'n', 'pe-dm': 'm' }[ev.target.id]; if (dk) { PE().desc[dk] = ev.target.value; pintaTot(); return; }
   const pk = { 'pe-nom': 'nom', 'pe-tel': 'tel', 'pe-fecha': 'fecha', 'pe-hora': 'hora', 'pe-dir': 'dir', 'pe-env': 'envio' }[ev.target.id];
   if (pk) { PE()[pk] = ev.target.value; if (pk === 'dir') { PE().ubic = ''; PE().cotiz = false; } if (pk === 'nom') pePintaSug(); } if (/^aq-/.test(ev.target.id || '')) { ST.almQ[ev.target.dataset.id] = ev.target.value.replace(/[^\d.]/g, ''); pinta(); } });
@@ -870,6 +939,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
     if (ST.editId) { ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; return true; }
     if (ST.alm) { ST.alm = ''; ST.almQ = {}; return true; }
     if (ST.vista === 'quedan' && ST.dia === 'ayer') { ST.dia = 'hoy'; return true; }
+    if (ST.vista === 'ventas' && ST.vdia) { const y = ST.vdia.y; ST.vdia = ST.vdia.prev || null; setTimeout(() => { if ($('.body')) $('.body').scrollTop = y; }); return true; }
     if (ST.vista === 'masa') { ST.vista = ST.masaDe && ST.masaDe !== 'masa' ? ST.masaDe : 'catalogo'; return true; }
     if (ST.rec && ST.rec.length) { ST.rec = ST.rec.slice(0, -1); return true; }
     if (ST.vista !== 'vender') { ST.vista = 'vender'; LS.set('vista', ST.vista); ST.rec = []; return true; }
