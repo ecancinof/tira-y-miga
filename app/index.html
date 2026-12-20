@@ -206,7 +206,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .mz-cp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:800;background:var(--cru);color:#fff}.mz-cp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav .hr{position:absolute;left:50%;top:50%;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
 .nav .hr circle{fill:none;stroke:var(--cru);stroke-width:3;stroke-linecap:round;stroke-dasharray:107;stroke-dashoffset:107;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .15s}
-.nav button{transition:color .25s,transform .15s}.nav button.hold{transform:scale(.93)}.nav button.hold .hr{opacity:1}.nav button.hold .hr circle{stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
+.nav button{transition:color .25s,transform .15s}.nav button.hold{transform:scale(.93)}.nav button.hold .hr{opacity:1}.nav button.hold .hr circle{stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
 .hm-dim{position:fixed;left:0;right:0;top:0;background:rgba(0,0,0,.55);z-index:55;animation:hmDim .2s ease-out}
 .hm{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .hm-it{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;transform-origin:calc(100% - 31px) 100%;animation:hmIn .38s cubic-bezier(.34,1.56,.64,1) both}
@@ -746,14 +746,13 @@ function vCatalogo() {
       ? `<div class="tr rc-sub" data-a="recVer" data-v="${esc(sub)}"><span class="nm">${esc(n)}<i>›</i></span><b>${cant(c * x)}<small>${esc(u)}</small></b></div>`
       : `<div class="tr"><span class="nm">${esc(n)}</span><b>${cant(c * x)}<small>${esc(u)}</small></b></div>`).join('')}</div>
   </div>`; }
-  if (!rs.length) return `${top('Catálogo')}<div class="body">${mzRenglon()}<div class="vacio">Abre la app de la compu para cargar las recetas.</div></div>`;
+  if (!rs.length) return `${top('Catálogo')}<div class="body"><div class="vacio">Abre la app de la compu para cargar las recetas.</div></div>`;
   const grupos = {};
   rs.slice().sort((a, b) => (b.act - a.act) || N(a.o) - N(b.o) || a.n.localeCompare(b.n)).forEach(z => { const g = z.act || ['Bases', 'Rellenos'].includes(z.g) ? z.g : 'Sin vender'; (grupos[g] = grupos[g] || []).push(z); });
   const ks = Object.keys(grupos).sort((a, b) => { const k = g => g === 'Sin vender' ? 9 : g === 'Bases' ? 5 : g === 'Rellenos' ? 6 : 0; return k(a) - k(b); });
   const q = ST.recQ || '';
   return `${top('Catálogo')}<div class="body">
     <label class="rc-bus">${svg('buscar')}<input id="rec-q" type="search" placeholder="Buscar receta o ingrediente" value="${esc(q)}" autocomplete="off"></label>
-    ${q ? '' : mzRenglon()}
     ${ks.map(g => `<section class="rc-g" style="--cc:${recCol(g)}"><h3><i>${svg(recIco(g))}</i>${esc(g)}<small>${grupos[g].length}</small></h3>${grupos[g].map(z => `<div class="rc-c" data-a="recVer" data-v="${esc(z.id)}" data-q="${esc((z.n + ' ' + z.ing.map(x => x[0]).join(' ')).toLowerCase())}"><span>${esc(z.n)}</span><small>${z.r === 1 && z.u === 'pz' ? '' : `${cant(z.r)} ${esc(z.u)}`}</small><i>›</i></div>`).join('')}</section>`).join('')}
     <div class="vacio rc-nada" hidden>Sin resultados</div></div>`;
 }
@@ -1158,7 +1157,7 @@ const A = {
   let bt = null; const suelta = () => { if (bt) bt.classList.remove('hold'); bt = null; };
   const fin0 = fin; fin = () => { fin0(); suelta(); };
   document.addEventListener('pointerdown', ev => { A.holdHecho = 0; const b = ev.target.closest('[data-hold]'); if (!b) return; x0 = ev.clientX; y0 = ev.clientY; fin(); bt = b; b.classList.add('hold');
-    t = setTimeout(() => { t = 0; suelta(); A.holdHecho = Date.now(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} holdAbre(b); }, 500); }, { passive: true });
+    t = setTimeout(() => { t = 0; suelta(); A.holdHecho = Date.now(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} holdAbre(b); }, 300); }, { passive: true });
   document.addEventListener('pointermove', ev => { if (t && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) fin(); }, { passive: true });
   ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, fin, { passive: true }));
   document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-hold]')) ev.preventDefault(); });
