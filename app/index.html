@@ -387,6 +387,33 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .pc-f{display:flex;flex-wrap:wrap;gap:8px}.pc-f>div{flex:1 1 88px;display:grid;justify-items:center;text-align:center;padding:7px 6px;border-radius:12px;background:var(--s);border:1px solid color-mix(in srgb,var(--cru) 40%,transparent);font-size:14px;line-height:1.25}.pc-f b{font-size:26px;line-height:1.15}
 .pc-r{border-bottom:1px solid var(--line)}.pc-l{display:grid;grid-template-columns:28px 1fr;font-size:16px;padding:4px 0}.pc-l small{color:var(--mu);font-size:14px}.pc-q{font-weight:800;margin:10px 0 2px;color:var(--ac)}.pc-q:first-of-type{margin-top:0}
 .plq2{display:inline-flex;align-items:center;justify-content:space-between;width:112px}.plq2 b{font-size:18px;min-width:24px}.plq2 button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--s));color:var(--ac);font:inherit;font-size:22px;font-weight:700;line-height:1;padding:0}.plt td:has(.plq2){padding:4px 2px}
+
+/* v83: tarjeta de pedido limpia (diseño A, opción 1) */
+.card:has(.seg){padding:14px;border-radius:14px;margin-bottom:12px}
+.card:has(.seg) .h{align-items:baseline;margin-bottom:2px}.card:has(.seg) .h .cn1{font-size:18px;font-weight:700;color:var(--ink);min-width:0}
+.card:has(.seg) .h .hr2{gap:0;flex:none}.card:has(.seg) .h .hr2 .tag{margin-right:6px;align-self:center}
+.card:has(.seg) .h .tpo{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent);color:var(--ink);margin-right:8px;align-self:center;line-height:1.35}
+.card:has(.seg) .h .hra{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+.card:has(.seg) .dat{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;margin:2px 0 8px}
+.card:has(.seg) .dat .num{font-size:15px;font-weight:600;color:var(--ink)}
+.card:has(.seg) .dat .cta{display:flex;gap:10px}
+.card:has(.seg) .dat .cta a{width:40px;height:40px;padding:0!important;margin:0;border-radius:50%!important;display:grid!important;place-items:center;flex:none}
+.card:has(.seg) .dat .cll{border:1.5px solid var(--ac)!important;background:color-mix(in srgb,var(--ac) 10%,var(--s))!important;color:var(--ac)!important}
+.card:has(.seg) .dat .cll svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card:has(.seg) .dat .wac{border:1.5px solid #25D366!important;background:color-mix(in srgb,#25D366 10%,var(--s))!important;color:#25D366!important}
+.card:has(.seg) .dat .wac svg{width:23px;height:23px;fill:none}
+.card:has(.seg) .dat .cll:active{background:var(--ac)!important;color:var(--s)!important}.card:has(.seg) .dat .wac:active{background:#25D366!important;color:#fff!important}
+.card:has(.seg) .dom{background:none!important;padding:0!important;color:var(--mu)!important;font-size:14px;margin:0 0 10px}
+.card:has(.seg) .pnota{margin:0 0 10px;padding:7px 10px;font-size:14px}
+.card:has(.seg) .lis{border-bottom:0;padding:8px 0 4px;margin-bottom:4px}
+.card:has(.seg) .lis .ct,.card:has(.seg) .lis .ct small{color:var(--mu)!important;font-size:13px!important;font-weight:700!important;letter-spacing:.05em!important;text-transform:uppercase!important}
+.card:has(.seg) .lis.lp .pn{background:none!important;padding:0!important;margin:8px 0 2px!important;font-size:15px;font-weight:700;color:var(--ink);justify-content:space-between}
+.card:has(.seg) .lis.lp .pn small{color:var(--mu);font-weight:500;font-size:13px}
+.card:has(.seg) .dsl.tt{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.card:has(.seg) .dsl.tt .tl{display:inline-flex;align-items:baseline;gap:6px}
+.card:has(.seg) .fpt{font-size:13px;font-weight:500;color:var(--mu)}.card:has(.seg) .fpt.ok{color:var(--good);font-weight:700}
+.card:has(.seg) .seg{margin-top:12px}
+.card:has(.seg) .seg button.pend,.card:has(.seg) .seg button:not(.on){background:var(--s)!important}
 </style>
 </head>
 <body>
@@ -790,6 +817,7 @@ function vCobro() { const c = canalAct(), its = Object.entries(ST.carrito).filte
   return `<div class="ov" data-a="cobroFuera"><div class="ven cobro" role="dialog" aria-label="Cobrar"><div class="tt"><b>${money(tot)}</b><span>${pz} ${pz === 1 ? 'pieza' : 'piezas'}</span></div>
     <input class="txt" id="cli" placeholder="Cliente (opcional)" value="${esc(ST.cliente)}" autocomplete="off">
     <div class="pg">${pagos.map(x => `<button class="${x === ult ? 'ult' : ''}" data-a="vendePago" data-v="${esc(x)}">${svg(icPago(x))}${esc(x)}</button>`).join('')}</div></div></div>`; }
+const WA_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path fill="currentColor" d="M16.9 15.3c-.2.6-1.2 1.1-1.7 1.1-.5.1-1 .2-3.1-.7-2.6-1-4.2-3.6-4.4-3.8-.1-.2-1-1.4-1-2.7s.7-2 .9-2.2c.3-.3.6-.3.7-.3h.6c.2 0 .4 0 .6.5l.7 1.8c.1.2.1.4 0 .5l-.4.6c-.2.2-.3.4-.1.6.2.3.8 1.2 1.6 2 1.1.9 2 1.2 2.2 1.4.3.1.5.1.6-.1l.7-.9c.2-.3.4-.2.6-.1l1.8.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg>';
 function vPedidos() {
   const h = hoyMx(), m = masDias(h, 1), L = pedidos();
   const de = { hoy: L.filter(p => !p.entrega || p.entrega === h), pas: L.filter(p => p.entrega && p.entrega < h), man: L.filter(p => p.entrega === m), todos: L };
@@ -800,21 +828,22 @@ function vPedidos() {
     const tel = String(p.tel || '').replace(/\D/g, ''), wa = tel.length >= 10 ? `https://wa.me/52${tel.slice(-10)}` : '';
     const mapa = p.tipo === 'domicilio' ? (/^https?:/.test(p.ubic || '') ? p.ubic : p.ubic ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.ubic)}` : p.dir ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.dir + ', Aguascalientes')}` : '') : '';
     const cuando = `${p.tipo === 'domicilio' ? 'Envío' : 'Recoge'}${!tag && p.entrega && p.entrega !== h ? ' ' + fechaTxt(p.entrega) : ''}${p.hora ? ' · ' + horaTxt(p.hora) + (p.horaFin ? '–' + horaTxt(p.horaFin) : '') : ''}`;
+    const cuandoH = [!tag && p.entrega && p.entrega !== h ? fechaTxt(p.entrega) : '', p.hora ? horaTxt(p.hora) + (p.horaFin ? '–' + horaTxt(p.horaFin) : '') : ''].filter(Boolean).join(' · ');
     const info = p.pag ? `Pagado${typeof p.pag === 'string' ? ' · ' + p.pag : ''}` : (typeof p.pago === 'string' ? p.pago : '');
     const paso = (k, t, on) => `<button class="${on ? 'on' : 'pend'}${ST.flash === p.id + ':' + k ? ' tap' : ''}" data-a="marca" data-id="${esc(p.id)}" data-k="${k}">${on ? '✓ ' : ''}${t}</button>`;
-    return `<div class="card${new Set((p.its || []).map(([id]) => catDe(id))).size > 1 ? ' mcat' : ''}"><div class="h"><span>${esc(p.cliente || 'Cliente')}${p.web ? ic('globo') : ''}</span><span class="hr2">${tag}${wa ? `<a class="wac" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA}</a>` : ''}</span></div>
-      <div class="dat">${tel ? `<a href="tel:${tel.slice(-10)}">${ic('tel')}${esc(p.tel)}</a>` : ''}<span class="hr">${ic(p.tipo === 'domicilio' ? 'moto' : 'reloj')}${esc(cuando)}</span></div>
+    return `<div class="card${new Set((p.its || []).map(([id]) => catDe(id))).size > 1 ? ' mcat' : ''}"><div class="h"><span class="cn1">${esc(p.cliente || 'Cliente')}${p.web ? ic('globo') : ''}</span><span class="hr2">${tag}<span class="tpo">${p.tipo === 'domicilio' ? 'Envío' : 'Recoge'}</span><span class="hra">${esc(cuandoH)}</span></span></div>
+      ${tel ? `<div class="dat"><span class="num">${esc(p.tel)}</span><span class="cta"><a class="cll" href="tel:${tel.slice(-10)}" aria-label="Llamar">${svg('tel')}</a>${wa ? `<a class="wac" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_OUT}</a>` : ''}</span></div>` : ''}
       ${p.tipo === 'domicilio' && (p.dir || p.ubic) ? (mapa ? `<a class="dom" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('pin')}<span>${esc(p.dir || 'Ubicación')}</span></a>` : `<div class="dom">${ic('pin')}<span>${esc(p.dir)}</span></div>`) : ''}
+      ${notaCli(p) ? `<div class="pnota"><span>${esc(notaCli(p))}</span></div>` : ''}
       ${(p.its || []).some(x => x[2]) ? (() => { const g = new Map(); (p.its || []).forEach(([id, q, k]) => { k = k || ''; if (!g.has(k)) g.set(k, []); g.get(k).push([id, q]); });
         return `<div class="lis lp">${[...g].map(([k, L]) => `<div class="pn">${esc(k || p.cliente || 'Cliente')}<small>${L.reduce((a, [, q]) => a + N(q), 0)} pz</small></div>${lisCat(L)}`).join('')}</div>`; })() : (p.its || []).length && (p.its || []).every(([id]) => prodDe(id)) ? `<div class="lis">${lisCat((p.its || []).map(([id, q]) => [id, q]))}</div>` : `<div class="lis">${p.items.map(([n, q]) => `<div><b>${q}</b><span>${esc(n)}</span></div>`).join('')}</div>`}
       ${N(p.dm) > 0.005 ? (() => { const sub = (p.its || []).reduce((a, [id, q]) => { const x = prodDe(id); return a + (x ? N(x.precios[canalDir().lista]) * N(q) : 0); }, 0); return `${sub > 0 ? `<div class="dsl"><span>Subtotal</span><span>${mo2(sub)}</span></div>` : ''}<div class="dsl d"><span>${ic('etiqueta')}Dcto. ${esc(p.dl || '')}</span><span>−${mo2(p.dm)}</span></div>`; })() : ''}
       <div class="dsl tt"><span class="tl">Total${(() => { const fp = typeof p.pag === 'string' ? p.pag : typeof p.pago === 'string' ? p.pago : ''; if (!fp && !p.pag) return ''; const k = /efect/i.test(fp) ? 'ef' : /transf/i.test(fp) ? 'tr' : /tarj/i.test(fp) ? 'tj' : 'ot';
-        return `<span class="fpill ${k}${p.pag ? ' ok' : ''}">${svg(p.pag ? 'check' : icPago(fp))}${esc(fp || 'Pagado')}${p.pag && fp ? ' · pagado' : ''}</span>`; })()}</span><b>${mo2(p.total)}</b></div>${N(p.anticipo) > 0.005 ? `<div class="dsl"><span>Anticipo</span><span>−${mo2(p.anticipo)}</span></div><div class="dsl tt rs"><span>Resta</span><b>${mo2(resta)}</b></div>` : ''}
-      ${notaCli(p) ? `<div class="pnota">${ic('nota')}<span>${esc(notaCli(p))}</span></div>` : ''}
+        return `<small class="fpt${p.pag ? ' ok' : ''}">${p.pag ? '✓ ' : ''}${esc(fp || 'Pagado')}${p.pag && fp ? ' · pagado' : ''}</small>`; })()}</span><b>${mo2(p.total)}</b></div>${N(p.anticipo) > 0.005 ? `<div class="dsl"><span>Anticipo</span><span>−${mo2(p.anticipo)}</span></div><div class="dsl tt rs"><span>Resta</span><b>${mo2(resta)}</b></div>` : ''}
 
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
       ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-      <div class="acts"><button class="tk ${p.conf ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${WA}${cotizaAqui(p) ? 'Cotizar envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
+      <div class="acts"><button class="tk ${p.conf ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${cotizaAqui(p) ? 'Cotizar envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
       ${ST.cancelId === p.id ? `<div class="ov" data-a="cancel-no"><div class="ven" role="dialog"><h3>¿Cancelar el pedido de ${esc(p.cliente || 'Cliente')}?</h3><div class="big"><button data-a="cancel-no">No</button><button class="on bad" data-a="cancel-si" data-id="${esc(p.id)}">Sí, cancelar</button></div></div></div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
