@@ -368,6 +368,19 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 
 /* v78: globito ámbar translúcido */
 .bdg{background:color-mix(in srgb,var(--inf) 22%,var(--s))!important;color:var(--inf-t)!important;border:1.5px solid var(--inf)!important;box-shadow:0 0 0 2px var(--s)}
+
+/* v81: Plan del día (Producción = naranja) */
+.plbtn{position:fixed;right:14px;bottom:calc(var(--navh,72px) + 14px);z-index:15;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border:0;border-radius:26px;background:var(--cru);color:#fff;font:inherit;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.plbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app:has(.plbtn) .body{padding-bottom:84px}
+.plvol{border:0;background:none;color:var(--ac);font:inherit;font-size:16px;font-weight:700;padding:8px 8px 8px 2px;min-height:44px}
+.pld{font-size:18px;font-weight:800;margin:0 2px 10px}.plt1{font-size:18px;font-weight:800;margin-bottom:6px}.plt1.fu{margin:18px 2px 8px}
+.plt{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}.plt th{font-size:13px;color:var(--mu);font-weight:700;padding:4px 2px 8px;text-align:center}.plt th:first-child,.plt td:first-child{text-align:left}
+.plt td{padding:8px 2px;text-align:center;border-top:1px solid var(--line)}.plt td:first-child{font-weight:600}.plt td small{display:block;font-size:13px;font-weight:500;color:var(--mu)}.plt .z{color:var(--mu)}.plt .neg{color:var(--bad);font-weight:800}
+.plt .hn{background:color-mix(in srgb,var(--cru) 12%,transparent);font-weight:800}.plt th.hn{color:var(--cru)}.plt tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.plwa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;border:1.5px solid var(--good);border-radius:12px;background:var(--goods);color:var(--good);font:inherit;font-size:16px;font-weight:800}.plwa svg{width:22px;height:22px;fill:currentColor}
+.pll{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:4px 0}.pll b{white-space:nowrap}.pll small{color:var(--mu)}
+.pls{font-size:13px;font-weight:700;color:var(--mu);margin-top:12px}.plq{font-weight:800;margin-top:6px}.plh{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -801,6 +814,22 @@ function vPedidos() {
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
     ${ver.length ? ver.map(card).join('') : '<div class="vacio">Sin pedidos pendientes</div>'}</div>`;
 }
+// v81: Plan del día (lo que se manda a producción). Lo arma la compu (foto.plan); se abre con el botón flotante de Pedidos.
+const PLAN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5a8 8 0 0 1 16 0"/><path d="M3.5 11.5h17v2.2a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3z"/><path d="M8.5 11.5c0-3 1.2-5.4 3.5-8M15.5 11.5c0-3-1.2-5.4-3.5-8M7 20h10"/></svg>';
+const planBtn = () => `<button class="plbtn" data-a="plan">${PLAN_IC}Plan del día</button>`;
+function vPlan() { const P = ST.foto && ST.foto.plan, h = hoyMx(), ok = P && P.fecha >= h, act = ST.appVista ? Math.max(0, Math.round((Date.now() - ST.appVista) / 60000)) : null;
+  const vol = `<button class="plvol" data-a="planX">‹ Pedidos</button>`;
+  if (!ok) return `${top('Plan del día')}<div class="body">${vol}<div class="vacio">El plan de hoy llega cuando abras la app de la compu.</div></div>`;
+  const li = (a, b, s) => `<div class="pll"><span>${esc(a)}${s ? ` <small>${esc(s)}</small>` : ''}</span><b>${esc(b)}</b></div>`, n = v => `<td class="${v < 0 ? 'neg' : v ? '' : 'z'}">${N(v)}</td>`, num = t => esc(String(t).replace(/ piezas?/, '').replace(/ paquetes?/, ' paq'));
+  const ped = p => `<div class="card plp"><div class="h"><span>${esc(p.c)}</span><span class="plh">${esc([p.f !== P.fecha ? fechaTxt(p.f) : '', horaTxt(p.h)].filter(Boolean).join(' · '))}</span></div>
+    <div class="pls">Hornear · ${esc(p.tot)}</div>${p.b.map(([a, q]) => li(a, q)).join('')}${p.r.length ? `<div class="pls">Rellenos</div>${p.r.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}` : ''}
+    ${p.n.length ? `<div class="pnota">${ic('nota')}<span>${p.n.map(esc).join('<br>')}</span></div>` : ''}<div class="pls">Detalle</div>${p.d.map(([k, L]) => `${p.d.length > 1 ? `<div class="plq">${esc(k || p.c)}</div>` : ''}${L.map(([a, q, c]) => li(a, q, c)).join('')}`).join('')}</div>`;
+  return `${top('Plan del día')}<div class="body">${vol}<div class="pld">${esc(P.dia)}</div>
+    <div class="card"><table class="plt"><thead><tr><th>Concha</th><th>Pedidos</th><th class="hn">${P.hecho ? 'Horneado' : 'Hornear'}</th><th>Venta</th></tr></thead><tbody>${P.filas.map(r => `<tr><td>${esc(r[0])}${r[4] ? `<small>${esc(r[4])}</small>` : ''}</td>${n(r[1])}${n(r[2]).replace('class="', 'class="hn ')}${n(r[3])}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${num(P.tot[0])}</td><td class="hn">${num(P.tot[1])}</td><td>${num(P.tot[2])}</td></tr></tfoot></table></div>
+    <button class="plwa" data-a="planEnv">${WA}Enviar a producción</button>
+    ${P.rell.length ? `<div class="card"><div class="plt1">Rellenos del día</div>${P.rell.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}</div>` : ''}
+    <div class="plt1 fu">Pedidos por cliente</div>${P.peds.length ? P.peds.map(ped).join('') : '<div class="vacio">No hay pedidos confirmados.</div>'}
+    ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}</div>`; }
 function vPedMenu() { const p = pedidos().find(x => x.id === ST.pmenu); if (!p) return '';
   const it = (a, k, ico, t, on) => `<button data-a="pmAct" data-v="${a}" data-id="${esc(p.id)}"${k ? ` data-k="${k}"` : ''}${a === 'pecancelar' ? ' class="cn"' : ''}>${svg(ico)}${t}${on ? '<small>✓ Hecho · tocar para quitar</small>' : ''}</button>`;
   return `<div class="ov" data-a="pmenuFuera"><div class="ven" role="dialog" aria-label="Opciones del pedido"><h3>${esc(p.cliente || 'Cliente')}<small>${esc(p.entrega ? fechaTxt(p.entrega) : '')}${p.hora ? ' · ' + horaTxt(p.hora) : ''}</small></h3>
@@ -1248,9 +1277,10 @@ document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { h
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
 function pinta() { if (GS.on) { GS.pend = true; return; } /* no redibujar mientras el dedo recorre la gráfica */ if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
   const ovAntes = !!document.querySelector('.ov'), foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
-  $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
+  $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? (ST.plan ? vPlan() : vPedidos()) : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
   // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
   if (LS.get('k', '')) $('#app').insertAdjacentHTML('beforeend', nav());
+  if (LS.get('k', '') && ST.vista === 'pedidos' && !ST.plan) $('#app').insertAdjacentHTML('beforeend', planBtn());
   if (LS.get('k', '') && ST.sinc) $('#app').insertAdjacentHTML('beforeend', vSinc());
   if (LS.get('k', '') && ST.pm && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vProdMenu());
   if (LS.get('k', '') && ST.cobrar && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vCobro());
@@ -1277,7 +1307,13 @@ const A = {
     try { navigator.clipboard && navigator.clipboard.writeText(m); } catch (e) {}
     location.href = `https://wa.me/${n}?text=${encodeURIComponent(m)}`; },
   dia: el => { ST.dia = el.dataset.v; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
-  vista: el => { ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = false; ST.cancelId = ''; ST.peVen = false; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  plan: () => { ST.planY = $('.body') ? $('.body').scrollTop : 0; ST.plan = true; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  planX: () => { ST.plan = false; pinta(); if ($('.body')) $('.body').scrollTop = ST.planY || 0; },
+  planEnv: () => { const P = ST.foto && ST.foto.plan; if (!P || !P.txt) return toast('No hay nada que enviar');
+    const d = String(((ST.foto.prod || {}).wa) || '').replace(/\D/g, ''), n = d.length >= 10 ? '52' + d.slice(-10) : '';
+    try { navigator.clipboard && navigator.clipboard.writeText(P.txt); } catch (e) {}
+    location.href = `https://wa.me/${n}?text=${encodeURIComponent(P.txt)}`; },
+  vista: el => { ST.plan = false; ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = false; ST.cancelId = ''; ST.peVen = false; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   sinc: () => { ST.sinc = true; pinta(); },
   gasto: () => { ST.gx = GX0(); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
@@ -1457,6 +1493,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
     if (ST.pagando) { ST.pagando = ''; return true; }
     if (ST.editId) { ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; return true; }
     if (ST.alm) { ST.alm = ''; ST.almQ = {}; return true; }
+    if (ST.vista === 'pedidos' && ST.plan) { ST.plan = false; return true; }
     if (ST.vista === 'quedan' && ST.dia === 'ayer') { ST.dia = 'hoy'; return true; }
     if (ST.vista === 'ventas' && ST.vdia) { const y = ST.vdia.y; ST.vdia = ST.vdia.prev || null; setTimeout(() => { if ($('.body')) $('.body').scrollTop = y; }); return true; }
     if (ST.vista === 'masa') { ST.vista = ST.masaDe && ST.masaDe !== 'masa' ? ST.masaDe : 'catalogo'; return true; }
