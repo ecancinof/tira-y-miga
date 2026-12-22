@@ -154,7 +154,9 @@ const $ = s => document.querySelector(s);
     ultimoMin: Math.max(0, hm(C.cierra || '22:00') - hm(C.ultimoPedidoHoy || '21:00')), prepMin: C.minutosPreparacion || 45
   });
   let H = horarioDeConfig();
-  const dia = d => H.dias[d.getDay()] || { a: false, t: [] };
+  // 22/12/2026: días especiales de config.js (festivos): cerrado, solo pedidos agendados u otro horario ese día
+  const festivo = d => d && d.getFullYear ? (C.festivos || {})[ymd(d)] || null : null;
+  const dia = d => { const x = festivo(d), n = H.dias[d.getDay()] || { a: false, t: [] }; if (!x) return n; if (x.cerrado) return { a: false, t: [] }; return x.abre && x.cierra ? { a: true, t: [{ a: hm(x.abre), c: hm(x.cierra) }] } : n; };
   const abiertoDia = d => !!dia(d).a && dia(d).t.length > 0;
   const cierreFinal = d => Math.max(...dia(d).t.map(t => t.c));
   const abiertoEn = (d, m) => abiertoDia(d) && dia(d).t.some(t => m >= t.a && m < t.c);
@@ -180,6 +182,7 @@ const $ = s => document.querySelector(s);
       const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
       if (!abiertoDia(d)) continue;
       const f = ymd(d);
+      if (i === 0 && (festivo(d) || {}).soloAgendado) continue; // ese día solo se entregan pedidos hechos antes
       if (i === 0 && (minAhora() > cierreFinal(d) - (H.ultimoMin ?? 60) || !horasDe(f).length)) continue;
       if (!todas && libreDia(f) <= 0) continue; // ese día ya está lleno
       const etiqueta = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1);
@@ -421,8 +424,9 @@ const $ = s => document.querySelector(s);
     if (pausa || !prox || prox.f === hoy) { av.hidden = true; np.hidden = true; return; }
     const h = horasDe(prox.f)[0], et = prox.txt.split(' · ')[0].toLowerCase();
     const cuando = `${et === 'mañana' ? 'mañana' : 'el ' + et}${h != null ? ' a las ' + hora12(h) : ''}`;
-    av.replaceChildren(el('b', null, abiertoAhora ? 'Por hoy ya no alcanzamos a preparar más pedidos.' : 'Ahora estamos cerrados,'),
-      (abiertoAhora ? ' Puedes' : ' pero puedes') + ' dejar tu pedido programado desde ahorita. Lo más pronto: ', el('b', null, cuando + '.'));
+    const soloAg = !!(festivo(d) || {}).soloAgendado;
+    av.replaceChildren(el('b', null, soloAg ? 'Hoy solo entregamos pedidos agendados con anticipación.' : abiertoAhora ? 'Por hoy ya no alcanzamos a preparar más pedidos.' : 'Ahora estamos cerrados,'),
+      (soloAg || abiertoAhora ? ' Puedes' : ' pero puedes') + ' dejar tu pedido programado desde ahorita. Lo más pronto: ', el('b', null, cuando + '.'));
     { const b = el('button', 'btn-av-agendar', ' Agendar mi pedido'); b.prepend(ico('calendar')); b.type = 'button'; b.onclick = () => abrirAgenda(); av.append(' ', b); }
     av.hidden = false;
     np.textContent = `Tu pedido quedará programado. Lo más pronto es ${cuando}; elige el día y la hora que prefieras.`; np.hidden = false;
@@ -475,7 +479,7 @@ const $ = s => document.querySelector(s);
       pausa = !!d.pausa; avisoPausa = d.avisoPausa || ''; conEnvio = d.envio !== false;
       if (!d.sinMenu && Array.isArray(d.productos) && d.productos.length) { menu = normalizar(d.productos); menuEnVivo = true; }
       const av = $('#aviso-pausa'); av.hidden = !pausa; av.textContent = avisoPausa || 'Por ahora no estamos recibiendo pedidos en línea. Escríbenos por WhatsApp.';
-      $('#op-domicilio').hidden = !conEnvio;
+      $('#op-domicilio').hidden = !conEnvio; { const hd = $('#hero-dom'); if (hd) hd.hidden = !conEnvio; }
       usarHorario(d.horario); pintarHorario(); if (d.datosPago) datosPago = d.datosPago;
       if (Array.isArray(d.secciones) && d.secciones.length) { ORDEN_SEC = d.secciones.map(x => String(x.nombre || '')).filter(Boolean);
         SEC_INFO = Object.fromEntries(d.secciones.filter(x => x && x.nombre).map(x => [String(x.nombre), { eyebrow: String(x.eyebrow || ''), titulo: String(x.titulo || x.nombre), texto: String(x.texto || ''), corto: String(x.nombre) }])); }

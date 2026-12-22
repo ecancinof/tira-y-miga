@@ -13,11 +13,18 @@ window.TM_CONFIG = {
   // Días: 0 = domingo, 1 = lunes, 2 = martes … 6 = sábado
   diasCerrado: [1], // lunes cerrado
   abre: '17:00',
-  cierra: '22:30',
+  cierra: '22:00',
   // Último pedido para HOY: hasta esta hora; después solo se puede pedir para otro día
-  ultimoPedidoHoy: '22:30',
+  ultimoPedidoHoy: '21:45',
   // Minutos que necesitas para tener listo un pedido de hoy
   minutosPreparacion: 0,
+  // Días especiales (AAAA-MM-DD). cerrado: no se aceptan pedidos para ese día.
+  // soloAgendado: solo se aceptan pedidos hechos desde un día antes (ese mismo día ya no); abre / cierra: horario de ese día.
+  festivos: {
+    '2026-12-24': { soloAgendado: true, abre: '17:00', cierra: '19:00' },
+    '2026-12-25': { cerrado: true },
+    '2027-01-01': { cerrado: true }
+  },
   // Cuántos días adelante se puede apartar
   diasAdelante: 14,
   // Productos "sobre pedido" (los marcas en la app, p. ej. miniconchas): días de anticipación y piezas mínimas
