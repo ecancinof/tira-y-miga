@@ -378,9 +378,15 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .plt{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}.plt th{font-size:13px;color:var(--mu);font-weight:700;padding:4px 2px 8px;text-align:center}.plt th:first-child,.plt td:first-child{text-align:left}
 .plt td{padding:8px 2px;text-align:center;border-top:1px solid var(--line)}.plt td:first-child{font-weight:600}.plt td small{display:block;font-size:13px;font-weight:500;color:var(--mu)}.plt .z{color:var(--mu)}.plt .neg{color:var(--bad);font-weight:800}
 .plt .hn{background:color-mix(in srgb,var(--cru) 12%,transparent);font-weight:800}.plt th.hn{color:var(--cru)}.plt tfoot td{font-weight:800;border-top:2px solid var(--ink)}
-.plwa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;border:1.5px solid var(--good);border-radius:12px;background:var(--goods);color:var(--good);font:inherit;font-size:16px;font-weight:800}.plwa svg{width:22px;height:22px;fill:currentColor}
 .pll{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:4px 0}.pll b{white-space:nowrap}.pll small{color:var(--mu)}
 .pls{font-size:13px;font-weight:700;color:var(--mu);margin-top:12px}.plq{font-weight:800;margin-top:6px}.plh{white-space:nowrap}
+
+/* v82: Plan del día con secciones y Hornear editable */
+.card.pc{padding:0;overflow:hidden;margin-bottom:14px}.pc-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;background:#006699;color:#fff;font-size:18px}.pc-h span{white-space:nowrap;font-weight:700}
+.pc-s{padding:12px 14px}.pc-t{display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-bottom:8px}.pc-o{background:color-mix(in srgb,var(--cru) 12%,transparent)}.pc-o .pc-t{color:var(--cru)}
+.pc-f{display:flex;flex-wrap:wrap;gap:8px}.pc-f>div{flex:1 1 88px;display:grid;justify-items:center;text-align:center;padding:7px 6px;border-radius:12px;background:var(--s);border:1px solid color-mix(in srgb,var(--cru) 40%,transparent);font-size:14px;line-height:1.25}.pc-f b{font-size:26px;line-height:1.15}
+.pc-r{border-bottom:1px solid var(--line)}.pc-l{display:grid;grid-template-columns:28px 1fr;font-size:16px;padding:4px 0}.pc-l small{color:var(--mu);font-size:14px}.pc-q{font-weight:800;margin:10px 0 2px;color:var(--ac)}.pc-q:first-of-type{margin-top:0}
+.plq2{display:inline-flex;align-items:center;justify-content:space-between;width:112px}.plq2 b{font-size:18px;min-width:24px}.plq2 button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--s));color:var(--ac);font:inherit;font-size:22px;font-weight:700;line-height:1;padding:0}.plt td:has(.plq2){padding:4px 2px}
 </style>
 </head>
 <body>
@@ -409,7 +415,7 @@ const uid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).sli
 // Enlace del aviso de Telegram (#pedidos=fecha): abre Pedidos en ese día.
 const IR_PED = (() => { const m = /[#&]pedidos=?([\d-]*)/.exec(location.hash || ''); if (!m) return null; history.replaceState(null, '', location.pathname + location.search); return m[1] || ''; })();
 const ST = { rec: [], recX: {},
-  vista: LS.get('vista', 'vender'),
+  vista: LS.get('vista', 'vender'), planQ: LS.get('planQ', null),
   foto: LS.get('foto', null), web: LS.get('web', []), pend: LS.get('pend', []), appVista: LS.get('appVista', 0), leido: LS.get('leido', 0),
   cola: LS.get('cola', []),       // movimientos que todavía no llegan al buzón (sin señal)
   enviados: LS.get('enviados', []), // ya están en el buzón, esperando a que la compu los recoja
@@ -458,7 +464,7 @@ async function sync(manual) {
     // Ya los recogió la compu: dejan de contarse aquí (la foto nueva ya los trae)
     const pend = new Set(ST.pend), ids = new Set((ST.foto && ST.foto.celIds) || []), fts = N(ST.foto && ST.foto.ts);
     const celPed = new Set(((ST.foto && ST.foto.pedidos) || []).map(p => p.cel).filter(Boolean));
-    ST.enviados = ST.enviados.filter(m => pend.has(m.id) || (m.tipo === 'pedido' && !celPed.has(m.id) && Date.now() - N(m.enviado) < 30 * 60e3) || (m.tipo === 'pedidoEdit' && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3) || (m.tipo === 'venta' && !ids.has(m.id) && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3)); guardar();
+    ST.enviados = ST.enviados.filter(m => pend.has(m.id) || (m.tipo === 'pedido' && !celPed.has(m.id) && Date.now() - N(m.enviado) < 30 * 60e3) || ((m.tipo === 'pedidoEdit' || m.tipo === 'plan') && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3) || (m.tipo === 'venta' && !ids.has(m.id) && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3)); guardar();
     ST.err = ''; ST.red = false;
     if (manual && !ST.hayNuevo) toast('Actualizado'); ST.hayNuevo = false;
   } catch (e) { ST.red = !navigator.onLine || /fetch|network|Failed/i.test(e.message || ''); ST.err = ST.red ? 'Sin conexión' : (e.message || String(e)); if (manual) toast(ST.err); }
@@ -531,7 +537,7 @@ function franja() { const E = sincEstado(); if (!E.nivel || LS.get('franjaOff', 
   const t = E.nivel === 'rojo' ? `⚠ ${E.cola.length} ${E.cola.length === 1 ? 'registro' : 'registros'} solo en este celular · sin enviar desde ${hace(E.now - E.colaV).replace('hace ', '')}`
     : `💻 La compu no se abre desde ${(t => t === 'Ayer' ? 'ayer' : 'el ' + t)(fechaTxt(hoyMx(new Date(E.compuT))))}${E.todos.length ? ` · ${E.todos.length} ${E.todos.length === 1 ? 'registro espera' : 'registros esperan'}` : ''}`;
   return `<button class="franja ${E.nivel}" data-a="sinc">${esc(t)}<span>Ver</span></button>`; }
-function vSinc() { const E = sincEstado(), de = t => E.todos.filter(m => t.includes(m.tipo)), vts = de(['venta']), ped = de(['pedido', 'pedidoEdit']), mar = de(['marca']), alm = de(['almacen', 'caja', 'gasto', 'compra', 'agotado', 'precio']);
+function vSinc() { const E = sincEstado(), de = t => E.todos.filter(m => t.includes(m.tipo)), vts = de(['venta']), ped = de(['pedido', 'pedidoEdit']), mar = de(['marca']), alm = de(['almacen', 'caja', 'gasto', 'compra', 'agotado', 'precio', 'plan']);
   const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
   const det = [vts.length ? pl(vts.length, 'venta', 'ventas') + ' · ' + money0(vts.reduce((a, m) => a + N(m.total), 0)) : '', ped.length ? pl(ped.length, 'pedido o cambio', 'pedidos o cambios') : '', mar.length ? pl(mar.length, 'marca', 'marcas') + ' (entregado, pagado…)' : '', alm.length ? pl(alm.length, 'registro', 'registros') + ' de stock' : ''].filter(Boolean);
   const sinC = E.compuT && E.now - E.compuT > 48 * 3600e3;
@@ -817,17 +823,23 @@ function vPedidos() {
 // v81: Plan del día (lo que se manda a producción). Lo arma la compu (foto.plan); se abre con el botón flotante de Pedidos.
 const PLAN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5a8 8 0 0 1 16 0"/><path d="M3.5 11.5h17v2.2a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3z"/><path d="M8.5 11.5c0-3 1.2-5.4 3.5-8M15.5 11.5c0-3-1.2-5.4-3.5-8M7 20h10"/></svg>';
 const planBtn = () => `<button class="plbtn" data-a="plan">${PLAN_IC}Plan del día</button>`;
-function vPlan() { const P = ST.foto && ST.foto.plan, h = hoyMx(), ok = P && P.fecha >= h, act = ST.appVista ? Math.max(0, Math.round((Date.now() - ST.appVista) / 60000)) : null;
+// v82: Hornear se cambia aquí. Se junta lo tocado en 1.2 s y se manda a la compu; mientras llega, se ve el número de aquí.
+function planManda() { clearTimeout(planManda.t); const p = ST.planQ; if (!p) return; ST.planQ = null; LS.set('planQ', null); if (p.meta >= hoyMx() && Object.keys(p.q).length) mandar({ tipo: 'plan', meta: p.meta, q: p.q }); }
+addEventListener('visibilitychange', () => { if (document.hidden) planManda(); });
+function planDe() { const P = ST.foto && ST.foto.plan; if (!P || !P.filas || P.filas.some(r => r.length < 7)) return null; const q = {}; if (!P.hecho) { movsVivos().filter(m => m.tipo === 'plan' && m.meta === P.fecha).sort((a, b) => N(a.ts) - N(b.ts)).forEach(m => Object.assign(q, m.q)); if (ST.planQ && ST.planQ.meta === P.fecha) Object.assign(q, ST.planQ.q); }
+  return { ...P, filas: P.filas.map(r => { const v = q[r[4]]; return v === undefined ? r : [r[0], r[1], N(v), r[3] + N(v) - r[2], r[4], r[5], r[6]]; }) }; }
+const planSum = (F, k) => { let pz = 0, pq = 0; F.forEach(r => { if (r[5]) pq += r[k]; else pz += k === 3 ? r[k] : r[k] * r[6]; }); pz = Math.ceil(pz - 1e-9) || 0; return pq ? `${pz ? pz + ' + ' : ''}${pq} paq` : String(pz); };
+function vPlan() { const P = planDe(), h = hoyMx(), ok = P && P.fecha >= h, act = ST.appVista ? Math.max(0, Math.round((Date.now() - ST.appVista) / 60000)) : null;
   const vol = `<button class="plvol" data-a="planX">‹ Pedidos</button>`;
   if (!ok) return `${top('Plan del día')}<div class="body">${vol}<div class="vacio">El plan de hoy llega cuando abras la app de la compu.</div></div>`;
-  const li = (a, b, s) => `<div class="pll"><span>${esc(a)}${s ? ` <small>${esc(s)}</small>` : ''}</span><b>${esc(b)}</b></div>`, n = v => `<td class="${v < 0 ? 'neg' : v ? '' : 'z'}">${N(v)}</td>`, num = t => esc(String(t).replace(/ piezas?/, '').replace(/ paquetes?/, ' paq'));
-  const ped = p => `<div class="card plp"><div class="h"><span>${esc(p.c)}</span><span class="plh">${esc([p.f !== P.fecha ? fechaTxt(p.f) : '', horaTxt(p.h)].filter(Boolean).join(' · '))}</span></div>
-    <div class="pls">Hornear · ${esc(p.tot)}</div>${p.b.map(([a, q]) => li(a, q)).join('')}${p.r.length ? `<div class="pls">Rellenos</div>${p.r.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}` : ''}
-    ${p.n.length ? `<div class="pnota">${ic('nota')}<span>${p.n.map(esc).join('<br>')}</span></div>` : ''}<div class="pls">Detalle</div>${p.d.map(([k, L]) => `${p.d.length > 1 ? `<div class="plq">${esc(k || p.c)}</div>` : ''}${L.map(([a, q, c]) => li(a, q, c)).join('')}`).join('')}</div>`;
+  const li = (a, b, s) => `<div class="pll"><span>${esc(a)}${s ? ` <small>${esc(s)}</small>` : ''}</span><b>${esc(b)}</b></div>`, n = v => `<td class="${v < 0 ? 'neg' : v ? '' : 'z'}">${N(v)}</td>`;
+  const ped = p => `<div class="card pc"><div class="pc-h"><b>${esc(p.c)}</b><span>${esc([p.f !== P.fecha ? fechaTxt(p.f) : '', horaTxt(p.h)].filter(Boolean).join(' · '))}</span></div>
+    <div class="pc-s pc-o"><div class="pc-t"><span>Hornear</span><span>${esc(p.tot)}</span></div><div class="pc-f">${p.b.map(([a, q]) => `<div><b>${q}</b><span>${esc(a)}</span></div>`).join('')}</div></div>
+    ${p.r.length ? `<div class="pc-s pc-r"><div class="pc-t"><span>Rellenos</span></div>${p.r.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}</div>` : ''}
+    <div class="pc-s"><div class="pc-t"><span>Detalle</span></div>${p.d.map(([k, L]) => `${p.d.length > 1 ? `<div class="pc-q">${esc(k || p.c)}</div>` : ''}${L.map(([a, q, c]) => `<div class="pc-l"><b>${q}</b><span>${esc(a)}${c ? ` <small>${esc(c)}</small>` : ''}</span></div>`).join('')}`).join('')}${p.n.length ? `<div class="pnota">${ic('nota')}<span>${p.n.map(esc).join('<br>')}</span></div>` : ''}</div></div>`;
   return `${top('Plan del día')}<div class="body">${vol}<div class="pld">${esc(P.dia)}</div>
-    <div class="card"><table class="plt"><thead><tr><th>Concha</th><th>Pedidos</th><th class="hn">${P.hecho ? 'Horneado' : 'Hornear'}</th><th>Venta</th></tr></thead><tbody>${P.filas.map(r => `<tr><td>${esc(r[0])}${r[4] ? `<small>${esc(r[4])}</small>` : ''}</td>${n(r[1])}${n(r[2]).replace('class="', 'class="hn ')}${n(r[3])}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${num(P.tot[0])}</td><td class="hn">${num(P.tot[1])}</td><td>${num(P.tot[2])}</td></tr></tfoot></table></div>
-    <button class="plwa" data-a="planEnv">${WA}Enviar a producción</button>
-    ${P.rell.length ? `<div class="card"><div class="plt1">Rellenos del día</div>${P.rell.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}</div>` : ''}
+    <div class="card"><table class="plt"><thead><tr><th>Concha</th><th>Pedidos</th><th class="hn">${P.hecho ? 'Horneado' : 'Hornear'}</th><th>Venta</th></tr></thead><tbody>${P.filas.map(r => `<tr><td>${esc(r[0])}${r[5] ? '<small>paquetes</small>' : r[6] < 1 && r[2] ? `<small>${r[2]} = ${Math.ceil(r[2] * r[6])} piezas</small>` : ''}</td>${n(r[1])}${P.hecho ? n(r[2]).replace('class="', 'class="hn ') : `<td class="hn"><span class="plq2"><button data-a="planQ" data-id="${esc(r[4])}" data-v="-1" aria-label="Menos ${esc(r[0])}">−</button><b>${N(r[2])}</b><button data-a="planQ" data-id="${esc(r[4])}" data-v="1" aria-label="Más ${esc(r[0])}">+</button></span></td>`}${n(r[3])}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${planSum(P.filas, 1)}</td><td class="hn">${planSum(P.filas, 2)}</td><td>${planSum(P.filas, 3)}</td></tr></tfoot></table></div>
+    ${P.rell.length ? `<div class="card"><div class="plt1">Rellenos para los pedidos</div>${P.rell.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}</div>` : ''}
     <div class="plt1 fu">Pedidos por cliente</div>${P.peds.length ? P.peds.map(ped).join('') : '<div class="vacio">No hay pedidos confirmados.</div>'}
     ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}</div>`; }
 function vPedMenu() { const p = pedidos().find(x => x.id === ST.pmenu); if (!p) return '';
@@ -1309,10 +1321,8 @@ const A = {
   dia: el => { ST.dia = el.dataset.v; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   plan: () => { ST.planY = $('.body') ? $('.body').scrollTop : 0; ST.plan = true; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   planX: () => { ST.plan = false; pinta(); if ($('.body')) $('.body').scrollTop = ST.planY || 0; },
-  planEnv: () => { const P = ST.foto && ST.foto.plan; if (!P || !P.txt) return toast('No hay nada que enviar');
-    const d = String(((ST.foto.prod || {}).wa) || '').replace(/\D/g, ''), n = d.length >= 10 ? '52' + d.slice(-10) : '';
-    try { navigator.clipboard && navigator.clipboard.writeText(P.txt); } catch (e) {}
-    location.href = `https://wa.me/${n}?text=${encodeURIComponent(P.txt)}`; },
+  planQ: el => { const P = planDe(), id = el.dataset.id, f = P && P.filas.find(r => r[4] === id); if (!f || P.hecho) return; const paso = f[6] < 1 ? 6 : 1, v = Math.min(999, Math.max(0, f[2] + N(el.dataset.v) * paso));
+    if (!ST.planQ || ST.planQ.meta !== P.fecha) ST.planQ = { meta: P.fecha, q: {} }; ST.planQ.q[id] = v; LS.set('planQ', ST.planQ); pinta(); clearTimeout(planManda.t); planManda.t = setTimeout(planManda, 1200); },
   vista: el => { ST.plan = false; ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = false; ST.cancelId = ''; ST.peVen = false; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   sinc: () => { ST.sinc = true; pinta(); },
@@ -1518,7 +1528,7 @@ setInterval(() => { if (!document.hidden) sync(); }, 20000);
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__CEL = { ST, sync, pinta };
-temaPon(); pinta(); sync();
+temaPon(); planManda(); pinta(); sync();
 })();
 </script>
 </body>
