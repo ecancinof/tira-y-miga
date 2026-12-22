@@ -173,6 +173,8 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .k.ku{border-color:var(--c-util)}.k.ku .v{color:var(--c-util)}.k.kv{border-color:var(--ac)}.k.kv .v{color:var(--ac)}
 .up{color:var(--good);font-weight:700}.dn{color:var(--bad);font-weight:700}
 .cc{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:10px}
+.gsc{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}.gsc polyline,.gsc line,.gsc text,.gsc .gband{pointer-events:none}.gsc .gband{fill:var(--ink);opacity:0}.gsc.on .gband{opacity:.13}
+.gtip{position:fixed;left:0;top:0;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 13px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;line-height:1.3}.gtip b{display:block;font-size:17px}.gtip span{font-size:14px;font-weight:600}
 .cc h3{margin:0 0 8px;font-size:16px}.ley{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mu);margin-top:6px}.ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .hb{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}.hb .hbt{height:12px;background:var(--s2);border-radius:6px;overflow:hidden}.hb .fi{display:block;height:100%;border-radius:6px}.hb b{font-size:14px;white-space:nowrap}
 .rg{display:flex;align-items:center;gap:8px;margin:-2px 0 10px}.rg input{flex:1;min-width:0;padding:8px 8px;border:1px solid var(--line);border-radius:10px;background:var(--s);color:var(--ink);font:inherit;font-size:16px;font-weight:600}.rg span{color:var(--mu);font-size:14px}.vl.vtap{position:relative;padding-right:20px;cursor:pointer}.vtap .chev{position:absolute;right:0;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:var(--mu)}.vl small.its{display:block;white-space:normal;margin-top:2px}.cc h3 small{font-size:12px;font-weight:500}.pes{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}.pes span{display:block;height:100%}
@@ -990,13 +992,38 @@ function delta(a, b, pts, suf = 'vs anterior') {
   if (!b) return a ? `<span class="up">▲</span> ${suf} no hubo` : '';
   const d = a / b - 1; return `<span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(0)}%</span> ${suf}`;
 }
+// v80: recorrer la gráfica con el dedo: vibra al cambiar de barra, muestra la fecha flotando y al soltar entra al detalle.
+// De arriba a abajo la pantalla se sigue desplazando; si sueltas lejos de la gráfica no entra a nada.
+const GS = { on: false, svg: null, i: -1, dat: [], geo: null, id: null, x0: 0, y0: 0, t: 0, pend: false, traga: 0 };
+function gsTip() { let t = document.querySelector('.gtip'); if (!t) { t = document.createElement('div'); t.className = 'gtip'; t.setAttribute('role', 'status'); document.body.appendChild(t); } return t; }
+function gsFin() { clearTimeout(GS.t); GS.t = 0; const era = GS.on; if (GS.svg) GS.svg.classList.remove('on'); const t = document.querySelector('.gtip'); if (t) t.remove(); GS.on = false; GS.svg = null; GS.id = null; GS.i = -1; const p = GS.pend; GS.pend = false; return era && p; }
+function gsFuera(y) { const r = GS.svg.getBoundingClientRect(); return y < r.top - 70 || y > r.bottom + 70; }
+function gsVer(x, y) { const G = GS.geo, r = GS.svg.getBoundingClientRect(); if (!G || !r.width) return;
+  if (gsFuera(y)) { GS.svg.classList.remove('on'); const t = document.querySelector('.gtip'); if (t) t.remove(); GS.i = -1; return; }
+  const i = Math.max(0, Math.min(G.n - 1, Math.floor(((x - r.left) / r.width * G.W - G.pl) / G.bw))); if (i === GS.i) return;
+  GS.i = i; const d = GS.dat[i]; if (!d) return; try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  GS.svg.classList.add('on'); GS.svg.querySelector('.gband').setAttribute('x', G.pl + i * G.bw);
+  const t = gsTip(); t.innerHTML = `<b>${esc(d.t)}</b><span>${esc(d.d)}</span>`;
+  const cx = r.left + (G.pl + (i + .5) * G.bw) / G.W * r.width, w = t.offsetWidth, h = t.offsetHeight;
+  t.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)))}px,${Math.round(Math.max(8, r.top - h - 6))}px)`; }
+document.addEventListener('pointerdown', ev => { if (GS.id != null) return; const g = ev.target.closest && ev.target.closest('.gsc'); if (!g || (ev.button && ev.button > 0)) return;
+  GS.svg = g; GS.id = ev.pointerId; GS.x0 = ev.clientX; GS.y0 = ev.clientY; GS.i = -1; const x = ev.clientX, y = ev.clientY; GS.t = setTimeout(() => { GS.t = 0; if (GS.svg) { GS.on = true; gsVer(x, y); } }, 160); }, { passive: true });
+document.addEventListener('pointermove', ev => { if (ev.pointerId !== GS.id || !GS.svg) return;
+  if (!GS.on) { const dx = Math.abs(ev.clientX - GS.x0), dy = Math.abs(ev.clientY - GS.y0); if (dx < 6 || dx < dy) return; clearTimeout(GS.t); GS.t = 0; GS.on = true; }
+  gsVer(ev.clientX, ev.clientY); }, { passive: true });
+document.addEventListener('pointerup', ev => { if (ev.pointerId !== GS.id) return; const on = GS.on, d = on && GS.i >= 0 && !gsFuera(ev.clientY) ? GS.dat[GS.i] : null, rep = gsFin(); if (!on) return;
+  GS.traga = Date.now(); if (d && d.tap) A.vdia({ dataset: { a1: d.tap[0], b1: d.tap[1] } }); else if (rep) pinta(); });
+document.addEventListener('pointercancel', ev => { if (ev.pointerId === GS.id && gsFin()) pinta(); });
+document.addEventListener('click', ev => { if (Date.now() - GS.traga < 350) { GS.traga = 0; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.gsc')) ev.preventDefault(); });
+document.addEventListener('touchmove', ev => { if (GS.on) ev.stopPropagation(); }, { capture: true, passive: true });
 function grafica(serie, porHora, hastaH) {
   const W = 340, H = 170, pl = 34, pb = 20, pt = 8, n = serie.length || 1, bw = (W - pl - 4) / n;
   const tot = x => CAN.reduce((a, [k]) => a + N(x[k]), 0) + Object.keys(x).filter(k => !['l', 'f', 'k', 'tap', 'util', ...CAN.map(c => c[0])].includes(k)).reduce((a, k) => a + N(x[k]), 0);
   const mx = Math.max(1, ...serie.map(tot), ...serie.map(x => N(x.util)));
   const st = (() => { const r = mx / 3, p = Math.pow(10, Math.floor(Math.log10(r))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; })(), top = Math.ceil(mx / st) * st;
   const y = v => pt + (H - pt - pb) * (1 - v / top);
-  let g = ''; for (let v = 0; v <= top + 1e-9; v += st) g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 5}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--mu)">${v >= 1000 ? (v / 1000) + 'k' : v}</text>`;
+  let g = `<rect class="gband" x="${pl}" y="0" width="${bw}" height="${H - pb}" rx="4"/>`; for (let v = 0; v <= top + 1e-9; v += st) g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 5}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--mu)">${v >= 1000 ? (v / 1000) + 'k' : v}</text>`;
   const largo = Math.max(1, ...serie.map(x => String(x.l).length)), cada = Math.max(n > 16 ? Math.ceil(n / 8) : 1, Math.ceil((largo * 5.6 + 4) / bw));
   serie.forEach((x, i) => { let acc = 0; const x0 = pl + i * bw + bw * 0.15, w = bw * 0.7;
     CAN.forEach(([k, col]) => { const v = N(x[k]); if (!v) return; g += `<rect x="${x0}" y="${y(acc + v)}" width="${w}" height="${y(acc) - y(acc + v)}" fill="${col}" rx="1.5"/>`; acc += v; });
@@ -1004,7 +1031,12 @@ function grafica(serie, porHora, hastaH) {
   const hoyL = hoyMx(), fut = x => (x.f && x.f > hoyL) || (hastaH != null && x.k > hastaH) || (x.f === hoyL && !tot(x)), pts = serie.map((x, i) => fut(x) ? null : `${pl + i * bw + bw / 2},${y(N(x.util))}`).filter(Boolean).join(' ');
   serie.forEach((x, i) => { if (x.tap) g += `<rect x="${pl + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-a="vdia" data-a1="${esc(x.tap[0])}" data-b1="${esc(x.tap[1])}"/>`; });
   g += `<polyline points="${pts}" fill="none" stroke="var(--c-util)" stroke-width="2.2" stroke-linejoin="round"/>` + serie.map((x, i) => N(x.util) ? `<circle cx="${pl + i * bw + bw / 2}" cy="${y(N(x.util))}" r="2.6" fill="var(--c-util)" pointer-events="none"/>` : '').join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Venta ${porHora ? 'por hora' : 'por día'}">${g}</svg>
+  // v80: datos de cada barra para recorrerlas con el dedo
+  GS.dat = serie.map(x => { const v = tot(x), f = x.f || (x.tap && x.tap[0]) || '';
+    return { t: porHora ? (x.k != null && x.k !== '' ? horaTxt(String(x.k).padStart(2, '0') + ':00') : String(x.l)) : x.tap && x.tap[0] !== x.tap[1] ? `${fechaC(x.tap[0])} al ${fechaC(x.tap[1])}` : f ? `${DIAS_LG[new Date(f + 'T12:00:00').getDay()]} ${fechaC(f)}` : String(x.l),
+      d: (f && f > hoyL) || (hastaH != null && x.k > hastaH) ? 'Aún no llega' : v ? `${money0(v)} · utilidad ${money0(x.util)}` : 'Sin ventas', tap: x.tap && !(f > hoyL) ? x.tap : null }; });
+  GS.geo = { W, pl, bw, n };
+  return `<svg class="gsc" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Venta ${porHora ? 'por hora' : 'por día'}">${g}</svg>
     <div class="ley">${CAN.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--c-util);height:3px;vertical-align:3px"></i>Utilidad</span></div>`;
 }
 function vVentasV1() {
@@ -1116,7 +1148,7 @@ function vVentas() { if (ST.corte) return vCorte(); if (ST.gx) return vGasto(); 
     ${rango || nota ? `<div class="muted" style="margin:-2px 2px 8px;font-weight:600">${esc([rango, nota].filter(Boolean).join(' · '))}</div>` : ''}
     ${kpis}
     ${per === 'hoy' && !ST.vdia ? `<div class="cbts"><button class="btn cbtn" data-a="corte">${ic('candado')}${LS.get('cortes', {})[h] ? 'Corte del día ✓' : 'Corte del día'}</button><button class="btn cbtn" data-a="gasto">${ic('recibo')}Gasto o compra</button></div>` : ''}
-    <div class="cc"><h3>${uno ? 'Por hora' : n <= 62 ? 'Día por día' : 'Semana por semana'}${uno ? '' : ` <small class="muted">toca ${n <= 62 ? 'un día' : 'una semana'} para ver su detalle</small>`}</h3>${grafica(serie, uno, uno && a1 === h ? Math.floor(ahoraMin() / 60) : null)}${sinH.length ? `<div class="muted" style="margin-top:6px;font-size:13px">Sin hora (se ${sinH.length === 1 ? 'registró' : 'registraron'} otro día): ${sinH.length} ${sinH.length === 1 ? 'venta' : 'ventas'} · ${money0(sinH.reduce((a, v) => a + N(v[6]), 0))}. No ${sinH.length === 1 ? 'aparece' : 'aparecen'} en la gráfica.</div>` : ''}</div>
+    <div class="cc"><h3>${uno ? 'Por hora' : n <= 62 ? 'Día por día' : 'Semana por semana'}${uno ? '' : ` <small class="muted">desliza o toca para ver ${n <= 62 ? 'el día' : 'la semana'}</small>`}</h3>${grafica(serie, uno, uno && a1 === h ? Math.floor(ahoraMin() / 60) : null)}${sinH.length ? `<div class="muted" style="margin-top:6px;font-size:13px">Sin hora (se ${sinH.length === 1 ? 'registró' : 'registraron'} otro día): ${sinH.length} ${sinH.length === 1 ? 'venta' : 'ventas'} · ${money0(sinH.reduce((a, v) => a + N(v[6]), 0))}. No ${sinH.length === 1 ? 'aparece' : 'aparecen'} en la gráfica.</div>` : ''}</div>
     <div class="cc"><h3>Por canal</h3>${canales}</div>
     ${peso}
     ${topV.length ? `<div class="cc"><h3>Más vendidos</h3>${topV.map(t => `<div class="hb"><span style="line-height:1.2;overflow-wrap:anywhere">${esc(t.n)}</span><span class="hbt"><span class="fi" style="width:${t.pz / mxT * 100}%;background:var(--ac)"></span></span><b>${t.pz} pz</b></div>`).join('')}</div>` : ''}
@@ -1214,7 +1246,7 @@ const holdIr = a => { holdCierra(); if (a === 'masa') abrirMasa(); };
 document.addEventListener('click', ev => { const b = ev.target.closest('button,[data-a],a'); if (b && !b.disabled && !b.classList.contains('ov')) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }, true);
 document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); return; } if (document.querySelector('.hm') && !(A.holdHecho && Date.now() - A.holdHecho < 1500)) holdCierra(); }, true);
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
-function pinta() { if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
+function pinta() { if (GS.on) { GS.pend = true; return; } /* no redibujar mientras el dedo recorre la gráfica */ if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
   const ovAntes = !!document.querySelector('.ov'), foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
   $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
   // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
