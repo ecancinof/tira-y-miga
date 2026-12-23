@@ -325,6 +325,10 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 @media (prefers-reduced-motion:reduce){.qcop.cop{animation:none}}
 /* v73: herramientas en azul como la app de Windows (--edit = azul Uber); teléfono en cápsula (acción) */
 :root{--az:var(--c-uber)}
+.k.ku{border-color:var(--g-dir)}.k.ku .v{color:var(--g-dir)}
+:root{--g-dir:#5E8C00;--g-uber:#006699;--g-didi:#FF8F40}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--g-dir:#A3D93B;--g-uber:#38A8E0}}
+:root[data-tema=oscuro]{--g-dir:#A3D93B;--g-uber:#38A8E0}
 .btn.cbtn,.acts .ed,.big button:not(.on):not([data-a=pecuando]),.ab button{background:color-mix(in srgb,var(--az) 10%,var(--s));border:1.5px solid color-mix(in srgb,var(--az) 60%,transparent);color:var(--az);--ic:var(--az)!important}
 .btn.cbtn:active,.acts .ed:active,.big button:not(.on):not([data-a=pecuando]):active,.ab button:active{background:var(--az);border-color:var(--az);color:var(--s);--ic:var(--s)!important;filter:none}
 .dat a{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 10px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--az) 60%,transparent);background:color-mix(in srgb,var(--az) 10%,var(--s));color:var(--az)!important;font-weight:700}
@@ -1149,7 +1153,8 @@ function recFiltra() { const q = (ST.recQ || '').trim().toLowerCase(); let hay =
   document.querySelectorAll('.rc-g').forEach(sec => { let n = 0; sec.querySelectorAll('.rc-c').forEach(c => { const ok = !q || c.dataset.q.includes(q); c.hidden = !ok; if (ok) n++; }); sec.hidden = !n; hay += n; const k = sec.querySelector('h3 small'); if (k) k.textContent = n; });
   const nd = document.querySelector('.rc-nada'); if (nd) nd.hidden = !!hay; }
 // ---------- Ventas (como el Panel de la compu) ----------
-const CAN = [['Directo', 'var(--c-dir)'], ['Uber', 'var(--c-uber)'], ['DiDi', 'var(--c-didi)']];
+const CAN = [['Directo', 'var(--g-dir)'], ['Uber', 'var(--g-uber)'], ['DiDi', 'var(--g-didi)']]; // v89: mismos colores que la gráfica del Panel de Windows
+const canTx = c => c === 'DiDi' ? 'var(--warn)' : canCol(c);
 const canCol = c => (CAN.find(([k]) => k === c) || [0, 'var(--sol)'])[1];
 const money0 = v => '$' + Math.round(N(v)).toLocaleString('es-MX');
 function delta(a, b, pts, suf = 'vs anterior') {
@@ -1196,14 +1201,14 @@ function grafica(serie, porHora, hastaH) {
     if (i % cada === 0 ? n - 1 - i >= cada * .75 || i === n - 1 : i === n - 1) g += `<text x="${x0 + w / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--mu)">${esc(x.l)}</text>`; });
   const hoyL = hoyMx(), fut = x => (x.f && x.f > hoyL) || (hastaH != null && x.k > hastaH) || (x.f === hoyL && !tot(x)), pts = serie.map((x, i) => fut(x) ? null : `${pl + i * bw + bw / 2},${y(N(x.util))}`).filter(Boolean).join(' ');
   serie.forEach((x, i) => { if (x.tap) g += `<rect x="${pl + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-a="vdia" data-a1="${esc(x.tap[0])}" data-b1="${esc(x.tap[1])}"/>`; });
-  g += `<polyline points="${pts}" fill="none" stroke="var(--c-util)" stroke-width="2.2" stroke-linejoin="round"/>` + serie.map((x, i) => N(x.util) ? `<circle cx="${pl + i * bw + bw / 2}" cy="${y(N(x.util))}" r="2.6" fill="var(--c-util)" pointer-events="none"/>` : '').join('');
+  g += `<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>` + serie.map((x, i) => N(x.util) ? `<circle cx="${pl + i * bw + bw / 2}" cy="${y(N(x.util))}" r="2.6" fill="var(--ink)" pointer-events="none"/>` : '').join('');
   // v80: datos de cada barra para recorrerlas con el dedo
   GS.dat = serie.map(x => { const v = tot(x), f = x.f || (x.tap && x.tap[0]) || '';
     return { t: porHora ? (x.k != null && x.k !== '' ? horaTxt(String(x.k).padStart(2, '0') + ':00') : String(x.l)) : x.tap && x.tap[0] !== x.tap[1] ? `${fechaC(x.tap[0])} al ${fechaC(x.tap[1])}` : f ? `${DIAS_LG[new Date(f + 'T12:00:00').getDay()]} ${fechaC(f)}` : String(x.l),
       d: (f && f > hoyL) || (hastaH != null && x.k > hastaH) ? 'Aún no llega' : v ? `${money0(v)} · utilidad ${money0(x.util)}` : 'Sin ventas', tap: x.tap && !(f > hoyL) ? x.tap : null }; });
   GS.geo = { W, pl, bw, n };
   return `<svg class="gsc" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Venta ${porHora ? 'por hora' : 'por día'}">${g}</svg>
-    <div class="ley">${CAN.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--c-util);height:3px;vertical-align:3px"></i>Utilidad</span></div>`;
+    <div class="ley">${CAN.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>Utilidad</span></div>`;
 }
 function vVentasV1() {
   const st = ST.foto && ST.foto.stats, P = { dia: 'Día', semana: 'Semana', mes: 'Mes' }, per = ST.per === 'hoy' ? 'dia' : P[ST.per] ? ST.per : 'dia';
@@ -1220,7 +1225,7 @@ function vVentasV1() {
   const lista = a.venta + a.promo, partes = [['Costo de producción', a.costo, 'var(--mu)'], ['Comisiones de apps', a.com, 'var(--bad)'], ['Retenciones ISR/IVA', a.ret, 'color-mix(in srgb,var(--bad) 50%,var(--s))'], ['Promociones (tu parte)', a.promo, 'var(--sol)'], ['Te queda', a.util, 'var(--c-util)']].filter(p => p[1] > 0.5);
   const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([n, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${n}</span><b>${n === 'Te queda' ? '' : '−'}${money0(v)} <small class="muted">${Math.round(v / lista * 100)}%</small></b></div>`).join('')}</div>` : '';
   const vlista = per === 'dia'
-    ? x.lista.map(v => `<div class="vl"><div class="a"><div><b>${esc(v.h)}</b> · ${esc(v.cli || 'Cliente')}${v.cel ? ' 📱' : ''}</div><small><span style="color:${canCol(v.c)};font-weight:700">${esc(v.c)}</span> · ${v.pz} pz · ${esc(v.pago)}</small></div><div class="b"><b>${money(v.venta)}</b><br><small>util. ${money0(v.util)}</small></div></div>`).join('')
+    ? x.lista.map(v => `<div class="vl"><div class="a"><div><b>${esc(v.h)}</b> · ${esc(v.cli || 'Cliente')}${v.cel ? ' 📱' : ''}</div><small><span style="color:${canTx(v.c)};font-weight:700">${esc(v.c)}</span> · ${v.pz} pz · ${esc(v.pago)}</small></div><div class="b"><b>${money(v.venta)}</b><br><small>util. ${money0(v.util)}</small></div></div>`).join('')
     : x.lista.map(v => `<div class="vl"><div class="a"><div><b>${esc(fechaTxt(v.f))}</b></div><small>${v.ped} ${v.ped === 1 ? 'pedido' : 'pedidos'} · ${v.pz} pz</small></div><div class="b"><b>${money0(v.venta)}</b><br><small>util. ${money0(v.util)}</small></div></div>`).join('');
   return `${top('Ventas')}<div class="body">${chips}
     <div class="muted" style="margin:-2px 2px 8px;font-weight:600">${esc(rango)}${pendN ? ` · faltan ${pendN} del celular por pasar a la compu` : ''}</div>
@@ -1271,12 +1276,12 @@ function vtPeriodo() { const h = hoyMx(), V = VT(), per = ST.per, m = ahoraMin()
     return { a, b, pa: masDias(a, -n), pb, corte: vivo ? m : null, suf: n === 1 ? (vivo ? 'vs ayer a esta hora' : 'vs día anterior') : 'vs semana anterior' }; }
   if (per === 'ayer') { const a = masDias(h, -1); return { a, b: a, pa: masDias(a, -1), pb: masDias(a, -1), suf: 'vs anteayer' }; }
   if (per === 'semana') { const a = lunes(h), pa = masDias(a, -7); return { a, b: masDias(a, 6), pa, pb: masDias(pa, difDias(a, h)), corte: m, suf: 'vs semana pasada' }; }
-  if (per === 'mes') { const a = h.slice(0, 8) + '01', pa = mesAnt(h), fa = masDias(a, -1), pb = masDias(pa, difDias(a, h)) > fa ? fa : masDias(pa, difDias(a, h)); return { a, b: finMes(h), pa, pb, corte: pb === masDias(pa, difDias(a, h)) ? m : null, suf: 'vs mes pasado' }; }
+  if (per === 'mes') { const a = h.slice(0, 8) + '01', pa = mesAnt(h), fa = masDias(a, -1), pb = masDias(pa, difDias(a, h)) > fa ? fa : masDias(pa, difDias(a, h)); return { a, b: finMes(h), pa, pb, corte: pb === masDias(pa, difDias(a, h)) ? m : null, suf: 'vs ' + MES_L[N(pa.slice(5, 7)) - 1].slice(0, 3) }; }
   if (per === 'rango') { const r = ST.rg || {}; let a = /^\d{4}-\d{2}-\d{2}$/.test(r.a || '') ? r.a : masDias(h, -6), b = /^\d{4}-\d{2}-\d{2}$/.test(r.b || '') ? r.b : h; if (b < a) [a, b] = [b, a]; if (b > h) b = h;
     const n = difDias(a, b) + 1; return { a, b, pa: masDias(a, -n), pb: masDias(a, -1), corte: b >= h ? m : null, suf: 'vs periodo anterior' }; }
   return { a: h, b: h, pa: masDias(h, -1), pb: masDias(h, -1), corte: m, suf: 'vs ayer a esta hora' }; }
 function vtSel(a, b, corte) { const V = VT(); return V ? V.ven.filter(v => v[0] >= a && v[0] <= b && (corte == null || v[0] < b || (v[1] >= 0 && v[1] <= corte))) : []; }
-function vtKp(vs) { const o = { venta: 0, util: 0, dep: 0, costo: 0, com: 0, ret: 0, promo: 0, pz: 0, ped: vs.length }; vs.forEach(v => { o.venta += N(v[6]); o.util += N(v[7]); o.dep += N(v[8]); o.costo += N(v[9]); o.com += N(v[10]); o.ret += N(v[11]); o.promo += N(v[12]); o.pz += N(v[13]); }); return o; }
+function vtKp(vs) { const o = { venta: 0, util: 0, dep: 0, efe: 0, costo: 0, com: 0, ret: 0, promo: 0, pz: 0, ped: vs.length }; vs.forEach(v => { o.venta += N(v[6]); o.util += N(v[7]); if (v[3] === 'Directo' && v[4] === 'Efectivo') o.efe += N(v[8]); else { o.dep += N(v[8]); if (v[3] !== 'Directo') { const e = N(v[6]) - N(v[10]) - N(v[11]) - N(v[8]); if (e > 0.05) o.efe += e; } } o.costo += N(v[9]); o.com += N(v[10]); o.ret += N(v[11]); o.promo += N(v[12]); o.pz += N(v[13]); }); return o; }
 function vVentas() { if (ST.corte) return vCorte(); if (ST.gx) return vGasto(); const V = VT();
   if (!V) { if (['ayer', 'rango'].includes(ST.per) || ST.vdia) { ST.vdia = null; ST.per = 'hoy'; } return vVentasV1().replace('<div class="chips">', '<div class="chips">'); }
   const h = hoyMx(), per = ['hoy', 'ayer', 'semana', 'mes', 'rango'].includes(ST.per) ? ST.per : 'hoy', P = vtPeriodo(), a1 = P.a, b1 = P.b, uno = a1 === b1, viejo = V.hoy && V.hoy < h;
@@ -1289,7 +1294,7 @@ function vVentas() { if (ST.corte) return vCorte(); if (ST.gx) return vGasto(); 
   const rango = ST.vdia ? '' : uno ? (fechaTxt(a1) === 'Hoy' || fechaTxt(a1) === 'Ayer' ? `${fechaTxt(a1)} · ${fechaC(a1)}` : fechaTxt(a1)) : per === 'mes' ? `${MES_L[N(a1.slice(5, 7)) - 1]} ${a1.slice(0, 4)}` : `${fechaC(a1)} al ${fechaC(b1)}`;
   const pendN = cur.filter(v => v[15]).length;
   const kp = (cls, l, v, d) => `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-  const kpis = `<div class="kg">${kp('ku', 'Utilidad', money0(x.util), dl(x.util, y0.util))}${kp('kv', 'Venta neta', money0(x.venta), dl(x.venta, y0.venta))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null || mgA == null ? '' : dl(mg, mgA, true))}${kp('', 'Depósitos', money0(x.dep), dl(x.dep, y0.dep))}${kp('', 'Piezas', x.pz, dl(x.pz, y0.pz))}${kp('', 'Pedidos', x.ped, x.ped ? 'Ticket prom. ' + money0(x.venta / x.ped) : '')}</div>`;
+  const kpis = `<div class="kg">${kp('kv', 'Venta neta', money0(x.venta), dl(x.venta, y0.venta))}${kp('ku', 'Utilidad', money0(x.util), dl(x.util, y0.util))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null || mgA == null ? '' : dl(mg, mgA, true))}${kp('', 'Depósitos', money0(x.dep), x.efe > 0.5 ? `+ ${money0(x.efe)} en efectivo` : dl(x.dep, y0.dep))}${kp('', 'Pedidos', x.ped, x.ped ? 'Ticket prom. ' + money0(x.venta / x.ped) : '')}${kp('', 'Piezas', x.pz, dl(x.pz, y0.pz))}</div>`;
   // gráfica: por hora (un día), por día (hasta 62 días) o por semana
   const n = difDias(a1, b1) + 1, cub = [];
   if (uno) { const hs = cur.map(v => Math.floor(N(v[1]) / 60)).filter(q => q >= 0); for (let q = Math.min(10, ...hs); q <= Math.max(21, ...hs); q++) cub.push({ l: String(q), k: q, f: '', m: v => Math.floor(N(v[1]) / 60) === q }); }
@@ -1302,11 +1307,11 @@ function vVentas() { if (ST.corte) return vCorte(); if (ST.gx) return vGasto(); 
   const canales = canL.length ? canL.map(c => `<div class="hb"><span>${esc(c.c)} <small class="muted">${c.ped}</small></span><span class="hbt"><span class="fi" style="width:${c.venta / mxC * 100}%;background:${canCol(c.c)}"></span></span><b>${money0(c.venta)}</b></div>`).join('') : '<div class="muted">Sin ventas</div>';
   const nom = V.nom || [], pr = {}; cur.forEach(v => (v[14] || []).forEach(([i, q]) => { pr[i] = (pr[i] || 0) + N(q); }));
   const topV = Object.entries(pr).map(([i, q]) => ({ n: nom[i] || '?', pz: q })).sort((p, q) => q.pz - p.pz).slice(0, uno ? 20 : 8), mxT = Math.max(1, ...topV.map(t => t.pz));
-  const lista = x.venta + x.promo, partes = [['Costo de producción', x.costo, 'var(--mu)'], ['Comisiones de apps', x.com, 'var(--bad)'], ['Retenciones ISR/IVA', x.ret, 'color-mix(in srgb,var(--bad) 50%,var(--s))'], ['Promociones (tu parte)', x.promo, 'var(--sol)'], ['Te queda', x.util, 'var(--c-util)']].filter(p => p[1] > 0.5);
-  const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([nn, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${nn}</span><b>${nn === 'Te queda' ? '' : '−'}${money0(v)} <small class="muted">${Math.round(v / lista * 100)}%</small></b></div>`).join('')}</div>` : '';
+  const lista = x.venta + x.promo, partes = [['Promociones (tu parte)', x.promo, 'repeating-linear-gradient(45deg,var(--g-uber) 0 3px,var(--s) 3px 6px)'], ['Costo de producción', x.costo, 'var(--mu)'], ['Comisiones de apps', x.com, 'var(--bad)'], ['Retenciones ISR/IVA', x.ret, 'color-mix(in srgb,var(--bad) 50%,var(--s))'], ['Te queda', x.util, 'var(--g-dir)']].filter(p => p[1] > 0.5);
+  const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([nn, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${nn}</span><b>${nn === 'Te queda' ? '' : '−'}${money0(v)}${nn.startsWith('Promo') ? '' : ` <small class="muted">${Math.round(v / (x.venta || 1) * 100)}%</small>`}</b></div>`).join('')}</div>` : '';
   const hh = m => m < 0 ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   let vlista;
-  if (uno) vlista = cur.slice().sort((p, q) => N(q[1]) - N(p[1])).map(v => `<div class="vl"><div class="a"><div>${N(v[1]) >= 0 ? `<b>${esc(hh(N(v[1])))}</b> · ` : ''}${esc(v[2] || 'Cliente')}${v[5] ? ' 📱' : ''}${v[15] ? ' ⏳' : ''}</div><small><span style="color:${canCol(v[3])};font-weight:700">${esc(v[3])}</span> · ${v[13]} pz · ${esc(v[4])}</small><small class="its">${esc((v[14] || []).map(([i, q]) => `${q} ${nom[i] || '?'}`).join(' · '))}</small></div><div class="b"><b>${money(v[6])}</b><br><small>util. ${money0(v[7])}</small></div></div>`).join('');
+  if (uno) vlista = cur.slice().sort((p, q) => N(q[1]) - N(p[1])).map(v => `<div class="vl"><div class="a"><div>${N(v[1]) >= 0 ? `<b>${esc(hh(N(v[1])))}</b> · ` : ''}${esc(v[2] || 'Cliente')}${v[5] ? ' 📱' : ''}${v[15] ? ' ⏳' : ''}</div><small><span style="color:${canTx(v[3])};font-weight:700">${esc(v[3])}</span> · ${v[13]} pz · ${esc(v[4])}</small><small class="its">${esc((v[14] || []).map(([i, q]) => `${q} ${nom[i] || '?'}`).join(' · '))}</small></div><div class="b"><b>${money(v[6])}</b><br><small>util. ${money0(v[7])}</small></div></div>`).join('');
   else { const dias = {}; cur.forEach(v => { const d = dias[v[0]] || (dias[v[0]] = { f: v[0], ped: 0, pz: 0, venta: 0, util: 0 }); d.ped++; d.pz += N(v[13]); d.venta += N(v[6]); d.util += N(v[7]); });
     vlista = Object.values(dias).sort((p, q) => q.f.localeCompare(p.f)).map(d => `<div class="vl vtap" data-a="vdia" data-a1="${d.f}" data-b1="${d.f}"><div class="a"><div><b>${esc(fechaTxt(d.f) === 'Hoy' || fechaTxt(d.f) === 'Ayer' ? fechaTxt(d.f) + ' · ' + fechaC(d.f) : fechaTxt(d.f))}</b></div><small>${d.ped} ${d.ped === 1 ? 'pedido' : 'pedidos'} · ${d.pz} pz</small></div><div class="b"><b>${money0(d.venta)}</b><br><small>util. ${money0(d.util)}</small></div><i class="chev">›</i></div>`).join(''); }
   const nota = [viejo ? `Ventas hasta el ${fechaC(V.hoy)} · abre la app de la compu para actualizar` : '', pendN ? `⏳ ${pendN} del celular aún sin pasar a la compu (montos estimados)` : '', a1 < (V.ini || '') ? `solo hay datos desde el ${fechaC(V.ini)}` : ''].filter(Boolean).join(' · ');
