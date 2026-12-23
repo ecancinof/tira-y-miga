@@ -462,6 +462,31 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .card.cmd .acts .tk.ok,.card.cmd .acts .tk:not(:disabled):active{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
 .card.cmd .acts .ed:active{background:var(--az)!important;border-color:var(--az)!important;color:var(--s)!important}
 .card.cmd .acts .cn:active{background:var(--bad)!important;border-color:var(--bad)!important;color:var(--s)!important}
+/* v88: una sola regla de botones. Sin presionar: blanco, borde suave y letra de su color · elegido, hecho o al tocar: sólido · acción principal: siempre sólida */
+:root{--ba:color-mix(in srgb,var(--ac) 45%,var(--s));--bz:color-mix(in srgb,var(--az) 45%,var(--s));--br:color-mix(in srgb,var(--bad) 45%,var(--s));--bw:color-mix(in srgb,var(--wa) 45%,var(--s));--bn:color-mix(in srgb,var(--ink) 30%,var(--s))}
+/* elección */
+#app .sel button:not(.on),#app .chip:not(.on),#app .big button[data-a=pecuando]:not(.on),#app .pagos button,#app .cobro .pg button,#app .mot button:not(.on),#app .mz-ch button:not(.on),#app .pcu,#app .gx .ub,#app .com .ch button{background:var(--s);border:1px solid var(--ba);color:var(--ac)}
+#app .sel button.on,#app .chip.on,#app .big button[data-a=pecuando].on,#app .mot button.on,#app .mz-ch button.on{background:var(--ac);border:1px solid var(--ac);color:var(--aci)}
+#app .chip.add{border-style:dashed}#app .pcu{font-weight:700}#app .pcu>:first-child{color:var(--ink)}
+#app .modo,#app .mz-seg{border:1px solid var(--ba)}#app .modo button:not(.on),#app .mz-seg button:not(.on){background:var(--s);color:var(--ac)}#app .mz-seg button.on{background:var(--ac);color:var(--aci)}
+#app .sel button:active,#app .chip:not(.pch):active,#app .big button[data-a=pecuando]:active,#app .pagos button:active,#app .cobro .pg button:active,#app .mot button:active,#app .mz-ch button:active,#app .pcu:active,#app .pcu:active>:first-child,#app .gx .ub:active,#app .com .ch button:active,#app .modo button:active,#app .mz-seg button:active{background:var(--ac);color:var(--aci)}
+/* acción principal */
+#app .btn:not(.qcop):not(.cbtn):not([data-a=pmAgot]):not([data-a=gxLeer]),#app .ven .big button.on:not(.bad):not([data-a=pecuando]),#app .mz-cp{background:var(--ac);border:1px solid var(--ac);color:var(--aci)}
+#app .btn:not(.qcop):not(.cbtn):not([data-a=pmAgot]):not([data-a=gxLeer]):not(:disabled):active,#app .ven .big button.on:not(.bad):not([data-a=pecuando]):active,#app .mz-cp:active{filter:brightness(.85)}
+/* herramienta */
+#app .btn.cbtn,#app .ab button,#app .big button:not(.on):not([data-a=pecuando]),#app .btn[data-a=gxLeer]{background:var(--s)!important;border:1px solid var(--bz)!important;color:var(--az)!important}
+#app .btn.cbtn:active,#app .ab button:active,#app .big button:not(.on):not([data-a=pecuando]):active,#app .btn[data-a=gxLeer]:active{background:var(--az)!important;border-color:var(--az)!important;color:var(--s)!important}
+#app label[for^=gx-]{border-color:var(--bz)!important;color:var(--az)!important}#app label[for^=gx-]:active{background:var(--az)!important;color:var(--s)!important}
+/* peligro */
+#app .borr{background:var(--s)!important;border:1px solid var(--br)!important}#app .borr:active{background:var(--bad)!important;border-color:var(--bad)!important}
+/* WhatsApp */
+#app .qcop,#app .pfrm .cot{background:var(--s)!important;border:1px solid var(--bw)!important;color:var(--wa)!important}
+#app .qcop:not(:disabled):active,#app .qcop.cop,#app .pfrm .cot:active{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
+/* cantidad − y + */
+#app .ar .st button,#app .rc-st button,#app .mz-in>button,#app .plq2 button,#app .com .it button,#app .p .menos,#app button[data-a=gxPaq]{background:var(--s)!important;border:1px solid var(--ba)!important;color:var(--ac)!important}
+#app .ar .st button:active,#app .rc-st button:active,#app .mz-in>button:active,#app .plq2 button:active,#app .com .it button:active,#app .p .menos:active,#app button[data-a=gxPaq]:active{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--aci)!important}
+/* regresar */
+#app .atit button{background:var(--s);border:1px solid var(--bn);color:var(--ink)}#app .atit button:active{background:var(--ink);color:var(--s)}
 </style>
 </head>
 <body>
