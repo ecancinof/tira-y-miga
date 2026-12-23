@@ -450,6 +450,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 @media (max-width:390px){.cmd .dat{gap:4px}.cmd .dat .cta{gap:5px!important}.cmd .dat .cta a{width:32px!important;height:32px!important}.cmd .caps{gap:3px}.cmd .cap{padding:1px 6px;font-size:13px}}
 .card.cmd:has(.seg) .dom{display:block;background:var(--dom)!important;border:1px solid var(--domb);border-radius:10px;padding:9px 12px 10px!important;color:var(--ink)!important;font-size:16px;line-height:1.35}
 .card.cmd .dom b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-bottom:3px}.card.cmd .dom b .ic{margin:0;color:var(--ac)}.card.cmd a.dom:active{filter:brightness(.9)}
+.cmd .tpi{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:400;color:var(--ink);white-space:nowrap;margin-right:4px}.cmd .tpi svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* botones: fondo blanco y borde suave; sólidos al activarse o al presionar */
 .card.cmd .seg{margin-top:12px;border:1px solid color-mix(in srgb,var(--ac) 45%,var(--s))}
 .card.cmd .seg button{border-left:1px solid color-mix(in srgb,var(--ac) 45%,var(--s));font-size:14px;font-weight:600}.card.cmd .seg button:first-child{border-left:0}
@@ -658,7 +659,7 @@ const ICO = {
   tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/>',
   pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
   reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  moto: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l3-6h-4M14 11l1.5-4H18M15 11l3 6"/>',
+  moto: '<circle cx="6" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8.5 17.5h5l3.6-7.5M18.5 15L15.8 5.5H13M3 14.5c.3-2.3 1.7-3.500 4-3.500h4.500l2 6.500"/>',
   globo: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>',
   etiqueta: '<path d="M3.5 12.5V4.5h8l9 9-8 8-9-9Z"/><circle cx="8" cy="9" r="1.3"/>',
   candado: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
@@ -876,6 +877,7 @@ const FP_ICO = { ef: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle
 const fpTxt = p => { const f = typeof p.pag === 'string' ? p.pag : typeof p.pago === 'string' ? p.pago : '', k = !f ? 'nd' : /efect/i.test(f) ? 'ef' : /transf/i.test(f) ? 'tr' : /tarj/i.test(f) ? 'tj' : 'ot'; return `<small class="fpi fp-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${FP_ICO[k]}</svg>${esc(f || 'Pago sin definir')}</small>`; };
 const cuandoCap = f => { if (!f) return ''; const d = Math.round((Date.parse(f + 'T12:00:00Z') - Date.parse(hoyMx() + 'T12:00:00Z')) / 864e5); return d < 0 ? `<span class="cap atr">Atrasado</span>` : d === 0 ? '<span class="cap hoy">Hoy</span>' : d === 1 ? '<span class="cap man">Mañana</span>' : `<span class="cap dia">${d} días</span>`; };
 const fechaDia = f => { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; };
+const tipoIc = dom => `<span class="tpi"><svg viewBox="0 0 24 24" aria-hidden="true">${dom ? '<circle cx="6" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8.5 17.5h5l3.6-7.5M18.5 15L15.8 5.5H13M3 14.5c.3-2.3 1.7-3.500 4-3.500h4.500l2 6.500"/>' : '<path d="M5.500 8.500h13l1 11.500h-15zM8.800 11V7.200a3.200 3.200 0 0 1 6.400 0V11"/>'}</svg>${dom ? 'Envío' : 'Recoge'}</span>`;
 const tkYa = p => !!p.conf || LS.get('tkEnv', []).includes(p.id);
 function vPedidos() {
   const h = hoyMx(), m = masDias(h, 1), L = pedidos();
@@ -892,9 +894,9 @@ function vPedidos() {
     const paso = (k, t, on) => `<button class="${on ? 'on' : 'pend'}${ST.flash === p.id + ':' + k ? ' tap' : ''}" data-a="marca" data-id="${esc(p.id)}" data-k="${k}">${t}</button>`;
     const its = p.its || [], dir = canalDir().lista, sub = its.reduce((a, [id, q]) => { const x = prodDe(id); return a + (x ? N(x.precios[dir]) * N(q) : 0); }, 0), env = p.tipo === 'domicilio' ? N(p.envio) : 0;
     const cuadra = its.length > 0 && Math.abs(sub - N(p.dm) + env - N(p.total)) < 0.02; // los precios por renglón solo salen si suman el total
-    const tag2 = p.espera && !p.webB ? '<span class="tag t1">Pasando…</span>' : p.web && !p.conf ? '<span class="tag t3">Página web</span>' : '';
+    const tag2 = p.web && !p.conf ? '<span class="tag t3">Página web</span>' : '';
     return `<div class="card cmd"><div class="h"><span class="cn1">${esc(p.cliente || 'Cliente')}${p.web ? ic('globo') : ''}</span><span class="fh">${esc(fechaDia(p.entrega))}${p.hora ? ` <b>${horaTxt(p.hora)}${p.horaFin ? '–' + horaTxt(p.horaFin) : ''}</b>` : ''}</span></div>
-      <div class="dat"><span class="cta">${tel ? `<span class="num">${esc(p.tel)}</span><a class="cll" href="tel:${tel.slice(-10)}" aria-label="Llamar">${svg('tel')}</a>${wa ? `<a class="wac" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_OUT}</a>` : ''}` : ''}</span><span class="caps"><span class="cap">${p.tipo === 'domicilio' ? 'Envío' : 'Recoge'}</span>${cuandoCap(p.entrega)}</span></div>
+      <div class="dat"><span class="cta">${tel ? `<span class="num">${esc(p.tel)}</span><a class="cll" href="tel:${tel.slice(-10)}" aria-label="Llamar">${svg('tel')}</a>${wa ? `<a class="wac" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_OUT}</a>` : ''}` : ''}</span><span class="caps">${tipoIc(p.tipo === 'domicilio')}${cuandoCap(p.entrega)}</span></div>
       ${tag2 ? `<div class="tgs">${tag2}</div>` : ''}
       ${p.tipo === 'domicilio' && (p.dir || p.ubic) ? (mapa ? `<a class="dom" href="${esc(mapa)}" target="_blank" rel="noopener"><b>${ic('moto')}A domicilio</b><span>${esc(p.dir || 'Ubicación')}</span></a>` : `<div class="dom"><b>${ic('moto')}A domicilio</b><span>${esc(p.dir)}</span></div>`) : ''}
       ${notaCli(p) ? `<div class="pnota"><span>${esc(notaCli(p))}</span></div>` : ''}
