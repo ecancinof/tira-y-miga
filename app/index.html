@@ -485,8 +485,9 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 /* peligro */
 #app .borr{background:var(--s)!important;border:1px solid var(--br)!important}#app .borr:active{background:var(--bad)!important;border-color:var(--bad)!important}
 /* WhatsApp */
-#app .qcop,#app .pfrm .cot{background:var(--s)!important;border:1px solid var(--bw)!important;color:var(--wa)!important}
-#app .qcop:not(:disabled):active,#app .qcop.cop,#app .pfrm .cot:active{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
+.cotz button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0 0 10px;border-radius:12px;font:inherit;font-size:14px;font-weight:600}
+#app .cotz button,#app .qcop,#app .pfrm .cot{background:var(--s)!important;border:1px solid var(--bw)!important;color:var(--wa)!important}
+#app .qcop:not(:disabled):active,#app .qcop.cop,#app .pfrm .cot:active,#app .cotz button:active{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
 /* cantidad − y + */
 #app .ar .st button,#app .rc-st button,#app .mz-in>button,#app .plq2 button,#app .com .it button,#app .p .menos,#app button[data-a=gxPaq]{background:var(--s)!important;border:1px solid var(--ba)!important;color:var(--ac)!important}
 #app .ar .st button:active,#app .rc-st button:active,#app .mz-in>button:active,#app .plq2 button:active,#app .com .it button:active,#app .p .menos:active,#app button[data-a=gxPaq]:active{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--aci)!important}
@@ -1022,6 +1023,18 @@ const cuandoCap = f => { if (!f) return ''; const d = Math.round((Date.parse(f +
 const fechaDia = f => { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; };
 const tipoIc = dom => `<span class="tpi"><svg viewBox="0 0 24 24" aria-hidden="true">${dom ? '<circle cx="6" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8.5 17.5h5l3.6-7.5M18.5 15L15.8 5.5H13M3 14.5c.3-2.3 1.7-3.500 4-3.500h4.500l2 6.500"/>' : '<path d="M5.500 8.500h13l1 11.500h-15zM8.800 11V7.200a3.200 3.200 0 0 1 6.400 0V11"/>'}</svg>${dom ? 'Envío' : 'Recoge'}</span>`;
 const tkYa = p => !!p.conf || LS.get('tkEnv', []).includes(p.id);
+// v102: cotizar el envío desde la comanda, mientras el pedido no esté confirmado (igual que en la compu)
+const cotizable = p => p.tipo === 'domicilio' && !tkYa(p) && !p.prep && !p.entr;
+// Valor del ticket sin el envío. El total de la compu trae el envío solo si no lo cobra el repartidor.
+function valorTicket(p) { const c = canalDir(), sub = (p.its || []).reduce((a, [id, q]) => { const x = prodDe(id); return a + (x ? N(x.precios[c.lista]) * N(q) : 0); }, 0) - N(p.dm);
+  const sin = N(p.total) - N(p.envio); return sin >= sub - 0.02 ? sin : N(p.total); }
+// Mensaje al repartidor; "El pedido esta listo en:" va vacío porque solo se cotiza
+function urlCotiza(dir0, ubic, tel0, tot) {
+  const dir = String(dir0 || '').replace(/\s*\n+\s*/g, ', ').trim(), dig = String(tel0 || '').replace(/\D/g, '').slice(-10), tel = dig.length === 10 ? `${dig.slice(0, 3)} ${dig.slice(3, 6)} ${dig.slice(6)}` : String(tel0 || '').trim();
+  const mapa = ubic ? (/^https?:/i.test(ubic) ? ubic : 'https://maps.google.com/?q=' + encodeURIComponent(ubic)) : 'https://maps.google.com/?q=' + encodeURIComponent(dir.split(' · Ref:')[0].trim() + (/aguascalientes|ags\b/i.test(dir) ? '' : ', Aguascalientes, Ags.'));
+  const txt = ['Solicito Repartidor:', '', `🏠 Dirección del cliente: ${dir}`.trim(), mapa, '', `📲Teléfono cliente: ${tel}`.trim(), '', `💰 Valor ticket: ${tot > 0.005 ? money(tot).replace(/,/g, '') : ''}`.trim(), '', '⏰ El pedido esta listo en:'].join('\n');
+  let n = String(((ST.foto || {}).rep || {}).tel || '').replace(/\D/g, ''); if (n.length === 10) n = '52' + n;
+  return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`; }
 function vPedidos() {
   const h = hoyMx(), m = masDias(h, 1), L = pedidos();
   const de = { hoy: L.filter(p => !p.entrega || p.entrega === h), pas: L.filter(p => p.entrega && p.entrega < h), man: L.filter(p => p.entrega === m), todos: L };
@@ -1042,6 +1055,7 @@ function vPedidos() {
       <div class="dat"><span class="cta">${tel ? `<span class="num">${esc(p.tel)}</span><a class="cll" href="tel:${tel.slice(-10)}" aria-label="Llamar">${svg('tel')}</a>${wa ? `<a class="wac" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_OUT}</a>` : ''}` : ''}</span><span class="caps">${tipoIc(p.tipo === 'domicilio')}${cuandoCap(p.entrega)}</span></div>
       ${tag2 ? `<div class="tgs">${tag2}</div>` : ''}
       ${p.tipo === 'domicilio' && (p.dir || p.ubic) ? (mapa ? `<a class="dom" href="${esc(mapa)}" target="_blank" rel="noopener"><b>${ic('moto')}A domicilio</b><span>${esc(p.dir || 'Ubicación')}</span></a>` : `<div class="dom"><b>${ic('moto')}A domicilio</b><span>${esc(p.dir)}</span></div>`) : ''}
+      ${cotizable(p) ? `<div class="cotz"><button data-a="cotped" data-id="${esc(p.id)}">${ic('moto')}Cotizar envío${LS.get('cotEnv', []).includes(p.id) ? ' ✓' : ''}</button></div>` : ''}
       ${notaCli(p) ? `<div class="pnota"><span>${esc(notaCli(p))}</span></div>` : ''}
       ${(p.its || []).some(x => x[2]) ? (() => { const g = new Map(); (p.its || []).forEach(([id, q, k]) => { k = k || ''; if (!g.has(k)) g.set(k, []); g.get(k).push([id, q]); });
         return `<div class="lis lp">${[...g].map(([k, L]) => `<div class="pn">${esc(k || p.cliente || 'Cliente')}<small>${L.reduce((a, [, q]) => a + N(q), 0)} pz</small></div>${lisCat(L, cuadra)}`).join('')}</div>`; })() : (p.its || []).length && (p.its || []).every(([id]) => prodDe(id)) ? `<div class="lis">${lisCat((p.its || []).map(([id, q]) => [id, q]), cuadra)}</div>` : `<div class="lis">${p.items.map(([n, q]) => `<div><b>${q}</b><span>${esc(n)}</span></div>`).join('')}</div>`}
@@ -1049,7 +1063,7 @@ function vPedidos() {
       <div class="dsl tt"><span class="tl">Total${fpTxt(p)}</span><b>${mo2(p.total)}</b></div>${N(p.anticipo) > 0.005 ? `<div class="dsl an"><span>Anticipo</span><span>−${mo2(p.anticipo)}</span></div>${p.pag ? '' : `<div class="dsl rs"><b>Resta</b><b>${mo2(resta)}</b></div>`}` : ''}${p.pag ? `<div class="dsl pgd"><span>Pagado</span>${svg('check')}</div>` : ''}
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
       ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-      <div class="acts"><button class="tk ${tkYa(p) && !cotizaAqui(p) ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${cotizaAqui(p) ? 'Cotizar envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
+      <div class="acts"><button class="tk ${tkYa(p) && !cotizaAqui(p) ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${cotizaAqui(p) ? 'Poner envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
       ${ST.cancelId === p.id ? `<div class="ov" data-a="cancel-no"><div class="ven" role="dialog"><h3>¿Cancelar el pedido de ${esc(p.cliente || 'Cliente')}?</h3><div class="big"><button data-a="cancel-no">No</button><button class="on bad" data-a="cancel-si" data-id="${esc(p.id)}">Sí, cancelar</button></div></div></div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
     <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
@@ -1690,13 +1704,12 @@ const A = {
   dnxm: el => { const [n, m] = el.dataset.v.split(','); Object.assign(PE().desc, { n, m }); pinta(); },
   dap: el => { PE().desc.p = el.dataset.v; pinta(); },
   pecli: el => { const c = (peSugs.L || [])[+el.dataset.i]; if (!c) return; const pe = PE(); pe.nom = c.n; if (c.t) pe.tel = c.t; if (c.d) { pe.dir = c.d; pe.ubic = c.u || ''; } pinta(); },
-  pecotiz: () => { const pe = PE(), f = ST.foto || {}, r = f.rep || {}; if (!pe.dir.trim()) return toast('Escribe primero el domicilio');
-    // v101: mismo formato que la compu; "El pedido esta listo en:" va vacío porque solo se cotiza
-    const dig = pe.tel.replace(/\D/g, '').slice(-10), tel = dig.length === 10 ? `${dig.slice(0, 3)} ${dig.slice(3, 6)} ${dig.slice(6)}` : pe.tel.trim(), tot = pedTot().tot, dir = pe.dir.replace(/\s*\n+\s*/g, ', ').trim();
-    const mapa = pe.ubic ? (/^https?:/i.test(pe.ubic) ? pe.ubic : 'https://maps.google.com/?q=' + encodeURIComponent(pe.ubic)) : 'https://maps.google.com/?q=' + encodeURIComponent(dir.split(' · Ref:')[0].trim() + (/aguascalientes|ags\b/i.test(dir) ? '' : ', Aguascalientes, Ags.'));
-    const txt = ['Solicito Repartidor:', '', `🏠 Dirección del cliente: ${dir}`, mapa, '', `📲Teléfono cliente: ${tel}`.trim(), '', `💰 Valor ticket: ${tot > 0.005 ? money(tot).replace(/,/g, '') : ''}`.trim(), '', '⏰ El pedido esta listo en:'].join('\n');
-    let n = String(r.tel || '').replace(/\D/g, ''); if (n.length === 10) n = '52' + n;
-    pe.cotiz = true; pinta(); location.href = `https://wa.me/${n}?text=${encodeURIComponent(txt)}`; },
+  pecotiz: () => { const pe = PE(); if (!pe.dir.trim()) return toast('Escribe primero el domicilio');
+    const url = urlCotiza(pe.dir, pe.ubic, pe.tel, pedTot().tot);
+    pe.cotiz = true; pinta(); location.href = url; },
+  cotped: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (!p.dir && !p.ubic) return toast('El pedido no tiene domicilio');
+    const url = urlCotiza(p.dir, p.ubic, p.tel, valorTicket(p));
+    LS.set('cotEnv', [...LS.get('cotEnv', []).filter(x => x !== p.id), p.id].slice(-300)); pinta(); location.href = url; },
   peeditar: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return;
     pedReset(); (p.its || []).forEach(([id, q, k]) => { if (!prodDe(id)) return; k = k || ''; if (k && !ST.paras.includes(k)) ST.paras.push(k); const m = ST.carP[k] = ST.carP[k] || {}; m[id] = (m[id] || 0) + q; }); (p.paras || []).forEach(k => { if (k && !ST.paras.includes(k)) ST.paras.push(k); }); carSuma();
     ST.pe = { notas: notaCli(p), nom: p.cliente || '', tel: p.tel || '', fecha: p.entrega || hoyMx(), hora: p.hora || '', tipo: p.tipo === 'domicilio' ? 'domicilio' : 'recoge', dir: p.dir || '', ubic: p.ubic || '', envio: p.envio === '' || p.envio == null ? '' : String(p.envio), cotiz: false, desc: p.dsc ? { t: p.dsc[0] || '', v: p.dsc[1] || '', n: p.dsc[2] || '', m: p.dsc[3] || '', p: p.dsc[4] || '' } : { t: '', v: '', n: '', m: '', p: '' } };
