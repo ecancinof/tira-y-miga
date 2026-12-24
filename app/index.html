@@ -486,6 +486,7 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 #app .borr{background:var(--s)!important;border:1px solid var(--br)!important}#app .borr:active{background:var(--bad)!important;border-color:var(--bad)!important}
 /* WhatsApp */
 .cotz button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0 0 10px;border-radius:12px;font:inherit;font-size:14px;font-weight:600}
+.cfr.rp{padding:0 8px 0 0}.rps{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.rps i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mu)}.rps i.on{border:7px solid var(--ac)}.rps b{display:block;font-size:16px}.rps small{display:block;font-size:14px;color:var(--mu)}.rpx{width:46px;height:46px;border:0;background:none;color:var(--bad);padding:0}.rpx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.rpb{display:flex;gap:8px}.rpb button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:var(--ink);font:inherit;font-size:15px;font-weight:600}
 #app .cotz button,#app .qcop,#app .pfrm .cot{background:var(--s)!important;border:1px solid var(--bw)!important;color:var(--wa)!important}
 #app .qcop:not(:disabled):active,#app .qcop.cop,#app .pfrm .cot:active,#app .cotz button:active{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
 /* cantidad − y + */
@@ -746,7 +747,22 @@ function vSonido() { const m = ST.avS, { s, v } = avSon(m), on = avEstado() === 
     <div class="avg av4" role="group" aria-label="Volumen">${VOLS.map((x, i) => `<button data-a="avPon" data-k="v" data-v="${i + 1}" aria-pressed="${v === i + 1}" class="${v === i + 1 ? 'on' : ''}">${x[0]}</button>`).join('')}</div>
     <p class="avm mu">${m === 'registrar' ? 'Suena con la app abierta.' : LS.get('apk', 0) >= 2 ? 'Suena igual con el celular bloqueado. "Máximo" llega hasta el volumen de notificaciones de tu celular.' : 'Para que suene así con el celular bloqueado, instala la APK 1.1.'}</p>
     <div class="big cfb${on ? '' : ' una'}"><button data-a="avVolver">Volver</button>${on ? '<button class="on" data-a="avReal">Probar aviso</button>' : ''}</div></div></div>`; }
-function vAvisos() { if (ST.avS) return vSonido(); const e = avEstado(), oc = ST.avOc;
+// v103: repartidores guardados en este celular; el elegido recibe la cotización de envío. "compu" = el que tiene puesto la app de Windows.
+const telDig = t => String(t || '').replace(/\D/g, '').slice(-10);
+const repsCel = () => { const c = (ST.foto || {}).rep, L = LS.get('reps', []); return (c && telDig(c.tel) && !L.some(x => telDig(x.tel) === telDig(c.tel)) ? [{ id: 'compu', nombre: c.nombre || 'Repartidor', tel: c.tel }] : []).concat(L); };
+const repSel = () => { const L = repsCel(), id = LS.get('repSel', 'compu'); return L.find(x => x.id === id) || L[0] || null; };
+const telVe = t => { const d = telDig(t); return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : String(t || ''); };
+function vReps() { const L = repsCel(), sel = repSel(), n = ST.repN || (ST.repN = { nom: '', tel: '' });
+  return `<div class="ov" data-a="avFuera"><div class="ven sinc" role="dialog" aria-label="Repartidores"><h3>Repartidores<small>La cotización de envío se manda al que elijas</small></h3>
+    ${L.length ? `<div class="cfc" role="radiogroup" aria-label="Repartidor">${L.map(x => { const on = sel && sel.id === x.id; return ST.repDel === x.id ? `<div class="cfr"><b>¿Borrar a ${esc(x.nombre)}?</b><span class="rpb"><button data-a="repNo">No</button><button class="borr" data-a="repSi" data-id="${esc(x.id)}">Borrar</button></span></div>`
+      : `<div class="cfr rp"><button class="rps" role="radio" aria-checked="${!!on}" data-a="repPon" data-id="${esc(x.id)}"><i class="${on ? 'on' : ''}" aria-hidden="true"></i><span><b>${esc(x.nombre)}</b><small>${esc(telVe(x.tel))}${x.id === 'compu' ? ' · de la compu' : ''}</small></span></button>${x.id === 'compu' ? '' : `<button class="rpx" data-a="repDel" data-id="${esc(x.id)}" aria-label="Borrar a ${esc(x.nombre)}">${svg('cancelar')}</button>`}</div>`; }).join('')}</div>` : '<p class="avm mu">Aún no hay repartidores.</p>'}
+    <h4 class="cft">Agregar repartidor</h4>
+    <input class="txt" id="rep-nom" placeholder="Nombre" autocomplete="off" value="${esc(n.nom)}">
+    <input class="txt" id="rep-tel" type="tel" inputmode="tel" placeholder="WhatsApp (10 dígitos)" autocomplete="off" value="${esc(n.tel)}">
+    ${ST.repMsg ? `<p class="avm" role="alert">${esc(ST.repMsg)}</p>` : ''}
+    <div class="big cfb"><button data-a="avVolver">Volver</button><button class="on" data-a="repAdd">Guardar</button></div>
+    <p class="avm mu">Se guardan en este celular.</p></div></div>`; }
+function vAvisos() { if (ST.avS === 'rep') return vReps(); if (ST.avS) return vSonido(); const e = avEstado(), oc = ST.avOc;
   const fila = (ic, b, s, c) => `<div class="sr ${c || ''}"><span class="si av">${svg(ic)}</span><div><b>${b}</b><small>${s}</small></div></div>`;
   const R = ST.recN || LS.get('recN', { a: 30, b: 15 }), al = (k, n) => `<div class="cfr"><b>${n}</b><span class="cfs"><button data-a="recMin" data-k="${k}" data-v="-5" aria-label="Menos minutos" ${R[k] ? '' : 'disabled'}>−</button><output class="${R[k] ? '' : 'no'}">${R[k] ? R[k] + ' min' : 'Apagada'}</output><button data-a="recMin" data-k="${k}" data-v="5" aria-label="Más minutos">+</button></span></div>`;
   return `<div class="ov" data-a="avFuera"><div class="ven sinc" role="dialog" aria-label="Configuración"><h3>Configuración</h3>
@@ -763,6 +779,8 @@ function vAvisos() { if (ST.avS) return vSonido(); const e = avEstado(), oc = ST
     <h4 class="cft">Alertas antes de cada entrega</h4>
     <div class="cfc">${al('a', 'Primera alerta')}${al('b', 'Segunda alerta')}</div>
     <p class="avm mu">${ST.recMsg ? esc(ST.recMsg) : 'Vale para todos tus celulares.'}</p>
+    <h4 class="cft">Repartidores</h4>
+    <div class="cfc"><button class="cfr cfl" data-a="reps"><span><b>Cotizar envío con</b><small>${repSel() ? esc(repSel().nombre) + ' · ' + esc(telVe(repSel().tel)) : 'Agrega un repartidor'}</small></span><i aria-hidden="true">›</i></button></div>
     <button class="btn cbtn" data-a="avX">Cerrar</button></div></div>`; }
 // Guarda los minutos en el buzón (los comparten todos los celulares). Espera a que termines de tocar − y +.
 function recManda() { clearTimeout(recManda.t); recManda.t = setTimeout(async () => { const R = ST.recN; if (!R) return;
@@ -1002,7 +1020,7 @@ function vVender() {
       <textarea class="txt" id="pe-notas" rows="2" placeholder="Notas del pedido">${esc(PE().notas || '')}</textarea>
       <div class="sel"><button class="${PE().tipo !== 'domicilio' ? 'on' : ''}" data-a="petipo" data-v="recoge">${ic('reloj')}Recoge</button><button class="${PE().tipo === 'domicilio' ? 'on' : ''}" data-a="petipo" data-v="domicilio">${ic('moto')}A domicilio</button></div>
       ${PE().tipo === 'domicilio' ? `<textarea class="txt" id="pe-dir" rows="2" placeholder="Domicilio">${esc(PE().dir)}</textarea>
-      <div class="env"><button class="cot" data-a="pecotiz">${ic('moto')}Pedir cotización${ST.foto && ST.foto.rep && ST.foto.rep.nombre ? ' a ' + esc(ST.foto.rep.nombre) : ''}${PE().cotiz ? ' ✓' : ''}</button><input class="txt" id="pe-env" type="number" inputmode="numeric" min="0" placeholder="Envío $" value="${esc(PE().envio)}"></div>` : ''}
+      <div class="env"><button class="cot" data-a="pecotiz">${ic('moto')}Pedir cotización${repSel() ? ' a ' + esc(repSel().nombre) : ''}${PE().cotiz ? ' ✓' : ''}</button><input class="txt" id="pe-env" type="number" inputmode="numeric" min="0" placeholder="Envío $" value="${esc(PE().envio)}"></div>` : ''}
       <div class="sel">${pagos.map(x => `<button class="${x === ST.pago ? 'on' : ''}" data-a="pago" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
     </div>` : ''}
   </div>
@@ -1033,7 +1051,7 @@ function urlCotiza(dir0, ubic, tel0, tot) {
   const dir = String(dir0 || '').replace(/\s*\n+\s*/g, ', ').trim(), dig = String(tel0 || '').replace(/\D/g, '').slice(-10), tel = dig.length === 10 ? `${dig.slice(0, 3)} ${dig.slice(3, 6)} ${dig.slice(6)}` : String(tel0 || '').trim();
   const mapa = ubic ? (/^https?:/i.test(ubic) ? ubic : 'https://maps.google.com/?q=' + encodeURIComponent(ubic)) : 'https://maps.google.com/?q=' + encodeURIComponent(dir.split(' · Ref:')[0].trim() + (/aguascalientes|ags\b/i.test(dir) ? '' : ', Aguascalientes, Ags.'));
   const txt = ['Solicito Repartidor:', '', `🏠 Dirección del cliente: ${dir}`.trim(), mapa, '', `📲Teléfono cliente: ${tel}`.trim(), '', `💰 Valor ticket: ${tot > 0.005 ? money(tot).replace(/,/g, '') : ''}`.trim(), '', '⏰ El pedido esta listo en:'].join('\n');
-  let n = String(((ST.foto || {}).rep || {}).tel || '').replace(/\D/g, ''); if (n.length === 10) n = '52' + n;
+  let n = String((repSel() || {}).tel || '').replace(/\D/g, ''); if (n.length === 10) n = '52' + n;
   return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`; }
 function vPedidos() {
   const h = hoyMx(), m = masDias(h, 1), L = pedidos();
@@ -1667,6 +1685,15 @@ const A = {
     if (v && R[o] && (k === 'a' ? v <= R[o] : v >= R[o])) { ST.recMsg = 'La primera alerta debe ser antes que la segunda.'; return pinta(); }
     R[k] = v; ST.recN = R; ST.recMsg = 'Guardando…'; pinta(); recManda(); },
   avS: el => { ST.avS = el.dataset.m; pinta(); },
+  reps: () => { ST.avS = 'rep'; ST.repN = null; ST.repDel = ST.repMsg = ''; pinta(); },
+  repPon: el => { LS.set('repSel', el.dataset.id); ST.repDel = ''; pinta(); },
+  repDel: el => { ST.repDel = el.dataset.id; pinta(); },
+  repNo: () => { ST.repDel = ''; pinta(); },
+  repSi: el => { LS.set('reps', LS.get('reps', []).filter(x => x.id !== el.dataset.id)); ST.repDel = ''; pinta(); },
+  repAdd: () => { const n = ST.repN || {}, nom = String(n.nom || '').trim(), dig = String(n.tel || '').replace(/\D/g, '');
+    ST.repMsg = !nom ? 'Escribe el nombre.' : dig.length < 10 ? 'El WhatsApp debe tener 10 dígitos.' : repsCel().some(x => telDig(x.tel) === telDig(dig)) ? 'Ese WhatsApp ya está en la lista.' : '';
+    if (!ST.repMsg) { const antes = repSel(), id = 'r' + Date.now().toString(36); LS.set('reps', LS.get('reps', []).concat({ id, nombre: nom, tel: telDig(dig) })); if (!antes) LS.set('repSel', id); ST.repN = null; toast(`${nom} guardado`); }
+    pinta(); },
   avVolver: () => { ST.avS = ''; pinta(); },
   avPon: el => { const m = ST.avS, S = LS.get('sonidos', {}); S[m] = { ...avSon(m), [el.dataset.k]: N(el.dataset.v) }; LS.set('sonidos', S); avGuarda(); pinta(); avSonar(m); },
   avReal: async () => { const m = ST.avS, { s, v } = avSon(m); try { const r = await navigator.serviceWorker.ready;
@@ -1790,7 +1817,7 @@ const A = {
 })();
 document.addEventListener('click', ev => { if (ev.target.closest('input,textarea,select,label')) return; const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { ev.preventDefault(); ev.stopPropagation(); f(el, ev); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'pe-para') { ev.preventDefault(); A.paraAdd(); } });
-document.addEventListener('input', ev => { if (ev.target.id === 'mz-v') { const z = MZ(); z.v = ev.target.value.replace(/[^\d.]/g, ''); LS.set('masa', z); pinta(); return; } if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; } if (ev.target.id === 'rg-a' || ev.target.id === 'rg-b') { if (!ev.target.value) return; const P = vtPeriodo(); ST.rg = { a: P.a, b: P.b, [ev.target.id === 'rg-a' ? 'a' : 'b']: ev.target.value }; LS.set('rg', ST.rg); pinta(); return; }
+document.addEventListener('input', ev => { if (ev.target.id === 'rep-nom' || ev.target.id === 'rep-tel') { (ST.repN || (ST.repN = {}))[ev.target.id.slice(4)] = ev.target.value; return; } if (ev.target.id === 'mz-v') { const z = MZ(); z.v = ev.target.value.replace(/[^\d.]/g, ''); LS.set('masa', z); pinta(); return; } if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; } if (ev.target.id === 'rg-a' || ev.target.id === 'rg-b') { if (!ev.target.value) return; const P = vtPeriodo(); ST.rg = { a: P.a, b: P.b, [ev.target.id === 'rg-a' ? 'a' : 'b']: ev.target.value }; LS.set('rg', ST.rg); pinta(); return; }
   const dk = { 'pe-dv': 'v', 'pe-dn': 'n', 'pe-dm': 'm' }[ev.target.id]; if (dk) { PE().desc[dk] = ev.target.value; pintaTot(); return; }
   const pk = { 'pe-notas': 'notas', 'pe-nom': 'nom', 'pe-tel': 'tel', 'pe-fecha': 'fecha', 'pe-hora': 'hora', 'pe-dir': 'dir', 'pe-env': 'envio' }[ev.target.id];
   if (pk) { PE()[pk] = ev.target.value; if (pk === 'dir') { PE().ubic = ''; PE().cotiz = false; } if (pk === 'nom') pePintaSug(); } if (ST.gx && /^gx-/.test(ev.target.id || '') && !/^gx-file/.test(ev.target.id)) { const G = ST.gx, id = ev.target.id, v = ev.target.value, k = N(ev.target.dataset.k), l = G.lin[k], num = v.replace(/[^\d.]/g, '');
