@@ -1,5 +1,5 @@
 // Tira & Miga · app del celular: funciona sin señal (guarda la app en el teléfono). Los datos van por el buzón de Google.
-const CACHE = 'tmcel-v93';
+const CACHE = 'tmcel-v97';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png', '../config.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -10,3 +10,14 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); } return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
 });
+// v94: avisos con el celular bloqueado o la app cerrada. Los manda el buzón de Google.
+self.addEventListener('push', e => { let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  const tag = d.tag || 'pedido';
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.t || 'Pedido', { body: d.c || 'Toca para verlo en la app.', icon: 'icono-192.png', tag, renotify: true, vibrate: [200, 100, 200, 100, 300], timestamp: Date.now(), data: { f: d.f || '', prueba: tag === 'prueba' } }),
+    self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ tipo: 'sync', rec: !!d.rec })))
+  ])); });
+self.addEventListener('notificationclick', e => { e.notification.close(); const d = e.notification.data || {};
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { if (!d.prueba) c.postMessage({ tipo: 'pedidos', f: d.f }); return c.focus(); }
+    return self.clients.openWindow(d.prueba ? './' : './#pedidos=' + d.f); })); });
