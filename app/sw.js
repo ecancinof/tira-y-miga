@@ -1,8 +1,8 @@
 // Tira & Miga · app del celular: funciona sin señal (guarda la app en el teléfono). Los datos van por el buzón de Google.
-const CACHE = 'tmcel-v98';
+const CACHE = 'tmcel-v99';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png', '../config.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'tmcel-ajustes').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Primero internet (para tener siempre la versión nueva); si no hay señal, lo guardado.
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -11,10 +11,12 @@ self.addEventListener('fetch', e => {
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
 });
 // v94: avisos con el celular bloqueado o la app cerrada. Los manda el buzón de Google.
+// v99: agrega al tag el sonido y volumen elegidos en este celular (~s2v3); la APK los lee de ahí
+const conSonido = tag => caches.open('tmcel-ajustes').then(c => c.match('./sonidos.json')).then(r => r && r.json()).then(j => { const x = j && j[/^rec/.test(tag) ? 'entrega' : 'llega']; return x ? `${tag}~s${x.s}v${x.v}` : tag; }).catch(() => tag);
 self.addEventListener('push', e => { let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
   const tag = d.tag || 'pedido';
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.t || 'Pedido', { body: d.c || 'Toca para verlo en la app.', icon: 'icono-192.png', tag, renotify: true, vibrate: [200, 100, 200, 100, 300], timestamp: Date.now(), data: { f: d.f || '', prueba: tag === 'prueba' } }),
+    conSonido(tag).then(etq => self.registration.showNotification(d.t || 'Pedido', { body: d.c || 'Toca para verlo en la app.', icon: 'icono-192.png', tag: etq, renotify: true, vibrate: [200, 100, 200, 100, 300], timestamp: Date.now(), data: { f: d.f || '', prueba: tag === 'prueba' } })),
     self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ tipo: 'sync', rec: !!d.rec })))
   ])); });
 self.addEventListener('notificationclick', e => { e.notification.close(); const d = e.notification.data || {};
