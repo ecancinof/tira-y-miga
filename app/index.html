@@ -1370,11 +1370,14 @@ function vVentasV1() {
 
 // v52: Ventas con Hoy / Ayer / Semana / Mes / Fechas y detalle de un día. La compu (v317) manda las ventas de ~200 días en foto.vtas
 // ven: [fecha, minuto del día, cliente, canal, pago, cel, venta, util, dep, costo, com, ret, promo, pz, [[producto, cant]]]
+// v100: una caja cuenta por sus piezas ("Mini Conchas 6pz" = 6), igual que en la app de Windows
+const pzCaja = n => N((/(\d+)\s*pz\b/i.exec(String(n || '')) || [])[1]) || 1;
+const conPz = (ven, nom) => ven.map(v => { if (!Array.isArray(v[14]) || !v[14].length) return v; const c = v.slice(); c[13] = v[14].reduce((a, [i, q]) => a + N(q) * pzCaja(nom[i]), 0); return c; });
 const VT0 = () => { const v = ST.foto && ST.foto.vtas; return v && Array.isArray(v.ven) ? v : null; };
 // v53: Ventas suma al instante lo que vendiste o entregaste (y cobraste) en el celular aunque la compu esté apagada.
 // Montos estimados con foto.vu (lo que deja 1 pieza por canal); cuando la compu lo recoge pone el valor exacto. Renglón con ⏳ = aún no pasa.
 function VT() { const V = VT0(); if (!V) return null; const mv = movsVivos(), k = [N(ST.foto.ts), mv.length, mv.map(m => m.id).join(','), hoyMx()].join('|');
-  if (VT.k === k && VT.v) return VT.v; const L = ventasLoc(V); VT.k = k; VT.v = L.ven.length ? { ...V, nom: L.nom, ven: V.ven.concat(L.ven), loc: L.ven.length } : V; return VT.v; }
+  if (VT.k === k && VT.v) return VT.v; const L = ventasLoc(V); VT.k = k; VT.v = { ...V, nom: L.nom, ven: conPz(V.ven.concat(L.ven), L.nom), loc: L.ven.length }; return VT.v; }
 const FMX = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false });
 function ventasLoc(V) { const vu = (ST.foto && ST.foto.vu) || null, nom = V.nom.slice(), ix = {}; nom.forEach((n, i) => { ix[n] = i; });
   const ni = pid => { const p = prodDe(pid), n = p ? p.nombre : pid; if (ix[n] == null) { ix[n] = nom.length; nom.push(n); } return ix[n]; };
@@ -1429,7 +1432,7 @@ function vVentas() { if (ST.corte) return vCorte(); if (ST.gx) return vGasto(); 
   const rango = ST.vdia ? '' : per === 'todo' ? `desde el ${fechaC(a1)} ${a1.slice(0, 4)}` : per === 'semana' ? `${fechaC(a1)} al ${fechaC(b1)}` : uno ? (fechaTxt(a1) === 'Hoy' || fechaTxt(a1) === 'Ayer' ? `${fechaTxt(a1)} · ${fechaC(a1)}` : fechaTxt(a1)) : per === 'mes' ? `${MES_L[N(a1.slice(5, 7)) - 1]} ${a1.slice(0, 4)}` : `${fechaC(a1)} al ${fechaC(b1)}`;
   const pendN = cur.filter(v => v[15]).length;
   const kp = (cls, l, v, d) => `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-  const kpis = `<div class="kg">${kp('kv', 'Venta neta', money0(x.venta), dl(x.venta, y0.venta))}${kp('ku', 'Utilidad', money0(x.util), dl(x.util, y0.util))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null || mgA == null ? '' : dl(mg, mgA, true))}${kp('', 'Depósitos', money0(x.dep), x.efe > 0.5 ? `+ ${money0(x.efe)} en efectivo` : dl(x.dep, y0.dep))}${kp('', 'Pedidos', x.ped, x.ped ? 'Ticket prom. ' + money0(x.venta / x.ped) : '')}${kp('', 'Piezas', x.pz, dl(x.pz, y0.pz))}</div>`;
+  const kpis = `<div class="kg">${kp('kv', 'Venta neta', money0(x.venta), dl(x.venta, y0.venta))}${kp('ku', 'Utilidad', money0(x.util), dl(x.util, y0.util))}${kp('', 'Margen', mg == null ? '—' : (mg * 100).toFixed(1) + '%', mg == null || mgA == null ? '' : dl(mg, mgA, true))}${kp('', 'Depósitos', money0(x.dep), x.efe > 0.5 ? `+ ${money0(x.efe)} en efectivo` : dl(x.dep, y0.dep))}${kp('', 'Pedidos', x.ped, x.ped ? 'Ticket prom. ' + money0(x.venta / x.ped) : '')}${kp('', 'Piezas', x.pz.toLocaleString('es-MX'), dl(x.pz, y0.pz))}</div>`;
   // gráfica: por hora (un día), por día (hasta 62 días) o por semana
   const n = difDias(a1, b1) + 1, cub = [];
   if (uno) { const hs = cur.map(v => Math.floor(N(v[1]) / 60)).filter(q => q >= 0); for (let q = Math.min(10, ...hs); q <= Math.max(21, ...hs); q++) cub.push({ l: String(q), k: q, f: '', m: v => Math.floor(N(v[1]) / 60) === q }); }
@@ -1441,7 +1444,7 @@ function vVentas() { if (ST.corte) return vCorte(); if (ST.gx) return vGasto(); 
   const can = {}; cur.forEach(v => { const c = can[v[3]] || (can[v[3]] = { c: v[3], venta: 0, ped: 0 }); c.venta += N(v[6]); c.ped++; });
   const canL = Object.values(can).sort((p, q) => q.venta - p.venta), mxC = Math.max(1, ...canL.map(c => c.venta));
   const canales = canL.length ? canL.map(c => `<div class="hb"><span>${esc(c.c)} <small class="muted">${c.ped}</small></span><span class="hbt"><span class="fi" style="width:${c.venta / mxC * 100}%;background:${canCol(c.c)}"></span></span><b>${money0(c.venta)}</b></div>`).join('') : '<div class="muted">Sin ventas</div>';
-  const nom = V.nom || [], pr = {}; cur.forEach(v => (v[14] || []).forEach(([i, q]) => { pr[i] = (pr[i] || 0) + N(q); }));
+  const nom = V.nom || [], pr = {}; cur.forEach(v => (v[14] || []).forEach(([i, q]) => { pr[i] = (pr[i] || 0) + N(q) * pzCaja(nom[i]); }));
   const topV = Object.entries(pr).map(([i, q]) => ({ n: nom[i] || '?', pz: q })).sort((p, q) => q.pz - p.pz).slice(0, uno ? 20 : 8), mxT = Math.max(1, ...topV.map(t => t.pz));
   const lista = x.venta + x.promo, partes = [['Promociones (tu parte)', x.promo, 'repeating-linear-gradient(45deg,var(--g-uber) 0 3px,var(--s) 3px 6px)'], ['Costo de producción', x.costo, 'var(--mu)'], ['Comisiones de apps', x.com, 'var(--bad)'], ['Retenciones ISR/IVA', x.ret, 'color-mix(in srgb,var(--bad) 50%,var(--s))'], ['Te queda', x.util, 'var(--g-dir)']].filter(p => p[1] > 0.5);
   const peso = lista > 0 ? `<div class="cc"><h3>¿A dónde se va cada peso?</h3><div class="pes">${partes.map(([, v, c]) => `<span style="width:${v / lista * 100}%;background:${c}"></span>`).join('')}</div>${partes.map(([nn, v, c]) => `<div class="vl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></i>${nn}</span><b>${nn === 'Te queda' ? '' : '−'}${money0(v)}${nn.startsWith('Promo') ? '' : ` <small class="muted">${Math.round(v / (x.venta || 1) * 100)}%</small>`}</b></div>`).join('')}</div>` : '';
