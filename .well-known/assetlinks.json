@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.use_as_origin"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "mx.tiraymiga.app",
+      "sha256_cert_fingerprints": ["0C:6D:82:27:07:71:55:23:98:0E:2C:49:D7:41:0B:B8:79:76:73:07:63:D6:27:E0:3E:E6:95:F3:D4:C4:29:4B"]
+    }
+  }
+]
