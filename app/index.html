@@ -578,7 +578,7 @@ async function sync(manual) {
   try {
     if (ST.cola.length) { const lote = []; for (const m of ST.cola) { if (m.foto && lote.length) break; lote.push(m); if (m.foto || lote.length >= 40) break; } lote.forEach(m => { if (!m.dev) m.dev = DEV; }); const d = await api(null, { accion: 'celMov', movs: lote }); const ok = new Set(d.ids || []); LS.set('misIds', lote.map(m => m.id).filter(id => ok.has(id)).concat(LS.get('misIds', [])).slice(0, 1500));
       const mandados = lote.filter(m => ok.has(m.id)); ST.cola = ST.cola.filter(m => !ok.has(m.id)); mandados.forEach(m => { delete m.foto; m.enviado = Date.now(); ST.enviados.push(m); }); guardar(); }
-    const d = await api({ accion: 'cel' });
+    const d = await api({ accion: 'cel' }); if (N(d.v)) ST.ver = N(d.v);
     if (d.foto) { ST.foto = d.foto; LS.set('foto', d.foto); }
     if (Array.isArray(d.web)) { ST.web = d.web; LS.set('web', d.web); }
     pedidosNuevos();
@@ -590,7 +590,8 @@ async function sync(manual) {
     const celPed = new Set(((ST.foto && ST.foto.pedidos) || []).map(p => p.cel).filter(Boolean));
     const fbk = N(((ST.foto && ST.foto.plan) || {}).bk), espYa = m => { if (!m.plan || fbk !== N(m.base) || m.fecha !== hoyMx()) return false; m.rec = m.rec || Date.now(); return Date.now() - m.rec < 60e3; };
     const recDe = new Map((Array.isArray(d.otros) ? d.otros : []).filter(m => m && N(m.rec)).map(m => [m.id, N(m.rec)])); // v92: ya recogido pero la foto todavía no lo trae
-    ST.enviados = ST.enviados.filter(m => pend.has(m.id) || (recDe.has(m.id) && fts < recDe.get(m.id)) || espYa(m) || (m.tipo === 'pedido' && !celPed.has(m.id) && Date.now() - N(m.enviado) < 30 * 60e3) || ((m.tipo === 'pedidoEdit' || m.tipo === 'plan') && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3) || (m.tipo === 'venta' && !ids.has(m.id) && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3)); guardar();
+    const exacto = Array.isArray(d.otros);
+    ST.enviados = ST.enviados.filter(m => pend.has(m.id) || (recDe.has(m.id) && fts < recDe.get(m.id)) || espYa(m) || !exacto && ((m.tipo === 'pedido' && !celPed.has(m.id) && Date.now() - N(m.enviado) < 30 * 60e3) || ((m.tipo === 'pedidoEdit' || m.tipo === 'plan') && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3) || (m.tipo === 'venta' && !ids.has(m.id) && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3))); guardar();
     ST.err = ''; ST.red = false;
     if (manual && !ST.hayNuevo) toast('Actualizado'); ST.hayNuevo = false;
   } catch (e) { ST.red = !navigator.onLine || /fetch|network|Failed/i.test(e.message || ''); ST.err = ST.red ? 'Sin conexión' : (e.message || String(e)); if (manual) toast(ST.err); }
@@ -1720,7 +1721,10 @@ document.addEventListener('input', ev => { if (ev.target.id === 'mz-v') { const 
 document.addEventListener('change', ev => { if (/^gx-file/.test(ev.target.id) && ev.target.files && ev.target.files[0]) gxFoto(ev.target.files[0]); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 addEventListener('online', () => sync());
-setInterval(() => { if (!document.hidden) sync(); }, 20000);
+setInterval(() => { if (!document.hidden) sync(); }, 60000); // v98: lectura completa cada minuto; lo nuevo llega por celVer
+// v98: pedido de la página, del otro celular o cambio de la compu → se ve en ~5 s
+setInterval(async () => { if (document.hidden || ST.ocupado || !LS.get('k', '')) return;
+  try { const d = await api({ accion: 'celVer' }), v = N(d && d.v); if (!v) return; const ant = ST.ver; ST.ver = v; if (ant && v !== ant) sync(); } catch (e) {} }, 5000);
 // ---------- gesto "atrás" de Android: cierra lo abierto o regresa a Vender; en Vender, dos veces para salir ----------
 (() => { let salir = 0;
   history.replaceState({ tm: 0 }, ''); history.pushState({ tm: 1 }, '');
