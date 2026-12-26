@@ -1108,7 +1108,55 @@ function vPlanMan() { const M = planMan(), vol = `<button class="plvol" data-a="
 // v82: Hornear se cambia aquí. Se junta lo tocado en 1.2 s y se manda a la compu; mientras llega, se ve el número de aquí.
 function planManda() { clearTimeout(planManda.t); const p = ST.planQ; if (!p) return; ST.planQ = null; LS.set('planQ', null); if (p.meta >= hoyMx() && Object.keys(p.q).length) mandar({ tipo: 'plan', meta: p.meta, q: p.q }); }
 addEventListener('visibilitychange', () => { if (document.hidden) planManda(); });
-function planDe() { const P = ST.foto && ST.foto.plan; if (!P || !P.filas || P.filas.some(r => r.length < 7)) return null; const ay = (ST.foto.ayer && ST.foto.ayer.bases) || {}, q = {};
+// v106: el plan se arma aquí con las mismas reglas que la compu (foto.plan.cfg): cuenta lo vendido, horneado, entregado y los pedidos
+// del celular al momento, y si la compu lleva días cerrada se calcula el día que toca. Sin cfg (compu vieja) se usa el de la compu.
+const PL_CH = 6, PL_CHS = 4, PL_CHM = 12, PL_TANDA = PL_CH * PL_CHS, PL_DL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], PL_ML = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function planMeta(G) { const h = hoyMx(), wd = f => new Date(f + 'T12:00:00').getDay(), ab = f => (G.fest || {})[f] !== 'cerrado' && !(G.cw || [])[wd(f)];
+  const sig = f => { let g = f; for (let k = 0; k < 14; k++) { g = masDias(g, 1); if (ab(g)) return g; } return masDias(f, 1); };
+  const hm = FMX.format(new Date()).split(':'), min = (N(hm[0]) % 24) * 60 + N(hm[1]), cierra = N(((G.tr || [])[wd(h)] || [0, 1320])[1]) || 1320;
+  const meta = min < 300 || min >= cierra - 60 ? (min < 300 && ab(h) ? h : sig(h)) : ab(h) ? h : sig(h); return { meta, sig: sig(meta) }; }
+function planCalc() { const F = ST.foto || {}, P0 = F.plan, G = P0 && P0.cfg; if (!G || !G.nb || !G.pb) return null;
+  const h = hoyMx(), { meta, sig } = planMeta(G), esHoy = meta === h, nb = G.nb, Q = quedan(), mismo = F.hoy === h && G.hoy === h, P = F.prod || {}, deP0 = P0.fecha === meta;
+  const bsDe = (pid, q, o) => (G.pb[pid] || []).forEach(([b, x]) => { o[b] = (o[b] || 0) + N(x) * N(q); });
+  const deCompu = p => !p.local && !p.edLoc && !p.webB, pedB = (p, o) => { if (deCompu(p) && Array.isArray(p.bs)) p.bs.forEach(([b, x]) => { o[b] = (o[b] || 0) + N(x); }); else (p.its || []).forEach(([pid, q]) => bsDe(pid, q, o)); };
+  const hm = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? N(m[1]) * 60 + N(m[2]) : null; }, no = deP0 ? G.no || {} : {};
+  const PL = pedidos(true).filter(p => !p.entr && p.entrega && p.conf), conf = PL.filter(p => p.entrega === meta), adel = PL.filter(p => p.entrega > meta && p.entrega <= sig && hm(p.hora) !== null && hm(p.hora) < N(G.li) && !no[p.id]);
+  const lst = [...conf, ...adel].sort((a, b) => a.entrega.localeCompare(b.entrega) || (a.hora || '99').localeCompare(b.hora || '99')), ped = {}; lst.forEach(p => pedB(p, ped));
+  const vend = mismo ? { ...G.vend } : {}, ya = mismo ? { ...G.ya } : {}, so = new Set(G.so || []); let bk = G.hoy === meta ? N(G.bk) : 0;
+  movsVivos().forEach(m => { if (m.fecha !== h) return; if (m.tipo === 'venta') (m.items || []).forEach(i => { if (!so.has(i.productoId)) bsDe(i.productoId, i.cant, vend); });
+    else if (m.tipo === 'almacen' && m.accion === 'prod') { if (m.fecha === meta) bk = Math.max(bk, N(m.ts)); (m.lineas || []).forEach(l => { if (nb[l.recetaId] && N(l.cantidad) > 0) ya[l.recetaId] = N(ya[l.recetaId]) + N(l.cantidad); }); } });
+  const listoYa = esHoy && Object.values(ya).some(v => v > 0), soloAg = (G.fest || {})[meta] === 'agendado', col = N(G.col);
+  const mq = deP0 ? { ...(G.q || {}) } : {}; movsVivos().filter(m => m.tipo === 'plan' && m.meta === meta).sort((a, b) => N(a.ts) - N(b.ts)).forEach(m => Object.assign(mq, m.q)); if (ST.planQ && ST.planQ.meta === meta) Object.assign(mq, ST.planQ.q);
+  const ids = new Set([...Object.keys(ped), ...Object.keys(nb).filter(id => N(nb[id][1]) > 0 || N(Q.hay[id]) >= 0.5)]);
+  const todas = [...ids].filter(id => nb[id]).map(id => { const [nom, nor, pk0, mini, ord] = nb[id], pk = N(pk0) || 1, x0 = (F.bases || {})[id] || {};
+    const app = Math.max(0, Math.round(N(Q.hay[id]) * pk) / pk), m = soloAg ? 0 : N(nor) * (1 + col / 100), ap = Math.ceil(N(ped[id]) - 1e-9), venta = Math.round(Math.max(0, m - N(vend[id]))), sug = Math.max(0, Math.ceil(ap + venta - app - 1e-9));
+    const ini = Math.max(0, Math.round((F.hoy === h ? N(x0.fis) - N(x0.prod) + N(x0.vend) + N(x0.merma) : N(x0.fis)) * pk) / pk), man = mq[id], mn = man !== undefined && man !== null && man !== '' ? Math.max(0, N(man)) : null;
+    return { id, nom, ord: N(ord), paq: pk, mini: !!mini, quedan: app, ap, venta, sug, nor: m, mn, ini, ya: N(ya[id]) }; });
+  if (!listoYa) planTandas(todas, N(G.cap));
+  todas.forEach(r => { r.hor = r.mn !== null ? r.mn : listoYa ? 0 : r.sug; r.libre = r.quedan + r.hor - r.ap; });
+  const fs = todas.filter(r => r.quedan || r.ap || r.venta || r.hor || r.ya).sort((a, b) => (a.paq > 1) - (b.paq > 1) || a.ord - b.ord || a.nom.localeCompare(b.nom)), hecho = listoYa && !fs.some(r => r.hor);
+  const d = new Date(meta + 'T12:00:00'), dia = PL_DL[d.getDay()] + ' ' + d.getDate() + ' de ' + PL_ML[d.getMonth()];
+  // Pedidos por cliente y rellenos: los de la compu tal cual; los levantados o cambiados aquí se arman con foto.prod
+  const nomB = b => (nb[b] && nb[b][0]) || (P.nom && P.nom[b]) || b, R = new Map(), masR = (r, q) => (r || []).forEach(([n, u, v, rec]) => { const k = n + '|' + u, o = R.get(k) || { n, u, v: 0, rec: N(rec) }; o.v += N(v) * q; R.set(k, o); });
+  const peds = lst.map(p => { const c0 = deCompu(p) && (P0.peds || []).find(x => x.id === p.id), pc = deCompu(p) && P.ped && P.ped[p.id];
+    if (pc) masR(pc.r, 1); else (p.its || []).forEach(([pid, q]) => { const x = P.prods && P.prods[pid]; if (x) masR(x.r, N(q)); });
+    if (c0) return c0; const o = {}; pedB(p, o); const b = Object.entries(o).filter(([, q]) => q > 0).sort((x, y) => N((nb[x[0]] || [])[4]) - N((nb[y[0]] || [])[4])).map(([id, q]) => [nomB(id), Math.round(q * 100) / 100]);
+    const g = new Map(); (p.its || []).forEach(([pid, q, para]) => { const k = String(para || '').trim(); if (!g.has(k)) g.set(k, []); const x = P.prods && P.prods[pid]; g.get(k).push([(x && x.n) || (prodDe(pid) || {}).nombre || pid, N(q), '']); });
+    const rr = new Map(); (p.its || []).forEach(([pid, q]) => { const x = P.prods && P.prods[pid]; (x ? x.r : []).forEach(([n, u, v]) => { const k = n + '|' + u, e = rr.get(k) || [n, 0, u]; e[1] += N(v) * N(q); rr.set(k, e); }); });
+    return { id: p.id, c: p.cliente || 'Cliente', f: p.entrega, h: p.hora || '', tot: Math.round(Object.values(o).reduce((a, q) => a + q, 0)) + ' pz', b, r: [...rr.values()].map(([n, v, u]) => [n, Math.round(v), u]), n: [notaCli(p)].filter(Boolean), d: [...g] }; });
+  const rell = [...R.values()].filter(x => x.v >= 5).sort((a, b) => b.rec - a.rec || b.v - a.v || a.n.localeCompare(b.n)).map(x => [x.n, Math.round(x.v), x.u]);
+  return { fecha: meta, dia, hecho, bk, loc: true, filas: fs.map(r => [r.nom, r.ap, hecho ? r.ya : r.hor, r.libre, r.id, r.paq > 1 ? r.paq : 0, r.mini ? PL_CH / PL_CHM : 1, hecho ? r.ini : r.quedan]), rell: deP0 && lst.every(deCompu) ? P0.rell || rell : rell, peds }; }
+// Tandas: igual que hoyTandas de la compu (4 charolas de 6; 12 minis por charola)
+function planTandas(rs0, cap) { const rs = rs0.filter(r => !r.mini), lug = k => rs0.reduce((a, r) => a + (r.mini ? 0 : r[k] * r.paq), 0) + PL_CH * Math.ceil(rs0.reduce((a, r) => a + (r.mini ? r[k] * r.paq : 0), 0) / PL_CHM);
+  const tot = lug('sug'), sobra = tot % PL_TANDA; if (!sobra) return;
+  const libres = rs.filter(r => r.paq === 1 && r.nor > 0), alcanza = r => (r.quedan + r.sug - r.ap) / r.nor, quita = r => r.sug - Math.max(0, r.ap - r.quedan);
+  const lleno = tot + PL_TANDA - sobra, puede = tot > PL_TANDA && libres.reduce((a, r) => a + quita(r), 0) >= sobra;
+  const llena = n => { for (let k = 0; k < n; k++) libres.reduce((a, r) => alcanza(r) < alcanza(a) ? r : a).sug++; };
+  if (libres.length && sobra >= PL_TANDA / 2 && !(cap && lleno > cap && puede)) llena(PL_TANDA - sobra);
+  else if (puede) for (let k = 0; k < sobra; k++) libres.filter(r => quita(r) > 0).reduce((a, r) => alcanza(r) > alcanza(a) ? r : a).sug--;
+  else if (libres.length && tot % PL_CH) llena(PL_CH - tot % PL_CH); }
+function planDe() { try { const L = planCalc(); if (L) return L; } catch (e) { console.error('planCalc', e); } return planDeCompu(); }
+function planDeCompu() { const P = ST.foto && ST.foto.plan; if (!P || !P.filas || P.filas.some(r => r.length < 7)) return null; const ay = (ST.foto.ayer && ST.foto.ayer.bases) || {}, q = {};
   // v105: r[7] = Hay, lo que sobró del día anterior. Si la compu aún no lo manda, sale de Hay + Hornear = Pedidos + Venta (o del cierre de ayer, ya horneado).
   const F0 = P.filas.map(r => [...r.slice(0, 7), Math.max(0, r.length > 7 ? N(r[7]) : P.hecho ? N((ay[r[4]] || {}).sob) : r[3] + r[1] - r[2])]), con = (r, v) => { const x = [...r]; x[2] = v; x[3] = r[3] + v - r[2]; return x; };
   if (!P.hecho) { movsVivos().filter(m => m.tipo === 'plan' && m.meta === P.fecha).sort((a, b) => N(a.ts) - N(b.ts)).forEach(m => Object.assign(q, m.q)); if (ST.planQ && ST.planQ.meta === P.fecha) Object.assign(q, ST.planQ.q); }
@@ -1136,7 +1184,7 @@ function vPlan() { const P = planDe(), h = hoyMx(), ok = P && P.fecha >= h, act 
     ${P.fecha !== h ? '' : P.hecho ? '<div class="plok">✓ Ya horneado</div>' : `<button class="btn plya" data-a="planYa" ${P.filas.some(r => r[2] > 0) ? '' : 'disabled'}>Ya horneé</button>`}
     ${P.rell.length ? `<div class="card"><div class="plt1">Rellenos para los pedidos</div>${P.rell.map(([a, q, u]) => li(a, q + ' ' + u)).join('')}</div>` : ''}
     <div class="plt1 fu">Pedidos por cliente</div>${P.peds.length ? P.peds.map(ped).join('') : '<div class="vacio">No hay pedidos confirmados.</div>'}
-    ${act != null ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}</div>`; }
+    ${act != null && !P.loc ? `<div class="muted" style="margin-top:8px;text-align:center">Datos de la compu de ${act < 1 ? 'hace un momento' : act < 60 ? 'hace ' + act + ' min' : 'hace ' + Math.round(act / 60) + ' h'}</div>` : ''}</div>`; }
 function vPedMenu() { const p = pedidos().find(x => x.id === ST.pmenu); if (!p) return '';
   const it = (a, k, ico, t, on) => `<button data-a="pmAct" data-v="${a}" data-id="${esc(p.id)}"${k ? ` data-k="${k}"` : ''}${a === 'pecancelar' ? ' class="cn"' : ''}>${svg(ico)}${t}${on ? '<small>✓ Hecho · tocar para quitar</small>' : ''}</button>`;
   return `<div class="ov" data-a="pmenuFuera"><div class="ven" role="dialog" aria-label="Opciones del pedido"><h3>${esc(p.cliente || 'Cliente')}<small>${esc(p.entrega ? fechaTxt(p.entrega) : '')}${p.hora ? ' · ' + horaTxt(p.hora) : ''}</small></h3>
