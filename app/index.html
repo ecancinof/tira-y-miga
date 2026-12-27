@@ -1049,8 +1049,8 @@ const cotizable = p => p.tipo === 'domicilio' && !p.acep && !tkYa(p) && !p.prep 
 // Mensaje al repartidor solo para cotizar: aviso y dirección (v104)
 function urlCotiza(dir0, ubic) {
   const dir = String(dir0 || '').replace(/\s*\n+\s*/g, ', ').trim();
-  const mapa = ubic ? (/^https?:/i.test(ubic) ? ubic : 'https://maps.google.com/?q=' + encodeURIComponent(ubic)) : 'https://maps.google.com/?q=' + encodeURIComponent(dir.split(' · Ref:')[0].trim() + (/aguascalientes|ags\b/i.test(dir) ? '' : ', Aguascalientes, Ags.'));
-  const txt = ['🚨 Solicito tarifa de envío', '', `🏠 Dirección del cliente: ${dir}`.trim(), mapa].join('\n');
+  // v108: sin enlace de Maps; solo va la ubicación si el pedido no tiene dirección escrita
+  const txt = ['🚨 Solicito tarifa de envío', '', `🏠 Dirección del cliente: ${dir || (/^https?:/i.test(ubic) ? ubic : ubic ? 'https://maps.google.com/?q=' + encodeURIComponent(ubic) : '')}`.trim()].join('\n');
   let n = String((repSel() || {}).tel || '').replace(/\D/g, ''); if (n.length === 10) n = '52' + n;
   return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`; }
 // v107: cotizar un envío antes de levantar la comanda. Se guardan aquí (LS cotz) mientras contestan el repartidor y el cliente.
