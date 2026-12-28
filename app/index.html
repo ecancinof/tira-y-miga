@@ -477,6 +477,15 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 #app .chip.add{border-style:dashed}#app .pcu{font-weight:700}#app .pcu>:first-child{color:var(--ink)}
 #app .modo,#app .mz-seg{border:1px solid var(--ba)}#app .modo button:not(.on),#app .mz-seg button:not(.on){background:var(--s);color:var(--ac)}#app .mz-seg button.on{background:var(--ac);color:var(--aci)}
 #app .sel button:active,#app .chip:not(.pch):active,#app .big button[data-a=pecuando]:active,#app .pagos button:active,#app .cobro .pg button:active,#app .mot button:active,#app .mz-ch button:active,#app .pcu:active,#app .pcu:active>:first-child,#app .gx .ub:active,#app .com .ch button:active,#app .modo button:active,#app .mz-seg button:active{background:var(--ac);color:var(--aci)}
+/* v112: Hoy, Mañana, Todos y Pasados de Pedidos con el color de la cápsula de las comandas; sólido al elegir */
+#app .chip[data-a=filtro]{font-weight:600}
+#app .fd-hoy{--fc:var(--cru);--fs:color-mix(in srgb,var(--cru) 20%,var(--s));--ft:color-mix(in srgb,var(--cru) 55%,var(--ink));--fo:var(--aci)}
+#app .fd-man{--fc:var(--inf);--fs:var(--inf-s);--ft:var(--inf-t);--fo:var(--inf-o)}
+#app .fd-todos{--fc:color-mix(in srgb,var(--ink) 45%,var(--s));--fs:color-mix(in srgb,var(--ink) 10%,var(--s));--ft:color-mix(in srgb,var(--ink) 80%,var(--s));--fo:var(--s)}
+#app .fd-pas{--fc:var(--bad);--fs:var(--bads);--ft:var(--bad);--fo:var(--s)}
+#app .chip[data-a=filtro]:not(.on){background:var(--fs);border:1.5px solid var(--fc);color:var(--ft)}
+#app .chip[data-a=filtro].on,#app .chip[data-a=filtro]:active{background:var(--fc);border:1.5px solid var(--fc);color:var(--fo)}
+#app .fd-todos.on,#app .fd-todos:active{--fc:color-mix(in srgb,var(--ink) 70%,var(--s))}
 /* acción principal */
 #app .btn:not(.qcop):not(.cbtn):not([data-a=pmAgot]):not([data-a=gxLeer]),#app .ven .big button.on:not(.bad):not([data-a=pecuando]),#app .mz-cp{background:var(--ac);border:1px solid var(--ac);color:var(--aci)}
 #app .btn:not(.qcop):not(.cbtn):not([data-a=pmAgot]):not([data-a=gxLeer]):not(:disabled):active,#app .ven .big button.on:not(.bad):not([data-a=pecuando]):active,#app .mz-cp:active{filter:brightness(.85)}
@@ -1144,7 +1153,7 @@ function vPedidos() {
       <div class="acts"><button class="tk ${tkYa(p) && !cotizaAqui(p) ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${cotizaAqui(p) ? 'Poner envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button><button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
       ${ST.cancelId === p.id ? `<div class="ov" data-a="cancel-no"><div class="ven" role="dialog"><h3>¿Cancelar el pedido de ${esc(p.cliente || 'Cliente')}?</h3><div class="big"><button data-a="cancel-no">No</button><button class="on bad" data-a="cancel-si" data-id="${esc(p.id)}">Sí, cancelar</button></div></div></div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
-    <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
+    <div class="chips">${[['hoy', 'Hoy'], ['man', 'Mañana'], ['todos', 'Todos'], ...(de.pas.length ? [['pas', 'Pasados']] : [])].map(([k, t]) => `<button class="chip fd-${k} ${ST.filtro === k ? 'on' : ''}" data-a="filtro" data-v="${k}">${t} · ${de[k].length}</button>`).join('')}</div>
     ${vCotzs()}
     ${ver.length ? ver.map(card).join('') : '<div class="vacio">Sin pedidos pendientes</div>'}</div>`;
 }
