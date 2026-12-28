@@ -642,11 +642,30 @@ async function sync(manual) {
     const recDe = new Map((Array.isArray(d.otros) ? d.otros : []).filter(m => m && N(m.rec)).map(m => [m.id, N(m.rec)])); // v92: ya recogido pero la foto todavía no lo trae
     const exacto = Array.isArray(d.otros);
     ST.enviados = ST.enviados.filter(m => pend.has(m.id) || (recDe.has(m.id) && fts < recDe.get(m.id)) || espYa(m) || !exacto && ((m.tipo === 'pedido' && !celPed.has(m.id) && Date.now() - N(m.enviado) < 30 * 60e3) || ((m.tipo === 'pedidoEdit' || m.tipo === 'plan') && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3) || (m.tipo === 'venta' && !ids.has(m.id) && fts < N(m.enviado) + 5000 && Date.now() - N(m.enviado) < 30 * 60e3))); guardar();
-    ST.err = ''; ST.red = false;
+    ST.err = ''; ST.red = false; setTimeout(stockWeb, 0);
     if (manual && !ST.hayNuevo) toast('Actualizado'); ST.hayNuevo = false;
   } catch (e) { ST.red = !navigator.onLine || /fetch|network|Failed/i.test(e.message || ''); ST.err = ST.red ? 'Sin conexión' : (e.message || String(e)); if (manual) toast(ST.err); }
   finally { ST.ocupado = false; pinta(); }
 }
+// v110: EXISTENCIAS DE LA PÁGINA. Cuando hay algo del celular que la compu aún no recoge (o la compu no ha abierto hoy), se manda
+// al buzón la cuenta completa de hoy con las mismas reglas que la compu: físicas − pedidos confirmados de hoy o atrasados, sin los pedidos
+// de la página que el buzón todavía tiene como "Nuevo" (esos los resta él). También las piezas por día para la capacidad de días futuros.
+function stockWebCalc() { const F = ST.foto; if (!F || !F.bases || !N(F.ts)) return null; const h = hoyMx(), Q = quedan(), st = {}, ap = {}, oc = {}, hasta = masDias(h, 14);
+  const usaDe = (pid, q, fn) => { const p = prodDe(pid); if (p) p.usa.forEach(([id, por]) => { if (id in Q.hay) fn(id, por * N(q)); }); };
+  pedidos(true).forEach(p => { if (!p.entrega) return; const its = p.its || [];
+    if (p.webB) { if (p.entr && p.entrega === h) its.forEach(([pid, q]) => usaDe(pid, q, (id, x) => { ap[id] = (ap[id] || 0) - x; })); return; }
+    if (!p.entr && p.entrega <= h && (p.conf || p.web)) its.forEach(([pid, q]) => usaDe(pid, q, (id, x) => { ap[id] = (ap[id] || 0) + x; }));
+    if (p.entrega >= h && p.entrega <= hasta) { const pz = its.reduce((a, [, q]) => a + N(q), 0); if (pz > 0) oc[p.entrega] = (oc[p.entrega] || 0) + pz; } });
+  Object.keys(Q.hay).forEach(id => { st[id] = Math.max(0, Math.floor(Q.hay[id] - N(ap[id]) + 1e-9)); });
+  const G = F.plan && F.plan.cfg, wd = new Date(h + 'T12:00:00').getDay(), hm = FMX.format(new Date()).split(':'), min = (N(hm[0]) % 24) * 60 + N(hm[1]);
+  const prod = (F.hoy === h && Object.values(F.bases).some(b => N(b.prod) > 0)) || movsVivos().some(m => m.fecha === h && m.tipo === 'almacen' && (m.accion === 'prod' || m.accion === 'conteo') && (m.lineas || []).some(l => N(l.cantidad) > 0 || m.accion === 'conteo'));
+  const abierto = !!(G && G.tr && !(G.cw || [])[wd] && min >= N((G.tr[wd] || [])[0] || 9999));
+  return { fecha: h, modo: prod || abierto ? 'stock' : 'capacidad', stock: st, ocupado: oc, hasta, fts: N(F.ts) }; }
+async function stockWeb() { if (ST.sinStockWeb || !LS.get('k', '')) return; try { const F = ST.foto, h = hoyMx(); if (!F || !N(F.ts)) return;
+    if (F.hoy === h && !movsVivos().some(m => ['venta', 'almacen', 'marca', 'pedido', 'pedidoEdit'].includes(m.tipo))) return;
+    const s = stockWebCalc(); if (!s) return; const k = JSON.stringify(s); if (k === LS.get('stWebK', '')) return;
+    const d = await api(null, { accion: 'celStock', st: { ...s, dev: DEV } }); if (!d.viejo) LS.set('stWebK', k); }
+  catch (e) { if (/actualizar el buzón/.test(e.message || '')) ST.sinStockWeb = true; } }
 // v92: movimientos de los otros celulares. Se quitan cuando la compu los recoge y la foto nueva ya los trae (rec < foto.ts)
 function remotosDe(otros) { const mis = new Set(LS.get('misIds', []).concat(ST.cola.map(m => m.id), ST.enviados.map(m => m.id))), fts = N(ST.foto && ST.foto.ts);
   ST.remotos = otros.filter(m => m && m.id && m.dev !== DEV && !mis.has(m.id) && !(N(m.rec) && fts >= N(m.rec))); LS.set('remotos', ST.remotos);
