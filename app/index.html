@@ -1159,7 +1159,7 @@ const repgHora = ts => horaTxt(FMX.format(new Date(ts)).replace(/^24/, '00'));
 const repgL = () => LS.get('repPed', {}); // { pedido: hora (ms) en que se dijo que estaría listo }
 const repgOk = p => p.tipo === 'domicilio' && !p.sinEnv && p.envio !== '' && p.envio != null && !p.entr && (!p.entrega || p.entrega === hoyMx());
 function repgBtn(p) { const ts = repgL()[repgK(p)];
-  return `<div class="cotz"><button class="${ts ? 'ya' : ''}" data-a="repg" data-id="${esc(p.id)}">${ic('moto')}<span>${ts ? `Repartidor pedido · listo ${repgHora(ts)}` : `Pedir repartidor · listo <span data-repgh>${repgHora(Date.now() + REP_MIN * 6e4)}</span>`}</span></button></div>`; }
+  return `<div class="cotz"><button class="${ts ? 'ya' : ''}" data-a="repg" data-id="${esc(p.id)}">${ic('moto')}<span>${ts ? `Repartidor pedido · ${money(p.envio)} · listo ${repgHora(ts)}` : `Pedir repartidor · ${money(p.envio)} · listo <span data-repgh>${repgHora(Date.now() + REP_MIN * 6e4)}</span>`}</span></button></div>`; }
 function txtRepg(p, min, ts) {
   const m = v => money(v).replace(/,/g, ''), dir = String(p.dir || '').replace(/\s*,?\s*\n+\s*/g, ', ').trim(), ub = p.ubic || '', tk = Math.max(0, N(p.total) - N(p.envio)), ant = N(p.anticipo);
   return [REP_MAPA, '', '*ESPERAR POR EL ÁREA DE SALIDA, AVISAR DE LA LLEGADA AL DOMICILIO*', '', '', 'Solicito Repartidor:', '',
@@ -1172,8 +1172,8 @@ let RGF = null;
 const rgfCarga = async () => { if (RGF) return; try { const r = await fetch('./salida.jpg'), b = r.ok && await r.blob(); if (b && /^image/.test(b.type)) RGF = new File([b], 'salida.jpg', { type: 'image/jpeg' }); } catch (e) {} };
 const rgfVa = () => { try { return !!RGF && !!navigator.canShare && navigator.canShare({ files: [RGF] }); } catch (e) { return false; } };
 rgfCarga();
-function vRepg() { const p = pedidos().find(x => x.id === ST.rg.id); if (!p) { ST.rg = null; return ''; } const m = ST.rg.min;
-  return `<div class="ov" data-a="rgFuera"><div class="ven sinc" role="dialog" aria-label="Pedir repartidor"><h3>Pedir repartidor<small>${esc(p.cliente || 'Cliente')} · Envío ${money(p.envio)}</small></h3>
+function vRepg() { const p = pedidos().find(x => x.id === ST.rpg.id); if (!p) { ST.rpg = null; return ''; } const m = ST.rpg.min;
+  return `<div class="ov" data-a="rgFuera"><div class="ven sinc" role="dialog" aria-label="Pedir repartidor">
     <div class="rgt"><button data-a="rgMas" data-v="-5" aria-label="5 minutos menos" ${m <= 5 ? 'disabled' : ''}>−</button><div aria-live="polite"><b>${m} min</b><span>Listo a las <span data-repgh="${m}">${repgHora(Date.now() + m * 6e4)}</span></span></div><button data-a="rgMas" data-v="5" aria-label="5 minutos más" ${m >= 120 ? 'disabled' : ''}>+</button></div>
     <div class="rgc">${[10, 15, 20, 30, 45].map(x => `<button class="${x === m ? 'on' : ''}" data-a="rgMin" data-v="${x}" aria-label="${x} minutos">${x}</button>`).join('')}</div>
     <button class="btn" data-a="rgVa">Mandar al grupo</button></div></div>`; }
@@ -1778,7 +1778,7 @@ function pinta() { pedBorr(); if (GS.on) { GS.pend = true; return; } /* no redib
   if (LS.get('k', '') && ST.vista === 'rellenos' && ST.rx && (ST.rx.t === 'hoja' || ST.rx.t === 'cli')) $('#app').insertAdjacentHTML('beforeend', vRxHoja());
   if (LS.get('k', '') && ST.av) $('#app').insertAdjacentHTML('beforeend', vAvisos());
   if (LS.get('k', '') && ST.ct && ST.vista === 'pedidos') $('#app').insertAdjacentHTML('beforeend', vCotz());
-  if (LS.get('k', '') && ST.rg && ST.vista === 'pedidos') $('#app').insertAdjacentHTML('beforeend', vRepg());
+  if (LS.get('k', '') && ST.rpg && ST.vista === 'pedidos') $('#app').insertAdjacentHTML('beforeend', vRepg());
   if (LS.get('k', '') && ST.sinc) $('#app').insertAdjacentHTML('beforeend', vSinc());
   if (LS.get('k', '') && ST.pm && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vProdMenu());
   if (LS.get('k', '') && ST.peVis && ST.modo === 'pedido' && ST.peP !== 2 && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vPrev());
@@ -1888,7 +1888,7 @@ const A = {
     mandar({ tipo: 'almacen', accion: 'prod', motivo: '', plan: 1, base: N(P.bk), lineas: L.map(r => ({ recetaId: r[4], cantidad: N(r[2]) })) }); sonar('listo'); toast(`Producción registrada: ${planPz(L)}`); },
   planQ: el => { const P = planDe(), id = el.dataset.id, f = P && P.filas.find(r => r[4] === id); if (!f || P.hecho) return; const paso = f[6] < 1 ? 6 : 1, v = Math.min(999, Math.max(0, f[2] + N(el.dataset.v) * paso));
     if (!ST.planQ || ST.planQ.meta !== P.fecha) ST.planQ = { meta: P.fecha, q: {} }; ST.planQ.q[id] = v; LS.set('planQ', ST.planQ); pinta(); clearTimeout(planManda.t); planManda.t = setTimeout(planManda, 1200); },
-  vista: el => { ST.planYa = false; ST.rg = null; ST.rx = null; ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = ST.peVis = false; ST.cancelId = ''; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  vista: el => { ST.planYa = false; ST.rpg = null; ST.rx = null; ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = ST.peVis = false; ST.cancelId = ''; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   sinc: () => { ST.sinc = true; pinta(); },
   gasto: () => { ST.gx = GX0(); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
@@ -2007,11 +2007,11 @@ const A = {
   ctBorra: () => { LS.set('cotz', cotzL().filter(x => x.id !== ST.ct.id)); ST.ct = null; pinta(); toast('Cotización borrada'); },
   ctSi: () => { const c = ST.ct; ST.ct = null; ST.editId = ''; ST.vista = 'vender'; if (ST.modo === 'pedido') ST.modo = 'venta'; A.modo({ dataset: { v: 'pedido' } });
     Object.assign(PE(), { nom: c.nom.trim(), tel: c.tel, tipo: 'domicilio', dir: c.dir.trim(), ubic: '', envio: String(c.env), cotiz: true, ctId: c.id, ctEnv: c.env }); pinta(); },
-  repg: el => { rgfCarga(); const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (!p.dir && !p.ubic) return toast('El pedido no tiene domicilio'); ST.rg = { id: p.id, min: REP_MIN }; pinta(); },
-  rgFuera: (el, ev) => { if (ev && ev.target === el) { ST.rg = null; pinta(); } },
-  rgMas: el => { ST.rg.min = Math.max(5, Math.min(120, ST.rg.min + N(el.dataset.v))); pinta(); },
-  rgMin: el => { ST.rg.min = N(el.dataset.v); pinta(); },
-  rgVa: () => { const p = pedidos().find(x => x.id === ST.rg.id), min = ST.rg.min, ts = Date.now() + min * 6e4; ST.rg = null; if (!p) return pinta();
+  repg: el => { rgfCarga(); const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (!p.dir && !p.ubic) return toast('El pedido no tiene domicilio'); ST.rpg = { id: p.id, min: REP_MIN }; pinta(); },
+  rgFuera: (el, ev) => { if (ev && ev.target === el) { ST.rpg = null; pinta(); } },
+  rgMas: el => { ST.rpg.min = Math.max(5, Math.min(120, ST.rpg.min + N(el.dataset.v))); pinta(); },
+  rgMin: el => { ST.rpg.min = N(el.dataset.v); pinta(); },
+  rgVa: () => { const p = pedidos().find(x => x.id === ST.rpg.id), min = ST.rpg.min, ts = Date.now() + min * 6e4; ST.rpg = null; if (!p) return pinta();
     const txt = txtRepg(p, min, ts), ya = () => { LS.set('repPed', Object.fromEntries([...Object.entries(repgL()).filter(([k, t]) => Date.now() - t < 7 * 864e5), [repgK(p), ts]])); pinta(); };
     try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
     const enlace = () => { ya(); location.href = `https://wa.me/?text=${encodeURIComponent(txt)}`; };
@@ -2140,7 +2140,7 @@ setInterval(async () => { if (document.hidden || ST.ocupado || !LS.get('k', ''))
     if (ST.avS) { ST.avS = ''; return true; }
     if (ST.av) { ST.av = false; return true; }
     if (ST.ct && ST.vista === 'pedidos') { ST.ct = null; return true; }
-    if (ST.rg && ST.vista === 'pedidos') { ST.rg = null; return true; }
+    if (ST.rpg && ST.vista === 'pedidos') { ST.rpg = null; return true; }
     if (ST.sinc) { ST.sinc = false; return true; }
     if (ST.corte) { ST.corte = false; return true; }
     if (ST.pm) { ST.pm = ''; return true; }
