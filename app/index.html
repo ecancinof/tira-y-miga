@@ -2103,9 +2103,13 @@ const A = {
 })();
 // ---------- v115: casillas de un renglón (textarea.una). Enter pasa a la siguiente o cierra el teclado; en cantidades, tocar la casilla marca lo que había para que lo nuevo lo reemplace ----------
 (() => { const una = e => e && e.matches && e.matches('textarea.una') ? e : null, num = e => una(e) && /^(decimal|numeric)$/.test(e.inputMode); let toca = null;
-  const sigue = e => { const L = [...document.querySelectorAll('textarea')].filter(x => x.offsetParent), n = e.enterKeyHint === 'next' && L[L.indexOf(e) + 1]; if (n) n.focus(); else e.blur(); };
-  document.addEventListener('keydown', ev => { const e = una(ev.target); if (!e || ev.key !== 'Enter' || ev.isComposing) return; const propio = e.id === 'pe-para' || e.id === 'rx-q' || e.dataset.rxc; ev.preventDefault(); if (!propio) sigue(e); }, true);
-  document.addEventListener('beforeinput', ev => { const e = una(ev.target); if (e && /^insert(LineBreak|Paragraph)$/.test(ev.inputType)) { ev.preventDefault(); sigue(e); } }, true);
+  // v116: Intro salta a la siguiente casilla en toda la app (en la última cierra el teclado). El domicilio también salta; la nota del pedido sí hace renglones.
+  const salta = e => una(e) || (e && /^(pe|ct)-dir$/.test(e.id || '') ? e : null), propio = e => e.id === 'pe-para' || e.id === 'rx-q' || e.id === 'rec-q' || !!e.dataset.rxc;
+  const prox = e => { const L = [...(e.closest('.ov') || document).querySelectorAll('textarea')].filter(x => x.getClientRects().length); return L[L.indexOf(e) + 1]; };
+  const sigue = e => { const n = prox(e); if (!n) return e.blur(); n.focus(); if (num(n)) n.select(); else n.setSelectionRange(n.value.length, n.value.length); n.scrollIntoView({ block: 'nearest' }); };
+  document.addEventListener('focusin', ev => { const e = salta(ev.target); if (e && !propio(e)) e.enterKeyHint = prox(e) ? 'next' : 'done'; }, true);
+  document.addEventListener('keydown', ev => { const e = salta(ev.target); if (!e || ev.key !== 'Enter' || ev.isComposing) return; ev.preventDefault(); if (e.id === 'rec-q') e.blur(); else if (!propio(e)) sigue(e); }, true);
+  document.addEventListener('beforeinput', ev => { const e = salta(ev.target); if (e && /^insert(LineBreak|Paragraph)$/.test(ev.inputType)) { ev.preventDefault(); if (!propio(e)) sigue(e); } }, true);
   document.addEventListener('input', ev => { const e = una(ev.target); if (!e) return; const v = e.value, w = num(e) && !e.closest('.rx-can,.rx-sum') ? v.replace(/[^\d.]/g, '') : v.replace(/\s*[\r\n]+\s*/g, ' '); if (w !== v) { const p = Math.max(0, e.selectionStart - (v.length - w.length)); e.value = w; e.setSelectionRange(p, p); } }, true);
   document.addEventListener('pointerdown', ev => { const l = ev.target.closest('label'), e = una(ev.target) || (l && l.control); toca = num(e) && document.activeElement !== e ? e : null; }, { capture: true, passive: true });
   document.addEventListener('click', ev => { if (toca && ev.target === toca) { toca = null; ev.target.select(); } }, true);
