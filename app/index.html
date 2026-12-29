@@ -524,6 +524,21 @@ input.txt{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)
 .rgt{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;text-align:center}.rgt button{height:56px;border-radius:12px;border:1px solid var(--ba);background:var(--s);color:var(--ac);font:inherit;font-size:28px;font-weight:700}.rgt button:disabled{opacity:.35}.rgt b{display:block;font-size:32px;line-height:1.1}.rgt div>span{color:var(--mu);font-size:16px}
 .rgc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.rgc button{min-height:46px;border-radius:12px;border:1px solid var(--ba);background:var(--s);color:var(--ac);font:inherit;font-size:16px;font-weight:700}.rgc button.on,.rgc button:active,.rgt button:not(:disabled):active{background:var(--ac);color:var(--aci);border-color:var(--ac)}
 #app .cotz button.ya{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
+/* v114: datos del pedido */
+.pdat{display:flex;flex-direction:column;gap:10px}.pdat>*{flex:none}.pdat .sel,.pdat .txt{margin:0}.pdat .sel button{min-height:48px;font-size:16px;font-weight:700;padding:4px 2px}.pdat .txt{font:inherit;font-size:17px;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:var(--ink)}.pdat .rel{position:relative}.pdat .dos,.pgua.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pdat .env{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#app .pdat .cot{font:inherit;font-size:16px;font-weight:700;border-radius:12px;min-height:48px;background:var(--s);border:1px solid var(--bw);color:var(--wa)}#app .pdat .cot:active{background:var(--wa);color:var(--s)}
+.phr{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--s);padding-left:12px;color:var(--mu);font-size:17px}.phr:focus-within{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.pdat .phr .txt{border:0;outline:0;background:none;flex:1;min-width:0;min-height:46px}
+.pprod{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--bn);background:var(--s);color:var(--ink);font:inherit;font-size:16px}.pprod span{font-weight:700}
+.pmas{display:flex;gap:8px}.pmas button{min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed var(--ba);background:none;color:var(--ac);font:inherit;font-size:16px;font-weight:700}
+.gtk{font:inherit;font-size:16px;font-weight:700;border-radius:10px;border:1px solid var(--bw);background:var(--s);color:var(--wa);padding:4px}.gtk:active{background:var(--wa);color:var(--s)}.gtk:disabled{opacity:.5}#penv{font-size:20px;font-weight:700;color:var(--ink);line-height:1.2}#penv span{white-space:nowrap}
+#app .pdat .cot.ya{background:var(--wa)!important;border-color:var(--wa)!important;color:var(--s)!important}
+.ov>.ven.pv{overflow:hidden;display:flex;flex-direction:column}.pv>*{flex:none}.pv h3{display:flex;justify-content:space-between;align-items:baseline}.pv h3 small{font-size:16px;color:var(--mu);font-weight:600}.pv>.pvl{flex:0 1 auto;overflow-y:auto;min-height:0;border-top:1px solid var(--line)}
+.pvi{display:grid;grid-template-columns:minmax(0,1fr) 44px 30px 44px;align-items:center;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}.pvi b{display:block;font-size:17px;font-weight:600;line-height:1.2}.pvi small{color:var(--mu);font-size:14px}.pvi strong{text-align:center;font-size:18px}.pvi button{height:44px;border-radius:12px;border:1px solid var(--ba);background:var(--s);color:var(--ac);font:inherit;font-size:22px;font-weight:700;padding:0}.pvi button:active{background:var(--ac);color:var(--aci)}
+.pvp{display:flex;justify-content:space-between;font-size:16px;font-weight:800;padding:10px 0 4px}.pvp small{color:var(--mu);font-size:14px}.pvt{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:600}.pvt b{font-size:22px}
+.got{font:inherit;font-size:16px;font-weight:700;border-radius:10px;border:1px solid var(--ba);background:var(--s);color:var(--ac);padding:4px;min-height:48px}.got:active{background:var(--ac);color:var(--aci)}
+#app .pdsc,#app .pdsc span,#app .pdsc s,#app .pdsc b{font-size:20px;font-weight:700;line-height:1.2}#app .pdsc{align-items:baseline;gap:8px;margin-bottom:4px}
+#app .pdat #pe-notas{background:color-mix(in srgb,var(--inf) 14%,transparent);border:0;border-left:3px solid var(--inf);border-radius:10px}#app .pdat #pe-notas:focus{outline:2px solid var(--inf);outline-offset:0}#app .pdat #pe-notas::placeholder{color:var(--inf-t);opacity:1}
+.gtk[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -870,6 +885,7 @@ const ICO = {
   tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/>',
   pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
   reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  bolsa: '<path d="M5.500 8.500h13l1 11.500h-15zM8.800 11V7.200a3.200 3.200 0 0 1 6.400 0V11"/>',
   moto: '<circle cx="6" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8.5 17.5h5l3.6-7.5M18.5 15L15.8 5.5H13M3 14.5c.3-2.3 1.7-3.500 4-3.500h4.500l2 6.500"/>',
   globo: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>',
   etiqueta: '<path d="M3.5 12.5V4.5h8l9 9-8 8-9-9Z"/><circle cx="8" cy="9" r="1.3"/>',
@@ -905,13 +921,6 @@ const top = t => `<div class="top"><b>${t}</b><span class="tp-r">${LS.get('k', '
 const temaOsc = () => { const t = LS.get('tema', ''); return t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches; };
 function temaPon() { const t = LS.get('tema', ''); if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = temaOsc() ? '#2B211E' : '#F5F5F5'; }
 
-const cuandoTxt = () => { const pe = PE(), h = hoyMx(); return (pe.fecha === h ? 'Hoy' : fechaTxt(pe.fecha)) + (pe.hora ? ' · ' + horaTxt(pe.hora) : ''); };
-function venCuando() { const pe = PE(), h = hoyMx(), otro = ST.peOtro;
-  return `<div class="ov" data-a="peven-fuera"><div class="ven" role="dialog" aria-label="¿Para cuándo es el pedido?"><h3>¿Para cuándo es?</h3>
-    <div class="big"><button class="${!otro ? 'on' : ''}" data-a="pecuando" data-v="hoy">Hoy</button><button class="${otro ? 'on' : ''}" data-a="pecuando" data-v="otro">Otro día</button></div>
-    ${otro ? `<label>Fecha<input class="txt" id="pe-fecha" type="date" min="${h}" value="${esc(pe.fecha > h ? pe.fecha : masDias(h, 1))}"></label>` : ''}
-    <label>Hora<input class="txt" id="pe-hora" type="time" value="${esc(pe.hora)}"></label>
-    <button class="btn" data-a="pelisto">Listo, tomar la orden</button></div></div>`; }
 const limitaStock = () => ST.modo !== 'pedido';
 // personas del pedido (como en la compu: "¿Para quién?"); '' = el cliente
 const pedReset = () => { ST.carrito = {}; ST.carP = {}; ST.para = ''; ST.paras = []; ST.verPara = null; ST.paraNuevo = false; };
@@ -1014,7 +1023,11 @@ function vDesc() { const d = PE().desc, t = d.t || '', ids = carIts().map(([id])
   return `<div class="dsc"><span class="lb">Descuento</span><div class="sel">${b('', 'Sin desc.')}${b('pct', '%')}${b('monto', '$ fijo')}${b('nxm', 'Lleva y paga')}</div>${cuerpo}${ap}</div>`; }
 function pedTot() { const c = canalDir(), its = carIts(), sub = its.reduce((a, [id, q]) => { const p = prodDe(id); return a + (p ? N(p.precios[c.lista]) * q : 0); }, 0), di = descCalc(its, PE().desc, c.lista); return { sub, di, tot: sub - (di ? di.monto : 0) }; }
 const pdscHtml = T => T.di && T.di.monto > 0.005 ? `<span><s>${money(T.sub)}</s>🏷️ ${esc(T.di.lab)}</span><b>−${money(T.di.monto)}</b>` : '';
-function pintaTot() { if (ST.modo !== 'pedido') return; const T = pedTot(), a = document.getElementById('pdsc'), b = document.getElementById('ptot'); if (a) { a.innerHTML = pdscHtml(T); a.style.display = T.di && T.di.monto > 0.005 ? '' : 'none'; } if (b) b.textContent = money(T.tot); }
+// envío que ya se suma al total mientras se levanta el pedido
+const peEnv = () => PE().tipo === 'domicilio' ? N(PE().envio) : 0;
+const peTk = () => !ST.editId && (PE().tipo !== 'domicilio' || String(PE().envio).trim() !== '');
+const penvHtml = T => peEnv() > 0 ? `<span>Productos ${money(T.tot)}</span> <span>+ Envío ${money(peEnv())}</span>` : '';
+function pintaTot() { if (ST.modo !== 'pedido') return; const T = pedTot(), a = document.getElementById('pdsc'), b = document.getElementById('ptot'); if (a) { a.innerHTML = pdscHtml(T); a.style.display = T.di && T.di.monto > 0.005 ? '' : 'none'; } if (b) b.textContent = money(T.tot + peEnv()); const e = document.getElementById('penv'); if (e) e.innerHTML = penvHtml(T); const g = document.querySelector('.gtk'); if (g) { g.hidden = !peTk(); g.parentNode.classList.toggle('dos', peTk()); } }
 // lista de un pedido por categoría (y por persona si hay varias)
 function lisCat(L, pre) { const g = new Map(); L.forEach(([id, q]) => { const c = catDe(id); if (!g.has(c)) g.set(c, []); g.get(c).push([id, q]); });
   return [...g].sort((a, b) => catIdx(a[0]) - catIdx(b[0])).map(([c, a]) => { a.sort((x, y) => N(y[1]) - N(x[1])); const n = a.reduce((s, [, q]) => s + N(q), 0);
@@ -1026,11 +1039,7 @@ function peSugs(q) { q = cliNorm(q); if (q.length < 2) return []; const pal = q.
 function pePintaSug() { const box = document.getElementById('pe-sug'); if (!box) return; const L = peSugs(PE().nom);
   box.className = L.length ? 'sug' : ''; box.innerHTML = L.map((c, i) => `<button data-a="pecli" data-i="${i}">${esc(c.n)}<small>${esc([c.t, c.d].filter(Boolean).join(' · '))}</small></button>`).join(''); peSugs.L = L; }
 function vPara() { const cli = PE().nom.trim() || 'Cliente';
-  return `<div class="para"><span class="lb">¿Para quién?</span><div class="chips">${parasDe().map(k => `<span class="chip pch ${ST.para === k ? 'on' : ''}"><button data-a="para" data-p="${esc(k)}">${esc(k || cli)}${k ? '' : ' <small>(cliente)</small>'}${pzPara(k) ? ` <small>${pzPara(k)}</small>` : ''}</button>${k ? `<button class="x" data-a="paraQuita" data-p="${esc(k)}" aria-label="Quitar a ${esc(k)}">×</button>` : ''}</span>`).join('')}${ST.paraNuevo ? `<span class="pnew"><input class="txt" id="pe-para" placeholder="Nombre" autocomplete="off"><button class="chip on" data-a="paraAdd">Agregar</button></span>` : `<button class="chip add" data-a="paraNueva">+ Persona</button>`}</div></div>`; }
-function vComanda() { const ks = parasDe().filter(k => pzPara(k) > 0), filtro = ST.verPara != null && parasDe().length > 1 ? ST.verPara : null, ver = filtro != null ? [filtro] : ks;
-  if (!ks.length && filtro == null) return ''; const cli = PE().nom.trim() || 'Cliente', tot = ks.reduce((a, k) => a + pzPara(k), 0), varios = ks.length > 1 || filtro != null || (ks.length === 1 && ks[0] !== '');
-  return `<div class="com"><div class="ch"><span>Comanda${filtro != null ? ' · ' + esc(filtro || cli) : ''}</span>${filtro != null ? '<button data-a="verTodos">Ver todos</button>' : `<small>${tot} pz</small>`}</div>${ver.map(k => { const its = Object.entries(ST.carP[k] || {}).filter(([, q]) => q > 0);
-    return `${varios ? `<div class="pn">${esc(k || cli)}<small>${pzPara(k)} pz</small></div>` : ''}${its.length ? its.map(([id, q]) => { const p = prodDe(id); return `<div class="it"><b>${q}</b><span>${esc(p ? corto(p.nombre) : id)}</span><button data-a="menosP" data-id="${esc(id)}" data-p="${esc(k)}" aria-label="Quitar uno">−</button></div>`; }).join('') : '<div class="it vac">Toca los productos para agregarle.</div>'}`; }).join('')}</div>`; }
+  return `<div class="para">${ST.paras.length ? '<span class="lb">¿Para quién?</span>' : ''}<div class="chips">${(ST.paras.length ? parasDe() : []).map(k => `<span class="chip pch ${ST.para === k ? 'on' : ''}"><button data-a="para" data-p="${esc(k)}">${esc(k || cli)}${k ? '' : ' <small>(cliente)</small>'}${pzPara(k) ? ` <small>${pzPara(k)}</small>` : ''}</button>${k ? `<button class="x" data-a="paraQuita" data-p="${esc(k)}" aria-label="Quitar a ${esc(k)}">×</button>` : ''}</span>`).join('')}${ST.paraNuevo ? `<span class="pnew"><input class="txt" id="pe-para" placeholder="Nombre" autocomplete="off"><button class="chip on" data-a="paraAdd">Agregar</button></span>` : `<button class="chip add" data-a="paraNueva">+ Persona</button>`}</div></div>`; }
 // v55: mantener presionado un producto = "No hay hoy" y precios (como el clic derecho de la compu)
 function vProdMenu() { const p = prodDe(ST.pm); if (!p) return ''; const Q = ST.pmQ || {}, cs = canales().filter(c => p.precios[c.lista] != null);
   return `<div class="ov" data-a="pmFuera"><div class="ven" role="dialog" aria-label="${esc(p.nombre)}"><h3>${esc(corto(p.nombre))}</h3>
@@ -1038,7 +1047,37 @@ function vProdMenu() { const p = prodDe(ST.pm); if (!p) return ''; const Q = ST.
     <div style="font-weight:700;margin-top:4px">Precio</div>
     ${cs.map(c => { const v = Q[c.lista] != null ? Q[c.lista] : String(p.precios[c.lista]); return `<div class="ar ${Q[c.lista] != null && N(Q[c.lista]) !== N(p.precios[c.lista]) ? 'on' : ''}" style="border-left-width:1px;margin:0"><div class="nm"><b>${esc(c.app ? c.nombre.replace(/ (Food|Eats)$/i, '') : c.nombre)}</b>${!c.app ? '<small>y página web</small>' : ''}</div><div class="st"><button data-a="pmQ" data-l="${esc(c.lista)}" data-d="-1" aria-label="Menos">−</button><input id="pm-${esc(c.lista)}" data-l="${esc(c.lista)}" inputmode="decimal" value="${esc(v)}" style="width:70px"><button data-a="pmQ" data-l="${esc(c.lista)}" data-d="1" aria-label="Más">+</button></div></div>`; }).join('')}
     <div class="big"><button data-a="pmX">Cerrar</button><button class="on" data-a="pmGuardar">Guardar</button></div></div></div>`; }
+// v114: paso 2 del pedido. Todos los datos en una pantalla; descuento y nota se abren solo si se necesitan.
+function vPedDatos() { const pe = PE(), h = hoyMx(), man = masDias(h, 1), T = pedTot(), pz = carIts().reduce((a, [, q]) => a + q, 0), dom = pe.tipo === 'domicilio', otro = !!ST.peOtro || (pe.fecha !== h && pe.fecha !== man);
+  const pagos = ((ST.foto && ST.foto.pagos) || ['Efectivo', 'Transferencia', 'Tarjeta']).filter(x => x !== 'Plataforma'); if (!ST.pago || !pagos.includes(ST.pago)) ST.pago = pagos[0] || 'Efectivo';
+  const dsc = ST.peDsc || !!pe.desc.t, nota = ST.peNota || !!String(pe.notas || '').trim(), tk = peTk();
+  const op = (on, a, v, t) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
+  return `${top(ST.editId ? 'Editar pedido' : 'Pedido')}<div class="body pdat">
+    <button class="pprod" data-a="peprods"><span>‹ Productos</span><b>${pz} ${pz === 1 ? 'pieza' : 'piezas'}</b></button>
+    <div class="sel">${op(!dom, 'petipo', 'recoge', ic('bolsa') + 'Recoge')}${op(dom, 'petipo', 'domicilio', ic('moto') + 'A domicilio')}</div>
+    <div class="rel"><input class="txt" id="pe-nom" placeholder="Nombre" aria-label="Nombre" autocomplete="off" value="${esc(pe.nom)}"><div id="pe-sug"></div></div>
+    <input class="txt" id="pe-tel" type="tel" inputmode="tel" placeholder="Teléfono" aria-label="Teléfono" autocomplete="off" value="${esc(pe.tel)}">
+    ${dom ? `<textarea class="txt" id="pe-dir" rows="2" placeholder="Domicilio" aria-label="Domicilio">${esc(pe.dir)}</textarea>
+    <div class="env"><label class="phr"><span>Envío $</span><input class="txt" id="pe-env" type="number" inputmode="decimal" min="0" aria-label="Costo de envío" value="${esc(pe.envio)}"></label><button class="cot${pe.cotiz ? ' ya' : ''}" data-a="pecotiz">${pe.cotiz ? 'Tarifa pedida' : 'Pedir tarifa'}</button></div>` : ''}
+    <div class="sel">${op(!otro && pe.fecha === h, 'pecuando', 'hoy', 'Hoy')}${op(!otro && pe.fecha === man, 'pecuando', 'man', 'Mañana')}${op(otro, 'pecuando', 'otro', 'Otro día')}</div>
+    <div class="${otro ? 'dos' : ''}">${otro ? `<input class="txt" id="pe-fecha" type="date" aria-label="Fecha" min="${h}" value="${esc(pe.fecha)}">` : ''}<label class="phr"><span>Hora</span><input class="txt" id="pe-hora" type="time" aria-label="Hora" value="${esc(pe.hora)}"></label></div>
+    <div class="sel">${pagos.map(x => op(x === ST.pago, 'pago', x, esc(x))).join('')}</div>
+    ${dsc ? vDesc() : ''}${nota ? `<textarea class="txt" id="pe-notas" rows="2" placeholder="Nota del pedido" aria-label="Nota del pedido">${esc(pe.notas || '')}</textarea>` : ''}
+    ${dsc && nota ? '' : `<div class="pmas">${dsc ? '' : '<button data-a="peMas" data-v="peDsc">+ Descuento</button>'}${nota ? '' : '<button data-a="peMas" data-v="peNota">+ Nota</button>'}</div>`}
+  </div>
+  <div class="bar"><div class="pdsc" id="pdsc"${T.di && T.di.monto > 0.005 ? '' : ' style="display:none"'}>${pdscHtml(T)}</div><div class="tot"><span id="penv">${penvHtml(T)}</span><b id="ptot">${money(T.tot + peEnv())}</b></div><div class="pgua${tk ? ' dos' : ''}"><button class="btn" data-a="pedir" ${pz ? '' : 'disabled'}>${ST.editId ? 'Guardar cambios' : 'Guardar pedido'}</button><button class="gtk" data-a="pedirTk" ${pz ? '' : 'disabled'} ${tk ? '' : 'hidden'}>Guardar y ticket</button></div></div>`; }
+// v114: vista previa de la comanda antes de los datos del cliente
+function vPrev() { const c = canalDir(), ks = parasDe().filter(k => pzPara(k) > 0), T = pedTot(), pz = carIts().reduce((a, [, q]) => a + q, 0); if (!pz) { ST.peVis = false; return ''; }
+  const fila = (k, id, q) => { const p = prodDe(id), n = p ? corto(p.nombre) : id; return `<div class="pvi"><span><b>${esc(n)}</b><small>${money(N(p && p.precios[c.lista]) * q)}</small></span><button data-a="menosP" data-id="${esc(id)}" data-p="${esc(k)}" aria-label="Quitar ${esc(n)}">−</button><strong>${q}</strong><button data-a="masP" data-id="${esc(id)}" data-p="${esc(k)}" aria-label="Agregar ${esc(n)}">+</button></div>`; };
+  return `<div class="ov" data-a="pvFuera"><div class="ven pv" role="dialog" aria-label="Comanda"><h3>Comanda<small>${pz} ${pz === 1 ? 'pieza' : 'piezas'}</small></h3>
+    <div class="pvl">${ks.map(k => `${ks.length > 1 || k ? `<div class="pvp">${esc(k || PE().nom.trim() || 'Cliente')}<small>${pzPara(k)} pz</small></div>` : ''}${Object.entries(ST.carP[k]).filter(([, q]) => q > 0).sort((a, b) => catIdx(catDe(a[0])) - catIdx(catDe(b[0]))).map(([id, q]) => fila(k, id, q)).join('')}`).join('')}</div>
+    <div class="pvt"><span>${T.di && T.di.monto > 0.005 ? 'Total con ' + esc(T.di.lab.charAt(0).toLowerCase() + T.di.lab.slice(1)) : 'Total'}</span><b>${money(T.tot)}</b></div>
+    <div class="pgua dos"><button class="got" data-a="pvX">Agregar más</button><button class="btn" data-a="pesigue">Datos del cliente</button></div></div></div>`; }
+// v114: el pedido a medias se guarda aquí; si Android cierra la app al ir a WhatsApp, no se pierde (6 horas)
+function pedBorr() { if (ST.modo !== 'pedido' || ST.editId) return; const pe = ST.pe || {}; LS.set('pedBorr', carIts().length || pe.nom || pe.tel || pe.dir ? { ts: Date.now(), pe, carP: ST.carP, paras: ST.paras, para: ST.para, paso: ST.peP, pago: ST.pago } : null); }
+function pedBorrLee() { const b = LS.get('pedBorr', null); if (!b || Date.now() - b.ts > 6 * 36e5 || !b.pe) return; ST.modo = 'pedido'; ST.pe = b.pe; if (ST.pe.fecha < hoyMx()) ST.pe.fecha = hoyMx(); ST.carP = b.carP || {}; ST.paras = b.paras || []; ST.para = b.para || ''; ST.pago = b.pago || ''; ST.peP = b.paso === 2 ? 2 : 1; carSuma(); }
 function vVender() {
+  if (ST.modo === 'pedido' && ST.peP === 2) return vPedDatos();
   const c = canalAct(), { b } = quedan(), car = ST.carrito, b0 = { ...b };
   Object.entries(car).forEach(([id, q]) => { const p = prodDe(id); if (p) p.usa.forEach(([x, por]) => { if (x in b) b[x] -= por * q; }); });
   const L = prods().filter(p => N(p.precios[c.lista]) > 0), C = costras(), fl = n => Math.max(0, Math.floor(N(n) + 1e-9));
@@ -1054,26 +1093,13 @@ function vVender() {
   const sec = (cls, titulo, q, ps, id) => ps.length ? `<div class="gsec ${cls}"><span class="dot"></span>${esc(titulo)}${q == null ? '' : VQ === 'barra' ? `<span class="q qtx ${qc(q)}"><b>${q}</b> de ${fl(Math.max(totDia(id), q))}</span>` : VQ === 'circulo' || VQ === 'cuenta' ? `<span class="qcir ${qc(q)}">${q}</span>` : `<span class="qtag ${qc(q)}">${q}/${fl(Math.max(totDia(id), q))}</span>`}</div>${q != null && VQ === 'barra' ? `<div class="hbar ${cls} ${qc(q)}"><i style="width:${Math.min(100, q / Math.max(1, totDia(id), q) * 100)}%"></i></div>` : ''}<div class="grid ${cls}">${ps.map(tile).join('')}</div>` : '';
   const grid = C.comp.map(id => sec(claseCostra(C.bases[id].nombre), nomCostra(C.bases[id].nombre), lim ? fl(b[id]) : null, L.filter(p => p.usa.some(([x]) => x === id)), id)).join('') + sec('gso', 'Sin costra compartida', null, L.filter(C.sola));
   const pz = Object.values(car).reduce((a, q) => a + q, 0), TP = ST.modo === 'pedido' ? pedTot() : null, tot = TP ? TP.tot : Object.entries(car).reduce((a, [id, q]) => { const p = prodDe(id); return a + (p ? N(p.precios[c.lista]) * q : 0); }, 0);
-  const pagos = ((ST.foto && ST.foto.pagos) || ['Efectivo', 'Transferencia', 'Tarjeta']).filter(x => x !== 'Plataforma');
-  if (!ST.pago || !pagos.includes(ST.pago)) ST.pago = pagos[0] || 'Efectivo';
   return `${top('Tira &amp; Miga')}<div class="body">
     ${ST.editId ? '' : `<div class="modo"><button class="${ST.modo !== 'pedido' ? 'on' : ''}" data-a="modo" data-v="venta"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.vender}</svg>Venta</button><button class="${ST.modo === 'pedido' ? 'on' : ''}" data-a="modo" data-v="pedido"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.pedidos}</svg>Pedido</button></div>`}
     ${ST.modo === 'pedido' && ST.editId ? `<div class="pedit"><span>${svg('editar')}Editando pedido de <b>${esc(PE().nom || PE().tel)}</b></span><button data-a="edsalir" aria-label="Salir sin guardar">×</button></div>` : ''}
-    ${ST.modo === 'pedido' ? `<button class="pcu" data-a="pecambiar"><span class="pcd">${svg('fecha')}${esc(cuandoTxt())}</span><small>Cambiar</small></button>${vPara()}` : `<div class="chips">${canales().map(x => `<button class="chip ${x.id === c.id ? 'on' : ''}" data-a="canal" data-id="${esc(x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`}
+    ${ST.modo === 'pedido' ? vPara() : `<div class="chips">${canales().map(x => `<button class="chip ${x.id === c.id ? 'on' : ''}" data-a="canal" data-id="${esc(x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`}
     ${L.length ? grid : '<div class="vacio">Abre la app de la compu para cargar tus productos.</div>'}
-    ${ST.modo === 'pedido' ? vComanda() : ''}
-    ${ST.modo === 'pedido' ? `<div class="pfrm">
-      <div class="rel"><input class="txt" id="pe-nom" placeholder="Nombre" autocomplete="off" value="${esc(PE().nom)}"><div id="pe-sug"></div></div>
-      <input class="txt" id="pe-tel" type="tel" inputmode="tel" placeholder="Teléfono" autocomplete="off" value="${esc(PE().tel)}">
-      ${vDesc()}
-      <textarea class="txt" id="pe-notas" rows="2" placeholder="Notas del pedido">${esc(PE().notas || '')}</textarea>
-      <div class="sel"><button class="${PE().tipo !== 'domicilio' ? 'on' : ''}" data-a="petipo" data-v="recoge">${ic('reloj')}Recoge</button><button class="${PE().tipo === 'domicilio' ? 'on' : ''}" data-a="petipo" data-v="domicilio">${ic('moto')}A domicilio</button></div>
-      ${PE().tipo === 'domicilio' ? `<textarea class="txt" id="pe-dir" rows="2" placeholder="Domicilio">${esc(PE().dir)}</textarea>
-      <div class="env"><button class="cot" data-a="pecotiz">${ic('moto')}Pedir cotización${repSel() ? ' a ' + esc(repSel().nombre) : ''}${PE().cotiz ? ' ✓' : ''}</button><input class="txt" id="pe-env" type="number" inputmode="numeric" min="0" placeholder="Envío $" value="${esc(PE().envio)}"></div>` : ''}
-      <div class="sel">${pagos.map(x => `<button class="${x === ST.pago ? 'on' : ''}" data-a="pago" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-    </div>` : ''}
   </div>
-  <div class="bar">${TP ? `<div class="pdsc" id="pdsc"${TP.di && TP.di.monto > 0.005 ? '' : ' style="display:none"'}>${pdscHtml(TP)}</div>` : ''}<div class="tot"><span class="pzs"><b>${pz}</b> ${pz === 1 ? 'pieza' : 'piezas'}${pz ? `<button class="borr" data-a="vaciar">${svg('merma')}Borrar</button>` : ''}</span><b id="ptot">${money(tot)}</b></div>${ST.modo === 'pedido' ? `<button class="btn" data-a="pedir" ${pz ? '' : 'disabled'}>${ST.editId ? 'Guardar cambios' : 'Guardar pedido'}</button>${ST.peVen ? venCuando() : ''}` : `<button class="btn" data-a="vender" ${pz ? '' : 'disabled'}>${c.app ? 'Registrar venta' : 'Cobrar'}</button>`}</div>`;
+  <div class="bar">${TP ? `<div class="pdsc" id="pdsc"${TP.di && TP.di.monto > 0.005 ? '' : ' style="display:none"'}>${pdscHtml(TP)}</div>` : ''}<div class="tot"><span class="pzs"><b>${pz}</b> ${pz === 1 ? 'pieza' : 'piezas'}${pz ? `<button class="borr" data-a="vaciar">${svg('merma')}Borrar</button>` : ''}</span><b id="ptot">${money(tot)}</b></div>${ST.modo === 'pedido' ? `<button class="btn" data-a="peprev" ${pz ? '' : 'disabled'}>Continuar</button>` : `<button class="btn" data-a="vender" ${pz ? '' : 'disabled'}>${c.app ? 'Registrar venta' : 'Cobrar'}</button>`}</div>`;
 }
 const icPago = x => /efect/i.test(x) ? 'efectivo' : /transf/i.test(x) ? 'transf' : /tarj/i.test(x) ? 'tarjeta' : 'vender';
 function vCobro() { const c = canalAct(), its = Object.entries(ST.carrito).filter(([, q]) => q > 0), pz = its.reduce((a, [, q]) => a + q, 0);
@@ -1134,11 +1160,16 @@ function repgBtn(p) { const ts = repgL()[repgK(p)];
   return `<div class="cotz"><button class="${ts ? 'ya' : ''}" data-a="repg" data-id="${esc(p.id)}">${ic('moto')}<span>${ts ? `Repartidor pedido · listo ${repgHora(ts)}` : `Pedir repartidor · listo <span data-repgh>${repgHora(Date.now() + REP_MIN * 6e4)}</span>`}</span></button></div>`; }
 function txtRepg(p, min, ts) {
   const m = v => money(v).replace(/,/g, ''), dir = String(p.dir || '').replace(/\s*,?\s*\n+\s*/g, ', ').trim(), ub = p.ubic || '', tk = Math.max(0, N(p.total) - N(p.envio)), ant = N(p.anticipo);
-  return [REP_MAPA, '', '*ESPERAR POR EL ÁREA DE SALIDA, AVISAR DE LA LLEGADA AL DOMICILIO*', '', 'Solicito Repartidor:', '',
+  return [REP_MAPA, '', '*ESPERAR POR EL ÁREA DE SALIDA, AVISAR DE LA LLEGADA AL DOMICILIO*', '', '', 'Solicito Repartidor:', '',
     `🏠 Dirección del cliente: ${dir || (/^https?:/i.test(ub) ? ub : ub ? 'https://maps.google.com/?q=' + encodeURIComponent(ub) : '')}`.trim(), '',
     `📲 Teléfono cliente: ${telVe(p.tel)}`.trim(), '',
     `💰 Valor ticket: ${m(tk)}${p.pag ? ' (ya pagado, no cobrar)' : ant > 0.005 ? ` (ya dio ${m(ant)} de anticipo, cobrar ${m(Math.max(0, tk - ant))})` : ''}`, '',
     `⏰ El pedido está listo en: ${min} min (${repgHora(ts)})`].join('\n'); }
+// v114: foto de la salida (salida.jpg) que acompaña al mensaje del grupo. El enlace de WhatsApp no lleva imágenes, así que se usa Compartir de Android; si no se puede, va el enlace con el texto solo.
+let RGF = null;
+const rgfCarga = async () => { if (RGF) return; try { const r = await fetch('./salida.jpg'), b = r.ok && await r.blob(); if (b && /^image/.test(b.type)) RGF = new File([b], 'salida.jpg', { type: 'image/jpeg' }); } catch (e) {} };
+const rgfVa = () => { try { return !!RGF && !!navigator.canShare && navigator.canShare({ files: [RGF] }); } catch (e) { return false; } };
+rgfCarga();
 function vRepg() { const p = pedidos().find(x => x.id === ST.rg.id); if (!p) { ST.rg = null; return ''; } const m = ST.rg.min;
   return `<div class="ov" data-a="rgFuera"><div class="ven sinc" role="dialog" aria-label="Pedir repartidor"><h3>Pedir repartidor<small>${esc(p.cliente || 'Cliente')} · Envío ${money(p.envio)}</small></h3>
     <div class="rgt"><button data-a="rgMas" data-v="-5" aria-label="5 minutos menos" ${m <= 5 ? 'disabled' : ''}>−</button><div aria-live="polite"><b>${m} min</b><span>Listo a las <span data-repgh="${m}">${repgHora(Date.now() + m * 6e4)}</span></span></div><button data-a="rgMas" data-v="5" aria-label="5 minutos más" ${m >= 120 ? 'disabled' : ''}>+</button></div>
@@ -1736,7 +1767,7 @@ const holdIr = a => { holdCierra(); if (a === 'masa') abrirMasa(); else A.vista(
 document.addEventListener('click', ev => { const b = ev.target.closest('button,[data-a],a'); if (b && !b.disabled && !b.classList.contains('ov')) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }, true);
 document.addEventListener('click', ev => { if (ev.target.closest('.hm-dim')) { holdCierra(); ev.stopPropagation(); return; } const it = ev.target.closest('.hm-it'); if (it) { ev.stopPropagation(); holdIr(it.dataset.ir); return; } if (document.querySelector('.hm') && !(A.holdHecho && Date.now() - A.holdHecho < 1500)) holdCierra(); }, true);
 const abrirMasa = () => { if (ST.vista !== 'masa') ST.masaDe = ST.vista; ST.vista = 'masa'; ST.rec = []; ST.alm = ''; ST.pagando = ''; pinta(); if ($('.body')) $('.body').scrollTop = 0; };
-function pinta() { if (GS.on) { GS.pend = true; return; } /* no redibujar mientras el dedo recorre la gráfica */ if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
+function pinta() { pedBorr(); if (GS.on) { GS.pend = true; return; } /* no redibujar mientras el dedo recorre la gráfica */ if (ST.vista !== pinta.v) { pinta.v = ST.vista; holdCierra(); }
   const ovAntes = !!document.querySelector('.ov'), foco = document.activeElement && document.activeElement.id, pos = foco ? document.activeElement.selectionStart : null, sc = $('.body') ? $('.body').scrollTop : 0;
   $('#app').innerHTML = !LS.get('k', '') ? vSetup() : (ST.vista === 'pedidos' ? vPedidos() : ST.vista === 'plan' ? vPlan() : ST.vista === 'planman' ? vPlanMan() : ST.vista === 'rellenos' ? vRell() : ST.vista === 'quedan' ? vQuedan() : ST.vista === 'ventas' ? vVentas() : ST.vista === 'catalogo' ? vCatalogo() : ST.vista === 'masa' ? vMasa() : vVender());
   // La barra de abajo se agrega aparte: aunque una pantalla deje un <div> sin cerrar, nunca queda dentro de la parte que se desplaza
@@ -1748,6 +1779,7 @@ function pinta() { if (GS.on) { GS.pend = true; return; } /* no redibujar mientr
   if (LS.get('k', '') && ST.rg && ST.vista === 'pedidos') $('#app').insertAdjacentHTML('beforeend', vRepg());
   if (LS.get('k', '') && ST.sinc) $('#app').insertAdjacentHTML('beforeend', vSinc());
   if (LS.get('k', '') && ST.pm && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vProdMenu());
+  if (LS.get('k', '') && ST.peVis && ST.modo === 'pedido' && ST.peP !== 2 && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vPrev());
   if (LS.get('k', '') && ST.cobrar && ST.vista === 'vender') $('#app').insertAdjacentHTML('beforeend', vCobro());
   if (LS.get('k', '') && ST.pmenu && ST.vista === 'pedidos') $('#app').insertAdjacentHTML('beforeend', vPedMenu());
   if (!ovAntes) document.querySelectorAll('.ov').forEach(o => o.classList.add('ani'));
@@ -1806,6 +1838,8 @@ const rxHoja = (id, modo) => { const x = (rxCalc() || { Y: {} }).Y[id]; if (!x) 
 const rxMete = id => { const V = ST.rx, v = rxNum(V.txs[id]); if (v === null) return false; (V.bols[id] = V.bols[id] || []).push(v); V.txs[id] = ''; return true; };
 const rxFoco = id => { const i = document.getElementById(id); if (i) i.focus({ preventScroll: true }); };
 const rxMio = V => !!V && (!!V.tx || Object.values(V.bols || {}).some(L => L.length) || Object.values(V.txs || {}).some(Boolean));
+const pedPaso = n => { ST.peP = n; ST.peVis = ST.peOtro = ST.peDsc = ST.peNota = false; };
+const peFalta = (id, t) => { toast(t); const i = document.getElementById(id); if (i) i.focus(); };
 const A = {
   rxDia: el => { ST.rxDia = el.dataset.v; pinta(); },
   rxAbre: el => rxHoja(el.dataset.id),
@@ -1852,7 +1886,7 @@ const A = {
     mandar({ tipo: 'almacen', accion: 'prod', motivo: '', plan: 1, base: N(P.bk), lineas: L.map(r => ({ recetaId: r[4], cantidad: N(r[2]) })) }); sonar('listo'); toast(`Producción registrada: ${planPz(L)}`); },
   planQ: el => { const P = planDe(), id = el.dataset.id, f = P && P.filas.find(r => r[4] === id); if (!f || P.hecho) return; const paso = f[6] < 1 ? 6 : 1, v = Math.min(999, Math.max(0, f[2] + N(el.dataset.v) * paso));
     if (!ST.planQ || ST.planQ.meta !== P.fecha) ST.planQ = { meta: P.fecha, q: {} }; ST.planQ.q[id] = v; LS.set('planQ', ST.planQ); pinta(); clearTimeout(planManda.t); planManda.t = setTimeout(planManda, 1200); },
-  vista: el => { ST.planYa = false; ST.rg = null; ST.rx = null; ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = false; ST.cancelId = ''; ST.peVen = false; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  vista: el => { ST.planYa = false; ST.rg = null; ST.rx = null; ST.corte = false; ST.gx = null; ST.pm = ''; ST.pmenu = ''; ST.cobrar = ST.peVis = false; ST.cancelId = ''; ST.vista = el.dataset.v; LS.set('vista', ST.vista); ST.pagando = ''; ST.alm = ''; ST.rec = []; ST.dia = 'hoy'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   sync: () => sync(true),
   sinc: () => { ST.sinc = true; pinta(); },
   gasto: () => { ST.gx = GX0(); pinta(); if ($('.body')) $('.body').scrollTop = 0; },
@@ -1941,11 +1975,15 @@ const A = {
     if (p && limitaStock()) { const usado = x => Object.entries(ST.carrito).reduce((a, [k, q]) => { const o = prodDe(k); return a + (o ? o.usa.filter(u => u[0] === x).reduce((s, u) => s + u[1] * q, 0) : 0); }, 0);
       if (p.agotado || p.usa.some(([x, por]) => (x in b) && b[x] - usado(x) < por - 1e-9)) { ST.agot = id; if (navigator.vibrate) navigator.vibrate([30, 40, 30]); pinta(); toast('Agotado'); return; } }
     ST.agot = ''; sonar('pop'); if (ST.modo === 'pedido') { const m = ST.carP[ST.para] = ST.carP[ST.para] || {}; m[id] = (m[id] || 0) + 1; carSuma(); } else ST.carrito[id] = (ST.carrito[id] || 0) + 1; if (navigator.vibrate) navigator.vibrate(8); pinta(); },
-  modo: el => { const v = el.dataset.v; if (v === 'pedido' && ST.modo !== 'pedido') { ST.pe = null; PE().fecha = hoyMx(); ST.peOtro = false; ST.peVen = true; pedReset(); } if (v === 'venta' && ST.modo === 'pedido') pedReset(); ST.modo = v; pinta(); },
-  pecambiar: () => { ST.peOtro = PE().fecha !== hoyMx(); ST.peVen = true; pinta(); },
-  pecuando: el => { ST.peOtro = el.dataset.v === 'otro'; PE().fecha = ST.peOtro ? (PE().fecha > hoyMx() ? PE().fecha : masDias(hoyMx(), 1)) : hoyMx(); pinta(); },
-  pelisto: () => { const f = document.getElementById('pe-fecha'), h = document.getElementById('pe-hora'); if (f && f.value) PE().fecha = f.value; if (h) PE().hora = h.value; ST.peVen = false; pinta(); },
-  'peven-fuera': (el, ev) => { if (ev && ev.target === el) { ST.peVen = false; pinta(); } },
+  modo: el => { const v = el.dataset.v; if (v === 'pedido' && ST.modo !== 'pedido') { ST.pe = null; PE().fecha = hoyMx(); pedPaso(1); pedReset(); } if (v === 'venta' && ST.modo === 'pedido') { pedReset(); LS.set('pedBorr', null); } ST.modo = v; pinta(); },
+  pecuando: el => { const v = el.dataset.v, pe = PE(), h = hoyMx(), m = masDias(h, 1); ST.peOtro = v === 'otro'; pe.fecha = v === 'hoy' ? h : v === 'man' ? m : pe.fecha > m ? pe.fecha : masDias(h, 2); pinta(); },
+  peprev: () => { ST.peVis = true; pinta(); },
+  pvX: () => { ST.peVis = false; pinta(); },
+  pvFuera: (el, ev) => { if (ev && ev.target === el) { ST.peVis = false; pinta(); } },
+  masP: el => { const k = el.dataset.p, id = el.dataset.id, m = ST.carP[k] = ST.carP[k] || {}; m[id] = (m[id] || 0) + 1; carSuma(); sonar('pop'); pinta(); },
+  pesigue: () => { ST.peVis = false; ST.peP = 2; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  peprods: () => { ST.peP = 1; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
+  peMas: el => { ST[el.dataset.v] = true; pinta(); if (el.dataset.v === 'peNota') { const i = document.getElementById('pe-notas'); if (i) i.focus(); } },
   petipo: el => { PE().tipo = el.dataset.v; pinta(); },
   dtipo: el => { const d = PE().desc, v = el.dataset.v; d.t = v; if (v === 'nxm' && !N(d.n)) { d.n = '3'; d.m = '2'; } if (!v) Object.assign(d, { v: '', n: '', m: '', p: '' }); else if (!d.p) { const cs = [...new Set(carIts().map(([id]) => catDe(id)))]; if (cs.length > 1 && cs.includes('Conchas')) d.p = 'cat:Conchas'; } pinta(); if (v === 'pct' || v === 'monto') setTimeout(() => { const i = document.getElementById('pe-dv'); if (i && !i.value) i.focus(); }, 30); },
   dval: el => { PE().desc.v = el.dataset.v; pinta(); },
@@ -1967,21 +2005,23 @@ const A = {
   ctBorra: () => { LS.set('cotz', cotzL().filter(x => x.id !== ST.ct.id)); ST.ct = null; pinta(); toast('Cotización borrada'); },
   ctSi: () => { const c = ST.ct; ST.ct = null; ST.editId = ''; ST.vista = 'vender'; if (ST.modo === 'pedido') ST.modo = 'venta'; A.modo({ dataset: { v: 'pedido' } });
     Object.assign(PE(), { nom: c.nom.trim(), tel: c.tel, tipo: 'domicilio', dir: c.dir.trim(), ubic: '', envio: String(c.env), cotiz: true, ctId: c.id, ctEnv: c.env }); pinta(); },
-  repg: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (!p.dir && !p.ubic) return toast('El pedido no tiene domicilio'); ST.rg = { id: p.id, min: REP_MIN }; pinta(); },
+  repg: el => { rgfCarga(); const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (!p.dir && !p.ubic) return toast('El pedido no tiene domicilio'); ST.rg = { id: p.id, min: REP_MIN }; pinta(); },
   rgFuera: (el, ev) => { if (ev && ev.target === el) { ST.rg = null; pinta(); } },
   rgMas: el => { ST.rg.min = Math.max(5, Math.min(120, ST.rg.min + N(el.dataset.v))); pinta(); },
   rgMin: el => { ST.rg.min = N(el.dataset.v); pinta(); },
   rgVa: () => { const p = pedidos().find(x => x.id === ST.rg.id), min = ST.rg.min, ts = Date.now() + min * 6e4; ST.rg = null; if (!p) return pinta();
-    const txt = txtRepg(p, min, ts); LS.set('repPed', Object.fromEntries([...Object.entries(repgL()).filter(([k, t]) => Date.now() - t < 7 * 864e5), [repgK(p), ts]])); pinta();
+    const txt = txtRepg(p, min, ts), ya = () => { LS.set('repPed', Object.fromEntries([...Object.entries(repgL()).filter(([k, t]) => Date.now() - t < 7 * 864e5), [repgK(p), ts]])); pinta(); };
     try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
-    location.href = `https://wa.me/?text=${encodeURIComponent(txt)}`; },
+    const enlace = () => { ya(); location.href = `https://wa.me/?text=${encodeURIComponent(txt)}`; };
+    if (!rgfVa()) return enlace(); pinta();
+    navigator.share({ files: [RGF], text: txt }).then(ya, e => { if (e && e.name === 'AbortError') return; enlace(); }); },
   cotped: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; if (!p.dir && !p.ubic) return toast('El pedido no tiene domicilio');
     const url = urlCotiza(p.dir, p.ubic);
     LS.set('cotEnv', [...LS.get('cotEnv', []).filter(x => x !== p.id), p.id].slice(-300)); pinta(); location.href = url; },
   peeditar: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return;
     pedReset(); (p.its || []).forEach(([id, q, k]) => { if (!prodDe(id)) return; k = k || ''; if (k && !ST.paras.includes(k)) ST.paras.push(k); const m = ST.carP[k] = ST.carP[k] || {}; m[id] = (m[id] || 0) + q; }); (p.paras || []).forEach(k => { if (k && !ST.paras.includes(k)) ST.paras.push(k); }); carSuma();
     ST.pe = { notas: notaCli(p), nom: p.cliente || '', tel: p.tel || '', fecha: p.entrega || hoyMx(), hora: p.hora || '', tipo: p.tipo === 'domicilio' ? 'domicilio' : 'recoge', dir: p.dir || '', ubic: p.ubic || '', envio: p.envio === '' || p.envio == null ? '' : String(p.envio), cotiz: false, desc: p.dsc ? { t: p.dsc[0] || '', v: p.dsc[1] || '', n: p.dsc[2] || '', m: p.dsc[3] || '', p: p.dsc[4] || '' } : { t: '', v: '', n: '', m: '', p: '' } };
-    if (p.pago) ST.pago = typeof p.pago === 'string' ? p.pago : ST.pago; ST.editId = p.id; ST.editCel = p.cel || ''; ST.editLlave = marcaLlave(p); ST.modo = 'pedido'; ST.peVen = false; ST.vista = 'vender'; pinta(); },
+    if (p.pago) ST.pago = typeof p.pago === 'string' ? p.pago : ST.pago; ST.editId = p.id; ST.editCel = p.cel || ''; ST.editLlave = marcaLlave(p); ST.modo = 'pedido'; pedPaso(2); ST.vista = 'vender'; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   edsalir: () => { ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; pinta(); },
   copQueda: el => { const t = textoQueda(); const ok = () => { toast('Copiado · pégalo en WhatsApp'); const b = document.querySelector('.qcop[data-a=copQueda]'); if (b) { const h = b.innerHTML; b.classList.remove('cop'); void b.offsetWidth; b.classList.add('cop'); b.innerHTML = `<i>${WA}</i>¡Copiado!`; clearTimeout(A.copT); A.copT = setTimeout(() => { const c = document.querySelector('.qcop[data-a=copQueda]'); if (c) { c.classList.remove('cop'); c.innerHTML = h; } }, 1600); } };
     try { navigator.clipboard.writeText(t).then(ok, () => { prompt('Copia el mensaje', t); }); } catch (e) { prompt('Copia el mensaje', t); } },
@@ -1999,8 +2039,8 @@ const A = {
   'cancel-si': el => { const p = pedidos().find(x => x.id === el.dataset.id); ST.cancelId = ''; if (!p) return pinta();
     mandar({ tipo: 'pedidoEdit', ...marcaLlave(p), cancelar: true }); toast(`Pedido de ${p.cliente || 'cliente'} cancelado`); },
   pedir: () => { const pe = PE(), c = (canales().find(x => !x.app) || canalAct()), items = itemsPed(), paras = ST.paras.filter(k => pzPara(k) > 0);
-    if (!items.length) return; if (!pe.nom.trim() && !pe.tel.trim()) return toast('Falta el nombre o el teléfono');
-    if (!pe.fecha) return toast('Falta la fecha'); if (pe.tipo === 'domicilio' && !pe.dir.trim()) return toast('Falta el domicilio');
+    if (!items.length) return; if (!pe.nom.trim() && !pe.tel.trim()) return peFalta('pe-nom', 'Falta el nombre o el teléfono');
+    if (!pe.fecha) return peFalta('pe-fecha', 'Falta la fecha'); if (pe.tipo === 'domicilio' && !pe.dir.trim()) return peFalta('pe-dir', 'Falta el domicilio');
     const d = pe.desc || {}; if (d.t === 'pct' && !(N(d.v) > 0 && N(d.v) <= 100)) return toast('Escribe el porcentaje de descuento'); if (d.t === 'monto' && !(N(d.v) > 0)) return toast('Escribe el monto del descuento'); if (d.t === 'nxm' && !(N(d.n) >= 2 && N(d.m) >= 1 && N(d.m) < N(d.n))) return toast('En lleva y paga, "paga" debe ser menor');
     const desc = d.t ? { t: d.t, v: d.t === 'nxm' ? '' : N(d.v), n: d.t === 'nxm' ? N(d.n) : '', m: d.t === 'nxm' ? N(d.m) : '', p: d.p || '' } : { t: '' };
     if (ST.editId) { const loc = ST.editId.startsWith('cel:');
@@ -2008,7 +2048,9 @@ const A = {
       ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; pinta(); sonar('listo'); toast('Cambios guardados'); return; }
     mandar({ tipo: 'pedido', cobrar: pedTot().tot + (pe.tipo === 'domicilio' ? N(pe.envio) : 0), pz: items.reduce((a, i) => { const n = (prodDe(i.productoId) || {}).nombre || '', k = /(\d+)\s*pz\b/i.exec(n); return a + N(i.cant) * (k ? N(k[1]) : /navide/i.test(n) ? 6 : 1); }, 0), cliente: pe.nom.trim(), tel: pe.tel.trim(), entrega: pe.fecha, hora: pe.hora, entregaTipo: pe.tipo, direccion: pe.tipo === 'domicilio' ? pe.dir.trim() : '', ubicacion: pe.tipo === 'domicilio' ? (pe.ubic || '') : '', envio: pe.tipo === 'domicilio' && pe.envio !== '' ? N(pe.envio) : '', cotiz: !!pe.cotiz, ...(pe.ctId && pe.tipo === 'domicilio' && pe.envio !== '' && N(pe.envio) === N(pe.ctEnv) ? { acepto: true } : {}), pago: ST.pago, lista: c.lista, items, paras, ...(String(pe.notas || '').trim() ? { notas: String(pe.notas).trim() } : {}), ...(d.t ? { desc } : {}) });
     if (pe.ctId) LS.set('cotz', cotzL().filter(x => x.id !== pe.ctId));
-    pedReset(); ST.pe = null; ST.modo = 'venta'; pinta(); avSonar('registrar'); toast(`Pedido guardado · ${pe.nom.trim() || pe.tel.trim()}`); },
+    const cel = [...ST.cola, ...ST.enviados].filter(m => m.tipo === 'pedido').sort((a, b) => b.ts - a.ts)[0]; LS.set('pedBorr', null);
+    pedReset(); ST.pe = null; ST.modo = 'venta'; pinta(); avSonar('registrar'); toast(`Pedido guardado · ${pe.nom.trim() || pe.tel.trim()}`); return cel && cel.id; },
+  pedirTk: () => { const id = A.pedir(); if (id) A.ticket({ dataset: { id: 'cel:' + id } }); },
   menos: el => { const id = el.dataset.id; ST.agot = ''; if (ST.modo === 'pedido') { const m = ST.carP[ST.para] || {}; m[id] = (m[id] || 0) - 1; if (m[id] <= 0) delete m[id]; carSuma(); return pinta(); } ST.carrito[id] = (ST.carrito[id] || 0) - 1; if (ST.carrito[id] <= 0) delete ST.carrito[id]; pinta(); },
   vaciar: () => { if (ST.modo === 'pedido') { const ps = ST.paras; pedReset(); ST.paras = ps; } else ST.carrito = {}; pinta(); },
   pago: el => { ST.pago = el.dataset.v; pinta(); },
@@ -2062,7 +2104,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 document.addEventListener('input', ev => { if (ST.rx && (ev.target.id === 'rx-q' || ev.target.dataset.rxc)) { const v = ev.target.value = ev.target.value.replace(/[^\d.,]/g, ''); if (ev.target.id === 'rx-q') { ST.rx.tx = v; pinta(); } else ST.rx.txs[ev.target.dataset.rxc] = v; return; } if (/^ct-(nom|tel|dir|env)$/.test(ev.target.id) && ST.ct) { ST.ct[ev.target.id.slice(3)] = ev.target.value; return; } if (ev.target.id === 'rep-nom' || ev.target.id === 'rep-tel') { (ST.repN || (ST.repN = {}))[ev.target.id.slice(4)] = ev.target.value; return; } if (ev.target.id === 'mz-v') { const z = MZ(); z.v = ev.target.value.replace(/[^\d.]/g, ''); LS.set('masa', z); pinta(); return; } if (ev.target.id === 'cli') ST.cliente = ev.target.value; if (ev.target.id === 'rec-q') { ST.recQ = ev.target.value; recFiltra(); return; } if (ev.target.id === 'rg-a' || ev.target.id === 'rg-b') { if (!ev.target.value) return; const P = vtPeriodo(); ST.rg = { a: P.a, b: P.b, [ev.target.id === 'rg-a' ? 'a' : 'b']: ev.target.value }; LS.set('rg', ST.rg); pinta(); return; }
   const dk = { 'pe-dv': 'v', 'pe-dn': 'n', 'pe-dm': 'm' }[ev.target.id]; if (dk) { PE().desc[dk] = ev.target.value; pintaTot(); return; }
   const pk = { 'pe-notas': 'notas', 'pe-nom': 'nom', 'pe-tel': 'tel', 'pe-fecha': 'fecha', 'pe-hora': 'hora', 'pe-dir': 'dir', 'pe-env': 'envio' }[ev.target.id];
-  if (pk) { PE()[pk] = ev.target.value; if (pk === 'dir') { PE().ubic = ''; PE().cotiz = false; } if (pk === 'nom') pePintaSug(); } if (ST.gx && /^gx-/.test(ev.target.id || '') && !/^gx-file/.test(ev.target.id)) { const G = ST.gx, id = ev.target.id, v = ev.target.value, k = N(ev.target.dataset.k), l = G.lin[k], num = v.replace(/[^\d.]/g, '');
+  if (pk) { PE()[pk] = ev.target.value; if (pk === 'dir') { PE().ubic = ''; PE().cotiz = false; } if (pk === 'nom') pePintaSug(); if (pk === 'envio') pintaTot(); pedBorr(); } if (ST.gx && /^gx-/.test(ev.target.id || '') && !/^gx-file/.test(ev.target.id)) { const G = ST.gx, id = ev.target.id, v = ev.target.value, k = N(ev.target.dataset.k), l = G.lin[k], num = v.replace(/[^\d.]/g, '');
     if (id === 'gx-monto') { G.monto = num; } else if (id === 'gx-con') { G.con = v; return; } else if (id === 'gx-prov') { G.prov = v; return; } else if (id === 'gx-fecha') { if (v) G.fecha = v; }
     else if (/^gx-q-/.test(id) && l) { l.q = v; G.sugK = k; } else if (/^gx-c-/.test(id) && l) l.cont = num; else if (/^gx-p-/.test(id) && l) l.paq = num; else if (/^gx-m-/.test(id) && l) l.imp = num;
     pinta(); return; }
@@ -2091,9 +2133,10 @@ setInterval(async () => { if (document.hidden || ST.ocupado || !LS.get('k', ''))
     if (ST.cancelId) { ST.cancelId = ''; return true; }
     if (ST.pmenu) { ST.pmenu = ''; return true; }
     if (ST.cobrar) { ST.cobrar = false; return true; }
-    if (ST.peVen) { ST.peVen = false; return true; }
+    if (ST.peVis) { ST.peVis = false; return true; }
     if (ST.paraNuevo) { ST.paraNuevo = false; return true; }
     if (ST.pagando) { ST.pagando = ''; return true; }
+    if (ST.vista === 'vender' && ST.modo === 'pedido' && (ST.editId ? ST.peP !== 2 : ST.peP === 2)) { ST.peP = ST.editId ? 2 : 1; return true; }
     if (ST.editId) { ST.editId = ''; pedReset(); ST.pe = null; ST.modo = 'venta'; ST.vista = 'pedidos'; return true; }
     if (ST.alm) { ST.alm = ''; ST.almQ = {}; return true; }
     if (ST.planYa) { ST.planYa = false; return true; }
@@ -2130,6 +2173,7 @@ avGuarda();
 // Una vez al día confirma el alta: si Chrome cambió la dirección de avisos de este celular, se corrige sola
 if (avEstado() === 'on' && LS.get('avisosF', '') !== hoyMx() + AV_V && LS.get('k', '')) avAlta().catch(() => {});
 window.__CEL = { ST, sync, pinta, SON };
+if (IR_PED == null) pedBorrLee();
 temaPon(); planManda(); pinta(); sync();
 })();
 </script>
