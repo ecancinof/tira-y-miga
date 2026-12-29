@@ -373,7 +373,7 @@ button,:is(input,textarea):where(input,.una){font:inherit;color:inherit}
 .sinc .sr.warn{border-color:var(--inf)!important}.sinc .sr.warn b{color:var(--inf-t)!important}
 
 /* v118: numerito de Pedidos en naranja sólido, como la cápsula Hoy (cuenta los de hoy) */
-.bdg{background:var(--cru)!important;color:var(--aci)!important;border:1.5px solid var(--cru)!important;box-shadow:0 0 0 2px var(--s)}
+.bdg{background:var(--hoy-f)!important;color:#fff!important;border:1.5px solid var(--hoy-f)!important;box-shadow:0 0 0 2px var(--s)}
 
 /* v81: Plan del día (Producción = naranja) */
 .plbtn{position:fixed;right:14px;bottom:calc(var(--navh,72px) + 14px);z-index:15;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border:0;border-radius:26px;background:var(--cru);color:#fff;font:inherit;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4)}
@@ -479,12 +479,13 @@ button,:is(input,textarea):where(input,.una){font:inherit;color:inherit}
 #app .sel button:active,#app .chip:not(.pch):active,#app .big button[data-a=pecuando]:active,#app .pagos button:active,#app .cobro .pg button:active,#app .mot button:active,#app .mz-ch button:active,#app .pcu:active,#app .pcu:active>:first-child,#app .gx .ub:active,#app .com .ch button:active,#app .modo button:active,#app .mz-seg button:active{background:var(--ac);color:var(--aci)}
 /* v112: Hoy, Mañana, Todos y Pasados de Pedidos con el color de la cápsula de las comandas: fondo blanco, contorno y letra de color; sólido al elegir */
 #app .chip[data-a=filtro]{font-weight:600}
-#app .fd-hoy{--fc:var(--cru);--ft:var(--cru);--fo:var(--aci)}
-#app .fd-man{--fc:var(--inf);--ft:color-mix(in srgb,var(--inf) 55%,var(--inf-t));--fo:var(--inf-o)}
-#app .fd-todos{--fc:color-mix(in srgb,var(--ink) 70%,var(--s));--ft:var(--fc);--fo:var(--s)}
-#app .fd-pas{--fc:var(--bad);--ft:var(--bad);--fo:var(--s)}
+:root{--hoy-f:#C24E00;--gris-f:#6B6B6B;--rojo-f:#CC0000}/* v119: elegidas y numerito con el mismo color en claro y oscuro; todo el texto con contraste de 4.5 o más */
+#app .fd-hoy{--fc:var(--cru);--ft:color-mix(in srgb,var(--cru) 80%,var(--ink));--ff:var(--hoy-f);--fo:#fff}
+#app .fd-man{--fc:var(--inf);--ft:color-mix(in srgb,var(--inf) 25%,var(--inf-t));--ff:var(--inf);--fo:var(--inf-o)}
+#app .fd-todos{--fc:color-mix(in srgb,var(--ink) 70%,var(--s));--ft:var(--fc);--ff:var(--gris-f);--fo:#fff}
+#app .fd-pas{--fc:var(--bad);--ft:var(--bad);--ff:var(--rojo-f);--fo:#fff}
 #app .chip[data-a=filtro]:not(.on){background:var(--s);border:1.5px solid var(--fc);color:var(--ft)}
-#app .chip[data-a=filtro].on,#app .chip[data-a=filtro]:active{background:var(--fc);border:1.5px solid var(--fc);color:var(--fo)}
+#app .chip[data-a=filtro].on,#app .chip[data-a=filtro]:active{background:var(--ff);border:1.5px solid var(--ff);color:var(--fo)}
 /* acción principal */
 #app .btn:not(.qcop):not(.cbtn):not([data-a=pmAgot]):not([data-a=gxLeer]),#app .ven .big button.on:not(.bad):not([data-a=pecuando]),#app .mz-cp{background:var(--ac);border:1px solid var(--ac);color:var(--aci)}
 #app .btn:not(.qcop):not(.cbtn):not([data-a=pmAgot]):not([data-a=gxLeer]):not(:disabled):active,#app .ven .big button.on:not(.bad):not([data-a=pecuando]):active,#app .mz-cp:active{filter:brightness(.85)}
