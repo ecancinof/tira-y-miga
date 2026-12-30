@@ -1016,6 +1016,7 @@ const canalDir = () => canales().find(x => !x.app) || canalAct();
 const canalPed = () => canales().find(x => x.id === PE().canal) || canalDir();
 const canalDe = p => (p && p.canal && canales().find(x => x.id === p.canal)) || canalDir();
 const canCls = c => 'cn-' + (/didi/i.test(c.nombre) ? 'didi' : /uber/i.test(c.nombre) ? 'uber' : c.app ? 'otro' : 'dir');
+const pagosDe = c => c.app ? (/didi/i.test(c.nombre) ? ['Plataforma', 'Efectivo'] : ['Plataforma']) : ((ST.foto && ST.foto.pagos) || ['Efectivo', 'Transferencia', 'Tarjeta']).filter(x => x !== 'Plataforma');
 const vCanales = (act, a) => `<div class="chips cns" role="group" aria-label="Canal">${canales().map(x => `<button class="chip ${canCls(x)} ${x.id === act.id ? 'on' : ''}" aria-pressed="${x.id === act.id}" data-a="${a}" data-id="${esc(x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`;
 const catsOrden = () => (ST.foto && ST.foto.cats) || [];
 const catDe = id => { const p = prodDe(id); return (p && p.cat) || 'Otros'; };
@@ -1068,7 +1069,7 @@ function vProdMenu() { const p = prodDe(ST.pm); if (!p) return ''; const Q = ST.
     <div class="big"><button data-a="pmX">Cerrar</button><button class="on" data-a="pmGuardar">Guardar</button></div></div></div>`; }
 // v114: paso 2 del pedido. Todos los datos en una pantalla; descuento y nota se abren solo si se necesitan.
 function vPedDatos() { const pe = PE(), cp = canalPed(), app = !!cp.app, h = hoyMx(), man = masDias(h, 1), T = pedTot(), pz = carIts().reduce((a, [, q]) => a + q, 0), dom = pe.tipo === 'domicilio', otro = !!ST.peOtro || (pe.fecha !== h && pe.fecha !== man);
-  const pagos = ((ST.foto && ST.foto.pagos) || ['Efectivo', 'Transferencia', 'Tarjeta']).filter(x => x !== 'Plataforma'); if (!ST.pago || !pagos.includes(ST.pago)) ST.pago = pagos[0] || 'Efectivo';
+  const pagos = pagosDe(cp); if (!ST.pago || !pagos.includes(ST.pago)) ST.pago = pagos[0] || 'Efectivo';
   const dsc = !app && (ST.peDsc || !!pe.desc.t), nota = ST.peNota || !!String(pe.notas || '').trim(), tk = peTk();
   const op = (on, a, v, t) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
   return `${top(ST.editId ? 'Editar pedido' : 'Pedido')}<div class="body pdat">
@@ -1080,7 +1081,7 @@ function vPedDatos() { const pe = PE(), cp = canalPed(), app = !!cp.app, h = hoy
     <div class="env"><label class="phr"><span>Envío $</span><textarea class="una txt" id="pe-env" inputmode="decimal" aria-label="Costo de envío" enterkeyhint="done" rows="1" spellcheck="false" autocomplete="off">${esc(pe.envio)}</textarea></label><button class="cot${pe.cotiz ? ' ya' : ''}" data-a="pecotiz">${pe.cotiz ? 'Tarifa pedida' : 'Pedir tarifa'}</button></div>` : ''}
     <div class="sel">${op(!otro && pe.fecha === h, 'pecuando', 'hoy', 'Hoy')}${op(!otro && pe.fecha === man, 'pecuando', 'man', 'Mañana')}${op(otro, 'pecuando', 'otro', 'Otro día')}</div>
     <div class="${otro ? 'dos' : ''}">${otro ? `<input class="txt" id="pe-fecha" type="date" aria-label="Fecha" min="${h}" value="${esc(pe.fecha)}">` : ''}<label class="phr"><span>Hora</span><input class="txt" id="pe-hora" type="time" aria-label="Hora" value="${esc(pe.hora)}"></label></div>
-    ${app ? '' : `<div class="sel">${pagos.map(x => op(x === ST.pago, 'pago', x, esc(x))).join('')}</div>`}
+    ${pagos.length < 2 ? '' : `<div class="sel" role="group" aria-label="Forma de pago">${pagos.map(x => op(x === ST.pago, 'pago', x, esc(x))).join('')}</div>`}
     ${dsc ? vDesc() : ''}${nota ? `<textarea class="txt" id="pe-notas" rows="2" placeholder="Nota del pedido" aria-label="Nota del pedido">${esc(pe.notas || '')}</textarea>` : ''}
     ${(dsc || app) && nota ? '' : `<div class="pmas">${dsc || app ? '' : '<button data-a="peMas" data-v="peDsc">+ Descuento</button>'}${nota ? '' : '<button data-a="peMas" data-v="peNota">+ Nota</button>'}</div>`}
   </div>
@@ -1223,7 +1224,7 @@ function vPedidos() {
       ${env > 0.005 ? `<div class="dsl"><span>Productos</span><span>${mo2(N(p.total) - env + N(p.dm))}</span></div>` : ''}${N(p.dm) > 0.005 ? `${sub > 0 && !(env > 0.005) ? `<div class="dsl"><span>Subtotal</span><span>${mo2(sub)}</span></div>` : ''}<div class="dsl d"><span>Dcto. ${esc(p.dl || '')}</span><span>−${mo2(p.dm)}</span></div>` : ''}${env > 0.005 ? `<div class="dsl"><span>Envío</span><span>${mo2(env)}</span></div>` : ''}
       <div class="dsl tt"><span class="tl">Total${fpTxt(p)}</span><b>${mo2(p.total)}</b></div>${N(p.anticipo) > 0.005 ? `<div class="dsl an"><span>Anticipo</span><span>−${mo2(p.anticipo)}</span></div>${p.pag ? '' : `<div class="dsl rs"><b>Resta</b><b>${mo2(resta)}</b></div>`}` : ''}${p.pag ? `<div class="dsl pgd"><span>Pagado</span>${svg('check')}</div>` : ''}
       <div class="seg">${paso('preparado', 'Preparado', p.prep)}${paso('entregado', 'Entregado', p.entr)}${paso('pagado', 'Pagado', !!p.pag)}</div>
-      ${ST.pagando === p.id ? `<div class="pagos">${(((ST.foto && ST.foto.pagos) || []).filter(x => x !== 'Plataforma')).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      ${ST.pagando === p.id ? `<div class="pagos">${pagosDe(cp).map(x => `<button data-a="pagar" data-id="${esc(p.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
       <div class="acts"${cp.app ? ' style="grid-template-columns:1fr 1fr"' : ''}>${cp.app ? '' : `<button class="tk ${tkYa(p) && !cotizaAqui(p) ? 'ok' : tkDe(p) ? 'pend' : ''}" data-a="ticket" data-id="${esc(p.id)}" ${tkDe(p) || cotizaAqui(p) ? '' : 'disabled'}>${cotizaAqui(p) ? 'Poner envío' : tkDe(p) ? 'Ticket' : 'Ticket…'}</button>`}<button class="ed" data-a="peeditar" data-id="${esc(p.id)}">${svg('editar')}Editar</button><button class="cn" data-a="pecancelar" data-id="${esc(p.id)}">${svg('cancelar')}Cancelar</button></div>
       ${ST.cancelId === p.id ? `<div class="ov" data-a="cancel-no"><div class="ven" role="dialog"><h3>¿Cancelar el pedido de ${esc(p.cliente || 'Cliente')}?</h3><div class="big"><button data-a="cancel-no">No</button><button class="on bad" data-a="cancel-si" data-id="${esc(p.id)}">Sí, cancelar</button></div></div></div>` : ''}</div>`; };
   return `${top('Pedidos')}<div class="body">
@@ -2003,7 +2004,7 @@ const A = {
   pesigue: () => { ST.peVis = false; ST.peP = 2; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   peprods: () => { ST.peP = 1; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   peMas: el => { ST[el.dataset.v] = true; pinta(); if (el.dataset.v === 'peNota') { const i = document.getElementById('pe-notas'); if (i) i.focus(); } },
-  pecanal: el => { const c = canales().find(x => x.id === el.dataset.id); if (!c) return; const pe = PE(); pe.canal = c.id; if (c.app) Object.assign(pe, { tipo: 'recoge', envio: '', cotiz: false, desc: null });
+  pecanal: el => { const c = canales().find(x => x.id === el.dataset.id); if (!c) return; const pe = PE(); pe.canal = c.id; ST.pago = ''; if (c.app) Object.assign(pe, { tipo: 'recoge', envio: '', cotiz: false, desc: null });
     let fuera = 0; Object.values(ST.carP).forEach(m => Object.keys(m).forEach(id => { const p = prodDe(id); if (!p || !(N(p.precios[c.lista]) > 0)) { fuera += N(m[id]); delete m[id]; } })); carSuma(); pinta();
     if (fuera) toast(`${fuera === 1 ? 'Se quitó 1 pieza que no se vende' : `Se quitaron ${fuera} piezas que no se venden`} en ${c.nombre}`); },
   petipo: el => { PE().tipo = el.dataset.v; pinta(); },
@@ -2060,7 +2061,7 @@ const A = {
   'cancel-no': (el, ev) => { if (el.classList.contains('ov') && ev && ev.target !== el) return; ST.cancelId = ''; pinta(); },
   'cancel-si': el => { const p = pedidos().find(x => x.id === el.dataset.id); ST.cancelId = ''; if (!p) return pinta();
     mandar({ tipo: 'pedidoEdit', ...marcaLlave(p), cancelar: true }); toast(`Pedido de ${p.cliente || 'cliente'} cancelado`); },
-  pedir: () => { const pe = PE(), c = canalPed(), pagoP = c.app ? 'Plataforma' : ST.pago, items = itemsPed(), paras = ST.paras.filter(k => pzPara(k) > 0);
+  pedir: () => { const pe = PE(), c = canalPed(), pagoP = !c.app || pagosDe(c).includes(ST.pago) ? ST.pago : 'Plataforma', items = itemsPed(), paras = ST.paras.filter(k => pzPara(k) > 0);
     if (!items.length) return; if (!pe.nom.trim() && !pe.tel.trim()) return peFalta('pe-nom', c.app ? 'Falta el nombre o número de orden' : 'Falta el nombre o el teléfono');
     if (!pe.fecha) return peFalta('pe-fecha', 'Falta la fecha'); if (pe.tipo === 'domicilio' && !pe.dir.trim()) return peFalta('pe-dir', 'Falta el domicilio');
     const d = pe.desc || {}; if (d.t === 'pct' && !(N(d.v) > 0 && N(d.v) <= 100)) return toast('Escribe el porcentaje de descuento'); if (d.t === 'monto' && !(N(d.v) > 0)) return toast('Escribe el monto del descuento'); if (d.t === 'nxm' && !(N(d.n) >= 2 && N(d.m) >= 1 && N(d.m) < N(d.n))) return toast('En lleva y paga, "paga" debe ser menor');
@@ -2101,7 +2102,7 @@ const A = {
   vdia: el => { const a = el.dataset.a1, b = el.dataset.b1 || a; if (!a) return; const T = { hoy: 'Hoy', ayer: 'Ayer', semana: 'Semana', mes: 'Mes', rango: 'Fechas' };
     ST.vdia = { a, b, de: ST.vdia ? ST.vdia.de : T[ST.per] || 'Ventas', y: ($('.body') || {}).scrollTop || 0, prev: ST.vdia }; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
   vdiaX: () => { const y = ST.vdia ? ST.vdia.y : 0; ST.vdia = ST.vdia ? ST.vdia.prev || null : null; pinta(); if ($('.body')) $('.body').scrollTop = y; },
-  marca: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; const k = el.dataset.k, mk = marcaLlave(p); if (k === 'pagado' && !p.pag && canalDe(p).app) return A.pagar({ dataset: { id: p.id, v: 'Plataforma' } });
+  marca: el => { const p = pedidos().find(x => x.id === el.dataset.id); if (!p) return; const k = el.dataset.k, mk = marcaLlave(p); if (k === 'pagado' && !p.pag && pagosDe(canalDe(p)).length < 2) return A.pagar({ dataset: { id: p.id, v: 'Plataforma' } });
     try { navigator.vibrate && navigator.vibrate(18); } catch (e) {} ST.flash = p.id + ':' + k; clearTimeout(A.flashT); A.flashT = setTimeout(() => { ST.flash = ''; }, 600);
     if (k === 'pagado') { if (p.pag) { mandar({ tipo: 'marca', ...mk, campo: 'pagado', valor: false }); ST.pagando = ''; return; } ST.pagando = ST.pagando === p.id ? '' : p.id; return pinta(); }
     const v = !(k === 'preparado' ? p.prep : p.entr); mandar({ tipo: 'marca', ...mk, campo: k, valor: v });
