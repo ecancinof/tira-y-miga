@@ -1,4 +1,5 @@
 // Tira & Miga · app del celular: funciona sin señal (guarda la app en el teléfono). Los datos van por el buzón de Google.
+// Publicada el 30 dic 2026
 const CACHE = 'tmcel-v121';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png', './salida.jpg', '../config.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
