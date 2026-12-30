@@ -1119,12 +1119,12 @@ function vVender() {
     ${ST.modo === 'pedido' ? vCanales(c, 'pecanal') + vPara() : vCanales(c, 'canal')}
     ${L.length ? grid : '<div class="vacio">Abre la app de la compu para cargar tus productos.</div>'}
   </div>
-  <div class="bar">${TP ? `<div class="pdsc" id="pdsc"${TP.di && TP.di.monto > 0.005 ? '' : ' style="display:none"'}>${pdscHtml(TP)}</div>` : ''}<div class="tot"><span class="pzs"><b>${pz}</b> ${pz === 1 ? 'pieza' : 'piezas'}${pz ? `<button class="borr" data-a="vaciar">${svg('merma')}Borrar</button>` : ''}</span><b id="ptot">${money(tot)}</b></div>${ST.modo === 'pedido' ? `<button class="btn" data-a="peprev" ${pz ? '' : 'disabled'}>Continuar</button>` : `<button class="btn" data-a="vender" ${pz ? '' : 'disabled'}>${c.app ? 'Registrar venta' : 'Cobrar'}</button>`}</div>`;
+  <div class="bar">${TP ? `<div class="pdsc" id="pdsc"${TP.di && TP.di.monto > 0.005 ? '' : ' style="display:none"'}>${pdscHtml(TP)}</div>` : ''}<div class="tot"><span class="pzs"><b>${pz}</b> ${pz === 1 ? 'pieza' : 'piezas'}${pz ? `<button class="borr" data-a="vaciar">${svg('merma')}Borrar</button>` : ''}</span><b id="ptot">${money(tot)}</b></div>${ST.modo === 'pedido' ? `<button class="btn" data-a="peprev" ${pz ? '' : 'disabled'}>Continuar</button>` : `<button class="btn" data-a="vender" ${pz ? '' : 'disabled'}>${pagosDe(c).length < 2 ? 'Registrar venta' : 'Cobrar'}</button>`}</div>`;
 }
 const icPago = x => /efect/i.test(x) ? 'efectivo' : /transf/i.test(x) ? 'transf' : /tarj/i.test(x) ? 'tarjeta' : 'vender';
 function vCobro() { const c = canalAct(), its = Object.entries(ST.carrito).filter(([, q]) => q > 0), pz = its.reduce((a, [, q]) => a + q, 0);
-  const tot = its.reduce((a, [id, q]) => { const p = prodDe(id); return a + (p ? N(p.precios[c.lista]) * q : 0); }, 0), ult = LS.get('ultPago', '');
-  const pagos = ((ST.foto && ST.foto.pagos) || ['Efectivo', 'Transferencia', 'Tarjeta']).filter(x => x !== 'Plataforma');
+  const tot = its.reduce((a, [id, q]) => { const p = prodDe(id); return a + (p ? N(p.precios[c.lista]) * q : 0); }, 0), ult = c.app ? '' : LS.get('ultPago', '');
+  const pagos = pagosDe(c);
   return `<div class="ov" data-a="cobroFuera"><div class="ven cobro" role="dialog" aria-label="Cobrar"><div class="tt"><b>${money(tot)}</b><span>${pz} ${pz === 1 ? 'pieza' : 'piezas'}</span></div>
     <textarea class="una txt" id="cli" placeholder="Cliente (opcional)" autocomplete="off" enterkeyhint="done" rows="1" spellcheck="false">${esc(ST.cliente)}</textarea>
     <div class="pg">${pagos.map(x => `<button class="${x === ult ? 'ult' : ''}" data-a="vendePago" data-v="${esc(x)}">${svg(icPago(x))}${esc(x)}</button>`).join('')}</div></div></div>`; }
@@ -1356,10 +1356,12 @@ function stockDatos() { const bases = (ST.foto && ST.foto.bases) || {}, hoy = ho
       else if (m.tipo === 'marca' && m.campo === 'entregado' && m.valor) { const p = PL.find(x => (m.encId && x.id === m.encId) || (m.encCel && x.cel === m.encCel) || (m.folio && x.folio === m.folio)); const f = p && ((ST.foto && ST.foto.pedidos) || []).find(x => x.id === p.id); if (p && !(f && f.entr) && !ya.has(p.id)) { ya.add(p.id); (p.its || []).forEach(([pid, q]) => add(pid, q)); } } });
     return id => N(v[id]); })();
   return id => { const x = bases[id] || {}; return { pr: fl((fresca ? N(x.prod) : 0) + prodLoc(id)), vd: fl((fresca ? N(x.vend) : 0) + vendLoc(id)), mm: fl((fresca ? N(x.merma) : 0) + mermaLoc(id)) }; }; }
-function cajaDia(h) { const V = VT(), g = {}; (V ? V.ven.filter(v => v[0] === h) : []).forEach(v => { const app = v[3] !== 'Directo', k = app ? 'DiDi y Uber' : (v[4] || 'Efectivo'), o = g[k] || (g[k] = { n: 0, m: 0, dep: 0, app }); o.n++; o.m += N(v[6]); o.dep += N(v[8]); });
+// efectivo que dio el repartidor en una venta de app = venta − comisiones − retenciones − depósito
+const efeApp = v => { const e = v[3] === 'Directo' ? 0 : N(v[6]) - N(v[10]) - N(v[11]) - N(v[8]); return e > 0.05 ? e : 0; };
+function cajaDia(h) { const V = VT(), g = {}; (V ? V.ven.filter(v => v[0] === h) : []).forEach(v => { const app = v[3] !== 'Directo', k = app ? (efeApp(v) ? 'DiDi en efectivo' : 'DiDi y Uber') : (v[4] || 'Efectivo'), o = g[k] || (g[k] = { n: 0, m: 0, dep: 0, app, ef: 0 }); o.n++; o.ef += efeApp(v); o.m += N(v[6]); o.dep += N(v[8]); });
   const orden = ['Efectivo', 'Transferencia', 'Tarjeta'], ks = Object.keys(g).sort((a, b) => (g[a].app - g[b].app) || ((orden.indexOf(a) + 1 || 9) - (orden.indexOf(b) + 1 || 9)));
   const gasEf = gxLoc().filter(x => x.fecha === h && x.pago === 'Efectivo').reduce((a, x) => a + N(x.importe), 0);
-  return { g, ks, tot: ks.reduce((a, k) => a + g[k].m, 0), gasEf, esp: (g.Efectivo ? g.Efectivo.m : 0) - gasEf }; }
+  return { g, ks, tot: ks.reduce((a, k) => a + g[k].m, 0), gasEf, esp: (g.Efectivo ? g.Efectivo.m : 0) + (g['DiDi en efectivo'] ? g['DiDi en efectivo'].ef : 0) - gasEf }; }
 const fCorta = f => { const d = new Date(f + 'T12:00:00'), t = `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; return t.charAt(0).toUpperCase() + t.slice(1); };
 // v55: gasto o compra de insumos, con foto del ticket (la lee Gemini en el buzón y llena el formulario)
 const GX0 = () => ({ modo: 'g', monto: '', cat: '', con: '', pago: 'Efectivo', fecha: hoyMx(), otra: false, foto: '', leyendo: false, prov: '', provOtro: false, lin: [{ q: '', id: '', paq: '1', cont: '', imp: '' }], sugK: -1 });
@@ -1423,7 +1425,7 @@ async function gxLeer() { const G = ST.gx; if (!G || !G.foto) return; if (!navig
   finally { G.leyendo = false; pinta(); } }
 function vCorte() { const h = hoyMx(), Z = ST.cz || (ST.cz = { ef: '', q: {}, sob: 'man' }), fl = n => Math.max(0, Math.floor(N(n) + 1e-9)), C = cajaDia(h), { hay } = quedan();
   const cont = Z.ef === '' ? null : N(Z.ef), dif = cont == null ? null : cont - C.esp, hecho = LS.get('cortes', {})[h] || null;
-  const pg = k => { const o = C.g[k]; return `<div class="vl"><div class="a"><div><b>${esc(k)}</b></div><small>${o.n} ${o.n === 1 ? 'venta' : 'ventas'}${o.app ? ` · te depositan ${money0(o.dep)}` : ''}</small></div><div class="b"><b>${money0(o.m)}</b></div></div>`; };
+  const pg = k => { const o = C.g[k]; return `<div class="vl"><div class="a"><div><b>${esc(k)}</b></div><small>${o.n} ${o.n === 1 ? 'venta' : 'ventas'}${o.app ? ` · ${o.dep < 0 ? 'la app te descuenta' : 'te depositan'} ${money0(Math.abs(o.dep))}` : ''}</small></div><div class="b"><b>${money0(o.m)}</b></div></div>`; };
   const difT = dif == null ? '' : Math.abs(dif) < 0.5 ? ' · <span class="dif s">✓ cuadra</span>' : dif < 0 ? ` · <span class="dif f">faltan ${money0(-dif)}</span>` : ` · <span class="dif s">sobran ${money0(dif)}</span>`;
   const filas = basesOrden().map(r => { const app = fl(hay[r.id]), v = Z.q[r.id], tiene = v !== undefined, q = tiene ? N(v) : app, d = app - q;
     return `<div class="ar ${r.cls} on"><div class="nm"><b>${esc(r.nombre)}</b><small>la app calcula <strong>${app}</strong>${Math.abs(d) < 0.01 ? ' · <span class="dif s">✓ cuadra</span>' : d > 0 ? ` · <span class="dif f">faltan ${fmtN(d)} → merma</span>` : ` · <span class="dif s">sobran ${fmtN(-d)}</span>`}</small></div>
@@ -1619,11 +1621,11 @@ function ventasLoc(V) { const vu = (ST.foto && ST.foto.vu) || null, nom = V.nom.
       if (x) x.forEach((v, j) => { s[j] += N(v) * q; });
       else { const p = prodDe(pid), v = p ? N(p.precios[c.lista]) * q : 0, o = prop[g]; s[0] += v; if (o && o[0] > 0) for (let j = 1; j < 6; j++) s[j] += v * o[j] / o[0]; else s[2] += v; }
       pz += q; pr.push([ni(pid), q]); });
-    if (!pz) return null; const dd = Math.min(N(desc), s[0]); if (dd > 0) { s[0] -= dd; s[1] -= dd; s[2] -= dd; s[6] += dd; }
+    if (!pz) return null; const dd = Math.min(N(desc), s[0]); if (dd > 0) { s[0] -= dd; s[1] -= dd; s[2] -= dd; s[6] += dd; } if (c.app && pago === 'Efectivo') s[2] -= s[0]; // el repartidor pagó en efectivo: la app lo descuenta del depósito
     return [f, minDe(ts, f), String(cli || 'Cliente').slice(0, 40), g, pago || '', 1, ...s.map(v => Math.round(v * 100) / 100), pz, pr, 1]; };
   const ven = [], cs = canales();
   movsVivos().filter(m => m.tipo === 'venta').forEach(m => { const c = cs.find(x => x.id === m.canalId) || cs.find(x => x.lista === m.lista) || canalDir();
-    const r = fila(m.fecha || hoyMx(), m.ts, m.cliente, c, c.app ? 'Plataforma' : m.pago, (m.items || []).map(i => [i.productoId, i.cant]), 0); if (r) ven.push(r); });
+    const r = fila(m.fecha || hoyMx(), m.ts, m.cliente, c, c.app && m.pago !== 'Efectivo' ? 'Plataforma' : m.pago, (m.items || []).map(i => [i.productoId, i.cant]), 0); if (r) ven.push(r); });
   pedidos(true).filter(p => p.entr && p.pag && p.mTs).forEach(p => { const r = fila(p.pagF || p.entF || hoyMx(), p.mTs, p.cliente, canalDe(p), typeof p.pag === 'string' ? p.pag : p.pago || 'Efectivo', (p.its || []).map(([id, q]) => [id, q]), N(p.dm)); if (r) ven.push(r); });
   return { nom, ven }; }
 const ahoraMin = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':'); return (N(p[0]) % 24) * 60 + N(p[1]); };
@@ -2077,12 +2079,12 @@ const A = {
   menos: el => { const id = el.dataset.id; ST.agot = ''; if (ST.modo === 'pedido') { const m = ST.carP[ST.para] || {}; m[id] = (m[id] || 0) - 1; if (m[id] <= 0) delete m[id]; carSuma(); return pinta(); } ST.carrito[id] = (ST.carrito[id] || 0) - 1; if (ST.carrito[id] <= 0) delete ST.carrito[id]; pinta(); },
   vaciar: () => { if (ST.modo === 'pedido') { const ps = ST.paras; pedReset(); ST.paras = ps; } else ST.carrito = {}; pinta(); },
   pago: el => { ST.pago = el.dataset.v; pinta(); },
-  vender: () => { const c = canalAct(); if (!Object.values(ST.carrito).some(q => q > 0)) return; if (!c.app) { ST.cobrar = true; return pinta(); } A.registrar(); },
+  vender: () => { const c = canalAct(); if (!Object.values(ST.carrito).some(q => q > 0)) return; if (pagosDe(c).length > 1) { ST.cobrar = true; return pinta(); } ST.pago = 'Plataforma'; A.registrar(); },
   cobroFuera: (el, ev) => { if (ev && ev.target === el) { ST.cobrar = false; pinta(); } },
-  vendePago: el => { ST.pago = el.dataset.v; LS.set('ultPago', ST.pago); ST.cobrar = false; A.registrar(); },
+  vendePago: el => { ST.pago = el.dataset.v; if (!canalAct().app) LS.set('ultPago', ST.pago); ST.cobrar = false; A.registrar(); },
   registrar: () => { const c = canalAct(), items = Object.entries(ST.carrito).filter(([, q]) => q > 0).map(([id, q]) => { const p = prodDe(id); return { productoId: id, nombre: p ? p.nombre : id, cant: q, precio: p ? N(p.precios[c.lista]) : 0 }; });
     if (!items.length) return; const tot = items.reduce((a, i) => a + i.cant * i.precio, 0);
-    mandar({ tipo: 'venta', canalId: c.id, lista: c.lista, cliente: ST.cliente.trim(), pago: c.app ? 'Plataforma' : ST.pago, items, total: tot });
+    mandar({ tipo: 'venta', canalId: c.id, lista: c.lista, cliente: ST.cliente.trim(), pago: c.app && !pagosDe(c).includes(ST.pago) ? 'Plataforma' : ST.pago, items, total: tot });
     ST.carrito = {}; ST.cliente = ''; pinta(); sonar('venta'); if (navigator.vibrate) navigator.vibrate([60, 60, 60]); toast(`✓ Venta registrada · ${money(tot)}`); },
   filtro: el => { ST.filtro = el.dataset.v; pinta(); },
   alm: el => { ST.alm = el.dataset.v; ST.almQ = {}; pinta(); if ($('.body')) $('.body').scrollTop = 0; },
